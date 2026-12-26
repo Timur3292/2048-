@@ -423,4 +423,58 @@
 <script>
   document.querySelectorAll('link[rel="icon"]').forEach(el => el.href = 'icon.png');
 </script>
+<style>
+  .exit-btn {
+    margin-top: 22px;
+    background: rgba(119, 110, 101, 0.25);
+    color: #776e65;
+    border: 2px solid rgba(119, 110, 101, 0.35);
+    padding: 10px 26px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    position: relative;
+    z-index: 2;
+  }
+  .exit-btn:hover {
+    background: #d9534f;
+    color: #fff;
+    border-color: #d9534f;
+    transform: translateY(-2px);
+  }
+  body.theme-neon .exit-btn, body.theme-space .exit-btn, body.theme-sunset .exit-btn {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  body.theme-neon .exit-btn:hover, body.theme-space .exit-btn:hover, body.theme-sunset .exit-btn:hover {
+    background: #d9534f;
+    border-color: #d9534f;
+  }
+</style>
+
+<script>
+  (function() {
+    const content = document.querySelector('.content');
+    if (!content) return;
+
+    const btn = document.createElement('button');
+    btn.className = 'exit-btn';
+    btn.innerText = '🚪 Выйти из игры';
+
+    btn.onclick = () => {
+      document.body.classList.add('page-out');
+      setTimeout(() => {
+        window.close();
+        // Если браузер заблокирует автозакрытие вкладки, покажем аккуратную заглушку
+        document.body.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:Arial;color:#776e65;text-align:center;padding:20px;"><h2>До встречи! 👋</h2><p>Теперь окно приложения можно закрыть.</p></div>';
+        document.body.classList.remove('page-out');
+      }, 240);
+    };
+
+    content.appendChild(btn);
+  })();
+</script>
 
