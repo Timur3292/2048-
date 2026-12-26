@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>2048</title>
+  <style>
+    body { margin: 0; height: 100vh; background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; touch-action: none; overflow: hidden; position: relative; }
+    .header, .controls { display: flex; justify-content: space-between; align-items: center; width: 350px; margin-bottom: 14px; position: relative; z-index: 2; }
+    h1 { font-size: 44px; color: #776e65; margin: 0; }
+    .scores, .btns { display: flex; gap: 6px; }
+    .score-box { background: #bbada0; color: #fff; padding: 6px 12px; border-radius: 6px; text-align: center; font-weight: bold; min-width: 52px; }
+    .score-title { font-size: 10px; color: #eee4da; }
+    .score-val { font-size: 19px; }
+    .hint { color: #776e65; font-size: 12px; }
+    button { background: #8f7a66; color: #f9f6f2; border: none; padding: 9px 11px; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #7f6a56; }
+    .grid-container { width: 350px; height: 350px; background: #bbada0; border-radius: 8px; position: relative; padding: 10px; box-sizing: border-box; z-index: 2; box-shadow: 0 12px 30px rgba(119, 110, 101, 0.22); }
+    .grid-bg { display: grid; grid-template-columns: repeat(4, 75px); grid-template-rows: repeat(4, 75px); gap: 10px; }
+    .bg-cell { width: 75px; height: 75px; background: rgba(238, 228, 218, 0.35); border-radius: 5px; }
+    .tile-layer, .fx-layer { position: absolute; top: 10px; left: 10px; pointer-events: none; }
+    .tile { position: absolute; width: 75px; height: 75px; transition: transform 0.14s ease-in-out; will-change: transform; }
+    .tile-inner { width: 100%; height: 100%; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: bold; color: #776e65; }
+    .tile-new .tile-inner { animation: appear 0.18s ease-out; }
+    .tile-merged .tile-inner { animation: pop 0.18s ease-out; }
+    .tile-unlock .tile-inner { animation: unlock 0.55s ease-out; }
+    @keyframes appear { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.18); } 100% { transform: scale(1); } }
+    @keyframes unlock { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(237,194,46,0.9); } 45% { transform: scale(1.28); box-shadow: 0 0 28px 12px rgba(237,194,46,0.85); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(237,194,46,0); } }
+    .particle { position: absolute; width: 8px; height: 8px; border-radius: 50%; animation: burst 0.6s ease-out forwards; }
+    @keyframes burst { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
+    .score-pop { position: absolute; right: 20px; top: -12px; color: #f65e3b; font-weight: bold; font-size: 20px; pointer-events: none; animation: scoreFly 0.7s ease-out forwards; z-index: 20; }
+    @keyframes scoreFly { 0% { opacity: 1; transform: translateY(0) scale(0.8); } 100% { opacity: 0; transform: translateY(-38px) scale(1.2); } }
+    .shake { animation: boardShake 0.22s ease-in-out; }
+    @keyframes boardShake { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-4px, 2px); } 50% { transform: translate(4px, -2px); } 75% { transform: translate(-2px, -2px); } }
+    .n2 .tile-inner { background: #eee4da; } .n4 .tile-inner { background: #ede0c8; } .n8 .tile-inner { background: #f2b179; color: #f9f6f2; } .n16 .tile-inner { background: #f59563; color: #f9f6f2; } .n32 .tile-inner { background: #f67c5f; color: #f9f6f2; } .n64 .tile-inner { background: #f65e3b; color: #f9f6f2; } .n128 .tile-inner { background: #edcf72; color: #f9f6f2; font-size: 24px; } .n256 .tile-inner { background: #edcc61; color: #f9f6f2; font-size: 24px; } .n512 .tile-inner { background: #edc850; color: #f9f6f2; font-size: 24px; } .n1024 .tile-inner { background: #edc53f; color: #f9f6f2; font-size: 20px; } .n2048 .tile-inner { background: #edc22e; color: #f9f6f2; font-size: 20px; } .nsuper .tile-inner { background: #3c3a32; color: #f9f6f2; font-size: 18px; }
+    .bg-floats, .scene-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+    .bg-floats { z-index: 0; } .scene-layer { z-index: 1; } .scene-layer > div { display: none; }
+    .bg-float { position: absolute; bottom: -70px; font-weight: bold; color: rgba(119,110,101,0.11); animation: floatUp 22s linear infinite; }
+    @keyframes floatUp { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(-115vh) rotate(360deg); } }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 99; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #faf8ef; color: #776e65; padding: 20px; border-radius: 10px; width: 290px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
+    .modal h2 { margin: 0 0 15px; font-size: 22px; display: flex; justify-content: space-between; align-items: center; }
+    .opt-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: bold; }
+    .modal select, .modal button.opt-btn { background: #8f7a66; color: #f9f6f2; border: none; padding: 7px 12px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .modal button.danger { background: #d9534f; width: 100%; margin-top: 8px; padding: 9px; }
+    body.theme-neon { background: radial-gradient(circle at top, #1a0b2e 0%, #090414 100%); }
+    body.theme-neon h1 { color: #00f3ff; text-shadow: 0 0 12px rgba(0,243,255,0.6); }
+    body.theme-neon .hint { color: #b8c0ff; }
+    body.theme-neon .score-box, body.theme-neon button { background: #1e1238; border: 1px solid #ff007f; box-shadow: 0 0 10px rgba(255,0,127,0.3); }
+    body.theme-neon .grid-container { background: #120924; border: 2px solid #00f3ff; box-shadow: 0 0 22px rgba(0,243,255,0.35); }
+    body.theme-neon .bg-cell { background: rgba(0,243,255,0.06); border: 1px solid rgba(0,243,255,0.12); }
+    body.theme-neon .tile-inner { background: #1a1033; color: #00f3ff; border: 1px solid #00f3ff; box-shadow: inset 0 0 10px rgba(0,243,255,0.3); }
+    body.theme-neon .n8 .tile-inner, body.theme-neon .n16 .tile-inner, body.theme-neon .n32 .tile-inner { border-color: #ff007f; color: #ff5ca8; }
+    body.theme-neon .n64 .tile-inner, body.theme-neon .n128 .tile-inner, body.theme-neon .n256 .tile-inner { border-color: #ffe600; color: #ffe600; }
+    body.theme-neon .n512 .tile-inner, body.theme-neon .n1024 .tile-inner, body.theme-neon .n2048 .tile-inner, body.theme-neon .nsuper .tile-inner { background: #ff007f; color: #fff; box-shadow: 0 0 16px #ff007f; }
+    body.theme-neon .modal { background: #160c2b; color: #e0e6ff; border: 1px solid #00f3ff; }
+    body.theme-neon .sc-neon { display: block; width: 100%; height: 100%; position: relative; }
+    .neon-grid { position: absolute; bottom: -20%; left: -25%; width: 150%; height: 65%; background-image: linear-gradient(rgba(0,243,255,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,0,127,0.22) 1px, transparent 1px); background-size: 40px 40px; transform: perspective(300px) rotateX(60deg); animation: gridScroll 4s linear infinite; }
+    @keyframes gridScroll { 0% { background-position: 0 0; } 100% { background-position: 0 40px; } }
+    body.theme-space { background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%); }
+    body.theme-space h1, body.theme-space .hint { color: #dbeafe; }
+    body.theme-space .score-box, body.theme-space button { background: #263547; }
+    body.theme-space .grid-container { background: #16202c; box-shadow: 0 0 25px rgba(96,165,250,0.25); }
+    body.theme-space .bg-cell { background: rgba(147,197,253,0.08); }
+    body.theme-space .modal { background: #1c2836; color: #e2e8f0; }
+    body.theme-space .sc-space { display: block; width: 100%; height: 100%; position: relative; }
+    .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle 3s infinite ease-in-out; }
+    @keyframes twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+    .planet { position: absolute; top: 8%; right: 8%; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #60a5fa, #1e3a8a); box-shadow: 0 0 25px rgba(96,165,250,0.4); }
+    .planet::after { content: ''; position: absolute; top: 28px; left: -18px; width: 106px; height: 14px; border: 3px solid rgba(147,197,253,0.5); border-radius: 50%; transform: rotate(-20deg); }
+    .comet { position: absolute; top: 15%; left: -100px; width: 90px; height: 2px; background: linear-gradient(90deg, transparent, #fff); transform: rotate(25deg); animation: flyComet 9s infinite linear; }
+    @keyframes flyComet { 0% { transform: translate(-100px, -50px) rotate(25deg); opacity: 0; } 10% { opacity: 1; } 35% { transform: translate(110vw, 45vh) rotate(25deg); opacity: 0; } 100% { opacity: 0; } }
+    body.theme-mc { background: linear-gradient(180deg, #78a7ff 0%, #78a7ff 72%, #5b8731 72%, #5b8731 76%, #6b4c35 76%, #6b4c35 100%); }
+    body.theme-mc h1, body.theme-mc .hint { color: #fff; text-shadow: 2px 2px 0 #3f3f3f; }
+    body.theme-mc .score-box, body.theme-mc button { background: #737373; border: 2px solid #2b2b2b; border-radius: 0; box-shadow: inset 2px 2px 0 #a6a6a6; }
+    body.theme-mc .grid-container { background: #4a3525; border: 4px solid #2b1d12; border-radius: 0; }
+    body.theme-mc .bg-cell, body.theme-mc .tile-inner { border-radius: 0; }
+    body.theme-mc .n2 .tile-inner { background: #8f6b48; color: #fff; } body.theme-mc .n4 .tile-inner { background: #828282; color: #fff; } body.theme-mc .n8 .tile-inner { background: #363636; color: #fff; } body.theme-mc .n16 .tile-inner { background: #c77b58; color: #fff; } body.theme-mc .n32 .tile-inner { background: #d8d8d8; color: #222; } body.theme-mc .n64 .tile-inner { background: #fcee4b; color: #222; } body.theme-mc .n128 .tile-inner { background: #d92626; color: #fff; } body.theme-mc .n256 .tile-inner { background: #2d42b5; color: #fff; } body.theme-mc .n512 .tile-inner { background: #17dd62; color: #111; } body.theme-mc .n1024 .tile-inner { background: #4aedd9; color: #111; box-shadow: 0 0 12px #4aedd9; } body.theme-mc .n2048 .tile-inner { background: #3b274a; color: #f5d0fe; border: 2px solid #a855f7; }
+    body.theme-mc .sc-mc { display: block; width: 100%; height: 100%; position: relative; }
+    .mc-sun { position: absolute; top: 6%; right: 8%; width: 64px; height: 64px; background: #fff799; box-shadow: 0 0 0 8px rgba(255,247,153,0.35); }
+    .mc-cloud { position: absolute; background: rgba(255,255,255,0.85); height: 24px; box-shadow: 16px -12px 0 0 rgba(255,255,255,0.85); animation: cloudMove linear infinite; }
+    @keyframes cloudMove { 0% { transform: translateX(-160px); } 100% { transform: translateX(110vw); } }
+  </style>
+</head>
+<body>
+<div class="bg-floats" id="bg-floats"></div>
+<div class="scene-layer" id="scene-layer">
+  <div class="sc-space"><div class="planet"></div><div class="comet"></div></div>
+  <div class="sc-mc"><div class="mc-sun"></div></div>
+  <div class="sc-neon"><div class="neon-grid"></div></div>
+</div>
+<div class="header">
+  <h1>2048</h1>
+  <div class="scores">
+    <div class="score-box"><div class="score-title">СЧЁТ</div><div class="score-val" id="score">0</div></div>
+    <div class="score-box"><div class="score-title">РЕКОРД</div><div class="score-val" id="best-score">0</div></div>
+  </div>
+</div>
+<div class="controls">
+  <span class="hint">Стрелки, WASD, свайпы</span>
+  <div class="btns">
+    <button id="home-btn" title="В главное меню">🏠</button>
+    <button id="menu-btn" title="Настройки">⚙️</button>
+    <button id="sound-btn" title="Звук">🔊</button>
+    <button id="restart-btn">Заново</button>
+  </div>
+</div>
+<div class="grid-container" id="grid-box">
+  <div class="grid-bg" id="grid-bg"></div>
+  <div class="tile-layer" id="tile-layer"></div>
+  <div class="fx-layer" id="fx-layer"></div>
+</div>
+<div class="modal-bg" id="menu-modal">
+  <div class="modal">
+    <h2>Настройки <button class="opt-btn" id="close-menu">✕</button></h2>
+    <div class="opt-row">
+      <span>Стиль игры</span>
+      <select id="skin-sel">
+        <option value="">Классика</option>
+        <option value="theme-neon">Неон</option>
+        <option value="theme-space">Космос</option>
+        <option value="theme-mc">Minecraft</option>
+      </select>
+    </div>
+    <div class="opt-row">
+      <span>Анимация</span>
+      <select id="speed-sel">
+        <option value="0.08s">Быстрая</option>
+        <option value="0.14s" selected>Обычная</option>
+        <option value="0.24s">Плавная</option>
+      </select>
+    </div>
+    <button class="opt-btn danger" id="reset-best-btn">Сбросить рекорд</button>
+  </div>
+</div>
+<script>
+  let tiles = new Array(), nextId = 1, score = 0, bestScore = localStorage.getItem('best2048') || 0, isAnimating = false, maxUnlocked = 16, soundOn = true, audioCtx = null;
+  const gridBg = document.getElementById('grid-bg');
+  for (let i = 0; i < 16; i++) { let c = document.createElement('div'); c.className = 'bg-cell'; gridBg.appendChild(c); }
+
+  const bgFloats = document.getElementById('bg-floats'), nums = Array.of('2','4','8','16','32','64','128','256','512','1024','2048','4096');
+  for (let i = 0; i < 12; i++) {
+    let el = document.createElement('div'); el.className = 'bg-float'; el.innerText = nums.at(i);
+    el.style.left = (i * (92 / 12) + 3) + '%'; el.style.fontSize = (24 + (i % 3) * 10) + 'px'; el.style.animationDelay = (-i * 3.7) + 's';
+    bgFloats.appendChild(el);
+  }
+  const spaceBox = document.querySelector('.sc-space'), mcBox = document.querySelector('.sc-mc');
+  for (let i = 0; i < 45; i++) {
+    let s = document.createElement('div'); s.className = 'star'; let sz = (1 + (i % 3)) + 'px';
+    s.style.width = sz; s.style.height = sz; s.style.left = (Math.random() * 100) + '%'; s.style.top = (Math.random() * 100) + '%'; s.style.animationDelay = (Math.random() * 3) + 's';
+    spaceBox.appendChild(s);
+  }
+  for (let i = 0; i < 5; i++) {
+    let cl = document.createElement('div'); cl.className = 'mc-cloud'; cl.style.top = (8 + i * 11) + '%'; cl.style.width = (70 + (i % 3) * 30) + 'px';
+    cl.style.animationDuration = (32 + i * 7) + 's'; cl.style.animationDelay = (-i * 9) + 's'; mcBox.appendChild(cl);
+  }
+
+  function playTone(freq, type, dur, delay) {
+    if (!soundOn) return;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    let t = audioCtx.currentTime + (delay || 0), osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, t); gain.gain.setValueAtTime(0.12, t); gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(t); osc.stop(t + dur);
+  }
+
+  function playSound(kind, val) {
+    if (kind === 'move') playTone(180, 'sine', 0.07, 0);
+    if (kind === 'merge') playTone(260 + Math.log2(val) * 35, 'triangle', 0.14, 0);
+    if (kind === 'unlock') { playTone(523, 'triangle', 0.16, 0); playTone(659, 'triangle', 0.16, 0.09); playTone(784, 'triangle', 0.28, 0.18); }
+    if (kind === 'over') { playTone(300, 'sawtooth', 0.2, 0); playTone(210, 'sawtooth', 0.35, 0.18); }
+  }
+
+  function spawnSparkles(r, c) {
+    const fx = document.getElementById('fx-layer'), colors = Array.of('#edc22e', '#f59563', '#f65e3b', '#ffffff', '#ffdf6b');
+    for (let i = 0; i < 18; i++) {
+      let p = document.createElement('div'); p.className = 'particle';
+      let angle = (Math.PI * 2 * i) / 18 + (Math.random() * 0.3), dist = 42 + Math.random() * 45;
+      p.style.left = (c * 85 + 34) + 'px'; p.style.top = (r * 85 + 34) + 'px'; p.style.background = colors.at(i % colors.length);
+      p.style.setProperty('--dx', Math.cos(angle) * dist + 'px'); p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+      fx.appendChild(p); setTimeout(() => p.remove(), 620);
+    }
+  }
+
+  function showScorePop(diff) {
+    if (diff <= 0) return;
+    let pop = document.createElement('div'); pop.className = 'score-pop'; pop.innerText = '+' + diff;
+    document.querySelector('.header').appendChild(pop); setTimeout(() => pop.remove(), 700);
+    if (diff >= 32) { const gb = document.getElementById('grid-box'); gb.classList.remove('shake'); void gb.offsetWidth; gb.classList.add('shake'); }
+  }
+
+  function saveState() {
+    const clean = tiles.filter(t => !t.toDelete).map(t => ({ r: t.r, c: t.c, val: t.val }));
+    localStorage.setItem('state2048', JSON.stringify({ tiles: clean, score: score, maxUnlocked: maxUnlocked }));
+  }
+
+  function init() {
+    localStorage.removeItem('state2048'); tiles = new Array(); nextId = 1; score = 0; isAnimating = false; maxUnlocked = 16;
+    document.getElementById('tile-layer').innerHTML = ''; addTile(); addTile(); render(); saveState();
+  }
+
+  function getTileAt(r, c) { return tiles.find(t => t.r === r && t.c === c && !t.toDelete); }
+
+  function addTile() {
+    let empty = new Array();
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!getTileAt(r, c)) empty.push({ r, c });
+    if (empty.length > 0) {
+      let chosen = empty.at(Math.floor(Math.random() * empty.length));
+      tiles.push({ id: nextId++, r: chosen.r, c: chosen.c, val: Math.random() < 0.9 ? 2 : 4, isNew: true, isMerged: false, isUnlock: false, toDelete: false });
+    }
+  }
+
+  function render() {
+    const layer = document.getElementById('tile-layer'); document.getElementById('score').innerText = score;
+    if (score > bestScore) { bestScore = score; localStorage.setItem('best2048', bestScore); }
+    document.getElementById('best-score').innerText = bestScore;
+    tiles.forEach(tile => {
+      let el = document.getElementById('tile-' + tile.id), x = tile.c * 85, y = tile.r * 85;
+      if (!el) {
+        el = document.createElement('div'); el.id = 'tile-' + tile.id; el.innerHTML = '<div class="tile-inner">' + tile.val + '</div>';
+        el.style.transform = 'translate(' + x + 'px, ' + y + 'px)'; layer.appendChild(el);
+      }
+      el.className = 'tile ' + (tile.val <= 2048 ? 'n' + tile.val : 'nsuper') + (tile.isNew ? ' tile-new' : '') + (tile.isMerged ? ' tile-merged' : '') + (tile.isUnlock ? ' tile-unlock' : '');
+      el.style.zIndex = tile.toDelete ? 1 : (tile.isUnlock ? 4 : (tile.isMerged ? 3 : 2));
+      el.firstChild.innerText = tile.val; el.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+    });
+  }
+  function move(dir) {
+    if (isAnimating) return;
+    let moved = false, mergedMax = 0, unlockedTile = null, oldScore = score;
+    tiles.forEach(t => { t.isNew = false; t.isMerged = false; t.isUnlock = false; });
+    let dr = Array.of(0, -1, 0, 1).at(dir), dc = Array.of(-1, 0, 1, 0).at(dir), rows = Array.of(0, 1, 2, 3), cols = Array.of(0, 1, 2, 3);
+    if (dir === 2) cols.reverse(); if (dir === 3) rows.reverse();
+    let locked = {};
+
+    rows.forEach(r => cols.forEach(c => {
+      let tile = getTileAt(r, c); if (!tile) return;
+      let currR = r, currC = c;
+      while (true) {
+        let nextR = currR + dr, nextC = currC + dc;
+        if (nextR < 0 || nextR >= 4 || nextC < 0 || nextC >= 4) break;
+        let target = getTileAt(nextR, nextC);
+        if (!target) { currR = nextR; currC = nextC; }
+        else if (target.val === tile.val && !locked[nextR + ',' + nextC]) {
+          currR = nextR; currC = nextC; target.toDelete = true; locked[nextR + ',' + nextC] = true;
+          tile.val *= 2; tile.isMerged = true; score += tile.val;
+          if (tile.val > mergedMax) mergedMax = tile.val;
+          if (tile.val > maxUnlocked) { maxUnlocked = tile.val; tile.isUnlock = true; unlockedTile = tile; }
+          break;
+        } else break;
+      }
+      if (currR !== r || currC !== c) { tile.r = currR; tile.c = currC; moved = true; }
+    }));
+
+    if (moved) {
+      isAnimating = true; render(); showScorePop(score - oldScore);
+      if (unlockedTile) { playSound('unlock'); spawnSparkles(unlockedTile.r, unlockedTile.c); }
+      else if (mergedMax > 0) playSound('merge', mergedMax);
+      else playSound('move');
+
+      setTimeout(() => {
+        tiles = tiles.filter(t => { if (t.toDelete) { let el = document.getElementById('tile-' + t.id); if (el) el.remove(); return false; } return true; });
+        addTile(); render(); saveState(); isAnimating = false;
+        if (isGameOver()) { playSound('over'); localStorage.removeItem('state2048'); setTimeout(() => alert('Игра окончена! Твой счёт: ' + score), 200); }
+      }, 145);
+    }
+  }
+
+  function isGameOver() {
+    if (tiles.length < 16) return false;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      let t = getTileAt(r, c), right = getTileAt(r, c + 1), down = getTileAt(r + 1, c);
+      if (!t || (right && right.val === t.val) || (down && down.val === t.val)) return false;
+    }
+    return true;
+  }
+
+  document.getElementById('home-btn').onclick = () => location.href = 'index.html';
+  document.getElementById('sound-btn').onclick = e => { soundOn = !soundOn; e.target.innerText = soundOn ? '🔊' : '🔇'; };
+  document.getElementById('restart-btn').onclick = init;
+  const modal = document.getElementById('menu-modal');
+  document.getElementById('menu-btn').onclick = () => modal.classList.add('open');
+  document.getElementById('close-menu').onclick = () => modal.classList.remove('open');
+  modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
+
+  const skinSel = document.getElementById('skin-sel');
+  function applySkin(cls) { document.body.classList.remove('theme-neon', 'theme-space', 'theme-mc'); if (cls) document.body.classList.add(cls); skinSel.value = cls; localStorage.setItem('skin2048', cls); }
+  applySkin(localStorage.getItem('skin2048') || '');
+  skinSel.onchange = () => applySkin(skinSel.value);
+
+  const speedSel = document.getElementById('speed-sel'), styleTag = document.createElement('style'); document.head.appendChild(styleTag);
+  speedSel.onchange = () => { styleTag.innerHTML = '.tile { transition: transform ' + speedSel.value + ' ease-in-out !important; }'; };
+  document.getElementById('reset-best-btn').onclick = () => { if (confirm('Обнулить рекорд 2048?')) { bestScore = 0; localStorage.setItem('best2048', 0); document.getElementById('best-score').innerText = 0; } };
+
+  document.addEventListener('keydown', e => {
+    if (Array.of('ArrowLeft','ArrowUp','ArrowRight','ArrowDown').includes(e.key)) e.preventDefault();
+    if ('ArrowLeft a A ф Ф'.split(' ').includes(e.key)) move(0);
+    if ('ArrowUp w W ц Ц'.split(' ').includes(e.key)) move(1);
+    if ('ArrowRight d D в В'.split(' ').includes(e.key)) move(2);
+    if ('ArrowDown s S ы Ы'.split(' ').includes(e.key)) move(3);
+  });
+  let sx = 0, sy = 0;
+  document.addEventListener('touchstart', e => { sx = e.changedTouches.item(0).screenX; sy = e.changedTouches.item(0).screenY; }, { passive: false });
+  document.addEventListener('touchend', e => {
+    let dx = e.changedTouches.item(0).screenX - sx, dy = e.changedTouches.item(0).screenY - sy;
+    if (Math.abs(dx) > 30 || Math.abs(dy) > 30) move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 0) : (dy > 0 ? 3 : 1));
+  }, { passive: false });
+
+  const saved = localStorage.getItem('state2048');
+  if (saved) {
+    try {
+      const data = JSON.parse(saved);
+      if (data.tiles && data.tiles.length > 0) {
+        tiles = data.tiles.map(t => ({ id: nextId++, r: t.r, c: t.c, val: t.val, isNew: false, isMerged: false, isUnlock: false, toDelete: false }));
+        score = data.score || 0; maxUnlocked = data.maxUnlocked || 16; render();
+      } else init();
+    } catch (e) { init(); }
+  } else init();
+</script>
+</body>
+</html>
+<style>
+  body {
+    animation: pageIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  body.page-out {
+    opacity: 0 !important;
+    transform: scale(0.95) translateY(8px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+  }
+  @keyframes pageIn {
+    0% { opacity: 0; transform: scale(1.04) translateY(-8px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+</style>
+
+<script>
+  (function() {
+    function goSmooth(url) {
+      document.body.classList.add('page-out');
+      setTimeout(() => { location.href = url; }, 240);
+    }
+
+    document.querySelectorAll('a.card').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        goSmooth(link.getAttribute('href'));
+      });
+    });
+
+    const homeBtn = document.getElementById('home-btn');
+    if (homeBtn) {
+      homeBtn.onclick = () => goSmooth('index.html');
+    }
+  })();
+</script>
+<script>
+  (function() {
+    const speedSel = document.getElementById('speed-sel');
+    if (!speedSel) return;
+
+    const row = speedSel.closest('.opt-row');
+    row.innerHTML = '<span>Сложность</span><select id="diff2048-sel"><option value="easy">Лёгкая (только 2)</option><option value="norm">Обычная (2 и 4)</option><option value="hard">Сложная (до 8)</option></select>';
+
+    let diff2048 = localStorage.getItem('diff2048') || 'norm';
+    const diffSel = document.getElementById('diff2048-sel');
+    diffSel.value = diff2048;
+
+    diffSel.onchange = () => {
+      diff2048 = diffSel.value;
+      localStorage.setItem('diff2048', diff2048);
+      init();
+    };
+
+    window.addTile = function() {
+      let empty = new Array();
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (!getTileAt(r, c)) empty.push({ r: r, c: c });
+        }
+      }
+      if (empty.length > 0) {
+        let chosen = empty.at(Math.floor(Math.random() * empty.length));
+        let rnd = Math.random();
+        let val = 2;
+        if (diff2048 === 'norm') val = rnd < 0.9 ? 2 : 4;
+        if (diff2048 === 'hard') val = rnd < 0.7 ? 2 : (rnd < 0.92 ? 4 : 8);
+
+        tiles.push({
+          id: nextId++,
+          r: chosen.r,
+          c: chosen.c,
+          val: val,
+          isNew: true,
+          isMerged: false,
+          isUnlock: false,
+          toDelete: false
+        });
+      }
+    };
+  })();
+</script>
+<style>
+  .end-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none; align-items: center; justify-content: center; z-index: 120; backdrop-filter: blur(3px); }
+  .end-bg.open { display: flex; animation: fadeBg 0.25s ease-out; }
+  @keyframes fadeBg { from { opacity: 0; } to { opacity: 1; } }
+  .end-card { background: #faf8ef; color: #776e65; padding: 24px 20px; border-radius: 14px; width: 280px; text-align: center; box-shadow: 0 14px 35px rgba(0,0,0,0.35); animation: popCard 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes popCard { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .end-icon { font-size: 46px; margin-bottom: 8px; }
+  .end-title { font-size: 24px; font-weight: bold; margin: 0 0 8px; }
+  .end-desc { font-size: 15px; margin: 0 0 20px; opacity: 0.9; line-height: 1.4; }
+  .end-btns { display: flex; gap: 10px; justify-content: center; }
+  .end-btns button { flex: 1; padding: 11px 10px; font-size: 14px; border-radius: 8px; }
+  .end-btns button.sec { background: #bbada0; }
+  body.theme-neon .end-card { background: #160c2b; color: #e0e6ff; border: 1px solid #00f3ff; box-shadow: 0 0 25px rgba(0,243,255,0.4); }
+  body.theme-space .end-card { background: #1c2836; color: #e2e8f0; border: 1px solid #3b82f6; }
+  body.theme-mc .end-card { background: #737373; color: #fff; border: 3px solid #2b2b2b; border-radius: 0; }
+</style>
+
+<div class="end-bg" id="end-modal">
+  <div class="end-card">
+    <div class="end-icon" id="end-icon">🏆</div>
+    <h2 class="end-title" id="end-title">Победа!</h2>
+    <p class="end-desc" id="end-desc"></p>
+    <div class="end-btns">
+      <button class="sec" id="end-home">🏠 В меню</button>
+      <button id="end-again">🔄 Заново</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // 1. Стильное финальное окно вместо системного alert()
+    const endModal = document.getElementById('end-modal');
+    window.alert = function(msg) {
+      const text = String(msg);
+      const isWin = text.includes('Победа');
+      document.getElementById('end-icon').innerText = isWin ? '🏆' : '💥';
+      document.getElementById('end-title').innerText = isWin ? 'Отличный результат!' : 'Игра окончена';
+      document.getElementById('end-desc').innerText = text;
+      endModal.classList.add('open');
+    };
+
+    document.getElementById('end-home').onclick = () => {
+      document.body.classList.add('page-out');
+      setTimeout(() => { location.href = 'index.html'; }, 240);
+    };
+
+    document.getElementById('end-again').onclick = () => {
+      endModal.classList.remove('open');
+      if (typeof init === 'function') init();
+    };
+
+    // 3. Умное масштабирование под узкие экраны смартфонов
+    function fitScreen() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const scaleW = w < 375 ? (w - 16) / 360 : 1;
+      const scaleH = h < 560 ? (h - 16) / 550 : 1;
+      const scale = Math.min(scaleW, scaleH, 1);
+
+      document.querySelectorAll('.header, .controls, .grid-container, .grid, .tray').forEach(el => {
+        el.style.zoom = scale;
+      });
+    }
+    fitScreen();
+    window.addEventListener('resize', fitScreen);
+
+    // 4. Общая память звука для всего сборника игр
+    const soundBtn = document.getElementById('sound-btn');
+    if (soundBtn) {
+      const savedSound = localStorage.getItem('globalSound');
+      if (savedSound === '0') {
+        soundOn = false;
+        soundBtn.innerText = '🔇';
+      }
+      soundBtn.addEventListener('click', () => {
+        localStorage.setItem('globalSound', soundOn ? '1' : '0');
+      });
+    }
+  })();
+</script>
+<script>
+  (function() {
+    const m = document.createElement('link');
+    m.rel = 'manifest';
+    m.href = 'manifest.json';
+    document.head.appendChild(m);
+
+    const ic = document.createElement('link');
+    ic.rel = 'icon';
+    ic.href = 'icon.svg';
+    document.head.appendChild(ic);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  })();
+</script>
+<style>
+  /* Стили для главного экрана (index.html), если выбран Неон или Космос */
+  body.theme-neon .card { background: #1e1238 !important; border: 1px solid #00f3ff; box-shadow: 0 0 18px rgba(0, 243, 255, 0.3) !important; }
+  body.theme-neon p.sub { color: #b8c0ff !important; }
+  body.theme-space .card { background: #263547 !important; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4) !important; }
+  body.theme-space p.sub { color: #dbeafe !important; }
+</style>
+
+<script>
+  (function() {
+    const skinSel = document.getElementById('skin-sel');
+    let savedSkin = localStorage.getItem('globalSkin') || '';
+
+    // Применяем общий стиль при открытии любой страницы
+    function syncSkin(cls) {
+      // Если в другой игре выбрали Minecraft, а в текущей игре его нет — ставим Космос
+      let target = cls;
+      if (target === 'theme-mc' && skinSel && !skinSel.querySelector('option[value="theme-mc"]')) {
+        target = 'theme-space';
+      }
+      if (target === 'theme-mc' && !skinSel) {
+        target = 'theme-space';
+      }
+
+      document.body.classList.remove('theme-neon', 'theme-space', 'theme-mc');
+      if (target) document.body.classList.add(target);
+      if (skinSel) skinSel.value = target;
+    }
+
+    syncSkin(savedSkin);
+
+    // Сохраняем новый выбор в общую память при переключении в настройках
+    if (skinSel) {
+      skinSel.addEventListener('change', () => {
+        localStorage.setItem('globalSkin', skinSel.value);
+      });
+    }
+  })();
+</script>
+<script>
+  (function() {
+    const mcOpt = document.querySelector('#skin-sel option[value="theme-mc"]');
+    if (mcOpt) mcOpt.remove();
+
+    if (document.body.classList.contains('theme-mc') || localStorage.getItem('globalSkin') === 'theme-mc' || localStorage.getItem('skin2048') === 'theme-mc') {
+      document.body.classList.remove('theme-mc');
+      localStorage.setItem('globalSkin', '');
+      localStorage.setItem('skin2048', '');
+      const skinSel = document.getElementById('skin-sel');
+      if (skinSel) skinSel.value = '';
+    }
+  })();
+</script>
+<style>
+  body.theme-sunset {
+    background: linear-gradient(180deg, #120428 0%, #3b0d54 45%, #b82958 78%, #ff7b00 100%) !important;
+  }
+  body.theme-sunset h1 {
+    color: #ffe600 !important;
+    text-shadow: 0 0 14px rgba(255, 123, 0, 0.8), 2px 2px 0 #ff007f;
+  }
+  body.theme-sunset .hint, body.theme-sunset p.sub {
+    color: #ffd6a5 !important;
+  }
+  body.theme-sunset .score-box, body.theme-sunset button, body.theme-sunset .card {
+    background: rgba(34, 10, 58, 0.88) !important;
+    border: 1px solid #ff9e00 !important;
+    box-shadow: 0 0 12px rgba(255, 158, 0, 0.35) !important;
+  }
+  body.theme-sunset .grid-container, body.theme-sunset .grid {
+    background: rgba(24, 6, 44, 0.85) !important;
+    border: 2px solid #ff9e00 !important;
+    box-shadow: 0 0 25px rgba(255, 123, 0, 0.45) !important;
+  }
+  body.theme-sunset .bg-cell, body.theme-sunset .cell, body.theme-sunset .front {
+    background: rgba(255, 158, 0, 0.1) !important;
+    border: 1px solid rgba(255, 158, 0, 0.22);
+    box-shadow: none !important;
+  }
+  body.theme-sunset .tile-inner, body.theme-sunset .back {
+    background: linear-gradient(135deg, #ff007f, #ff7b00) !important;
+    color: #fff !important;
+    border: 1px solid #ffe600;
+    box-shadow: 0 0 10px rgba(255, 123, 0, 0.5);
+  }
+  body.theme-sunset .modal, body.theme-sunset .end-card {
+    background: #1f0836 !important;
+    color: #ffe8d6 !important;
+    border: 1px solid #ff9e00 !important;
+  }
+
+  /* Декорации заката: полосатое солнце и пальмы */
+  .sc-sunset {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    display: none;
+    overflow: hidden;
+  }
+  body.theme-sunset .sc-sunset {
+    display: block;
+  }
+  .retro-sun {
+    position: absolute;
+    bottom: 14%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: repeating-linear-gradient(
+      180deg,
+      #ffe600 0px,
+      #ff7b00 22px,
+      transparent 22px,
+      transparent 27px
+    );
+    box-shadow: 0 0 50px rgba(255, 123, 0, 0.7);
+    opacity: 0.75;
+  }
+  .palm {
+    position: fixed;
+    bottom: -10px;
+    font-size: 95px;
+    filter: brightness(0) drop-shadow(0 0 8px rgba(255, 0, 127, 0.6));
+    opacity: 0.85;
+  }
+  .palm.left { left: -12px; transform: rotate(12deg); }
+  .palm.right { right: -12px; transform: scaleX(-1) rotate(12deg); }
+</style>
+
+<script>
+  (function() {
+    // 1. Добавляем декорации заката на фон
+    const sc = document.createElement('div');
+    sc.className = 'sc-sunset';
+    sc.innerHTML = '<div class="retro-sun"></div><div class="palm left">🌴</div><div class="palm right">🌴</div>';
+    document.body.prepend(sc);
+
+    // 2. Добавляем пункт «Ретро-закат» в меню настроек
+    const skinSel = document.getElementById('skin-sel');
+    if (skinSel && !skinSel.querySelector('option[value="theme-sunset"]')) {
+      const opt = document.createElement('option');
+      opt.value = 'theme-sunset';
+      opt.innerText = 'Ретро-закат';
+      skinSel.appendChild(opt);
+    }
+
+    // 3. Синхронизируем стиль при загрузке и переключении
+    const saved = localStorage.getItem('globalSkin') || '';
+    if (saved === 'theme-sunset') {
+      document.body.classList.remove('theme-neon', 'theme-space', 'theme-mc');
+      document.body.classList.add('theme-sunset');
+      if (skinSel) skinSel.value = 'theme-sunset';
+    }
+
+    if (skinSel) {
+      skinSel.addEventListener('change', () => {
+        document.body.classList.remove('theme-sunset');
+        if (skinSel.value === 'theme-sunset') {
+          document.body.classList.add('theme-sunset');
+        }
+        localStorage.setItem('globalSkin', skinSel.value);
+      });
+    }
+  })();
+</script>
+
