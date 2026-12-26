@@ -1,4 +1,4 @@
-const CACHE_NAME = 'games-portal-v1';
+const CACHE_NAME = 'games-portal-v2';
 const FILES = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const FILES = [
   './blockgrid.html',
   './memory.html',
   './manifest.json',
-  './icon.svg'
+  './icon.png'
 ];
 
 self.addEventListener('install', e => {
