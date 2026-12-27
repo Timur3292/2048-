@@ -3,580 +3,195 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Игровой портал</title>
+  <title>Offline Games</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon2.png">
+  <link rel="apple-touch-icon" href="icon2.png">
+  <meta name="theme-color" content="#1e1338">
   <style>
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: linear-gradient(135deg, #faf8ef 0%, #f0e4ca 100%);
-      font-family: Arial, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #776e65;
-      user-select: none;
-      padding: 20px;
-      box-sizing: border-box;
-      overflow: hidden;
-      position: relative;
-      animation: pageIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    body.page-out {
-      opacity: 0 !important;
-      transform: scale(0.95) translateY(8px);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      pointer-events: none;
-    }
-    @keyframes pageIn {
-      0% { opacity: 0; transform: scale(1.04) translateY(-8px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .bg-floats {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .bg-float {
-      position: absolute;
-      bottom: -70px;
-      font-weight: bold;
-      color: rgba(119, 110, 101, 0.13);
-      animation: floatUp 22s linear infinite;
-    }
-    @keyframes floatUp {
-      0% { transform: translateY(0) rotate(0deg); }
-      100% { transform: translateY(-115vh) rotate(360deg); }
-    }
-    .content {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    h1 {
-      font-size: 42px;
-      margin: 0 0 8px;
-      text-align: center;
-      text-shadow: 0 2px 10px rgba(119, 110, 101, 0.1);
-    }
-    p.sub {
-      margin: 0 0 28px;
-      font-size: 15px;
-      opacity: 0.85;
-      text-align: center;
-    }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(2, 165px);
-      gap: 16px;
-    }
-    .card {
-      background: #bbada0;
-      border-radius: 14px;
-      padding: 18px 14px;
-      text-decoration: none;
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      box-shadow: 0 10px 22px rgba(119, 110, 101, 0.24);
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
-    }
-    .card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 15px 28px rgba(119, 110, 101, 0.34);
-    }
-    .card:active {
-      transform: scale(0.96);
-    }
-    .icon {
-      width: 58px;
-      height: 58px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 26px;
-      font-weight: bold;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-    }
-    .c-2048 .icon { background: #edc22e; color: #fff; font-size: 20px; }
-    .c-mine .icon { background: #f65e3b; color: #fff; }
-    .c-block .icon { background: #2e86de; color: #fff; }
-    .c-mem .icon { background: #10ac84; color: #fff; }
-    .title {
-      font-size: 18px;
-      font-weight: bold;
-      margin-bottom: 6px;
-    }
-    .best {
-      font-size: 12px;
-      background: rgba(0,0,0,0.18);
-      padding: 4px 10px;
-      border-radius: 20px;
-    }
+    body { margin: 0; min-height: 100vh; background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; overflow-x: hidden; position: relative; padding: 18px 0; box-sizing: border-box; animation: pageIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    body.page-out { opacity: 0 !important; transform: scale(0.95) translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; }
+    @keyframes pageIn { 0% { opacity: 0; transform: scale(1.04) translateY(-8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    .top-bar { position: fixed; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 20; }
+    .top-btn { background: #8f7a66; color: #f9f6f2; border: none; padding: 8px 11px; font-size: 16px; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+    .content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+    h1 { font-size: 36px; color: #776e65; margin: 0 0 4px; text-align: center; }
+    p.sub { color: #8f7a66; font-size: 14px; margin: 0 0 18px; }
+    .cards { display: grid; grid-template-columns: repeat(2, 156px); gap: 11px; }
+    .card { background: #bbada0; border-radius: 12px; padding: 12px 10px; text-align: center; text-decoration: none; color: #fff; box-shadow: 0 6px 14px rgba(119, 110, 101, 0.2); transition: transform 0.16s ease; display: flex; flex-direction: column; align-items: center; }
+    .card:hover { transform: translateY(-3px); }
+    .card:active { transform: scale(0.96); }
+    .icon { width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 21px; font-weight: bold; margin-bottom: 7px; box-shadow: 0 3px 8px rgba(0,0,0,0.15); }
+    .c-2048 .icon { background: #edc22e; }
+    .c-mine .icon { background: #f65e3b; }
+    .c-block .icon { background: #2e86de; }
+    .c-mem .icon { background: #10ac84; }
+    .c-c4 .icon { background: #e04322; }
+    .c-dots .icon { background: #8e44ad; }
+    .c-snake .icon { background: #27ae60; }
+    .c-uttt .icon { background: #d35400; }
+    .c-sort .icon { background: #00a8ff; }
+    .c-rev .icon { background: #2f3640; }
+    .title { font-size: 16px; font-weight: bold; margin-bottom: 3px; }
+    .best { font-size: 11px; color: #eee4da; }
+    .exit-btn { margin-top: 18px; background: rgba(119, 110, 101, 0.25); color: #776e65; border: 2px solid rgba(119, 110, 101, 0.35); padding: 9px 24px; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; }
+    .exit-btn:hover { background: #d9534f; color: #fff; border-color: #d9534f; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 99; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #faf8ef; color: #776e65; padding: 20px; border-radius: 12px; width: 285px; box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
+    .modal h2 { margin: 0 0 15px; font-size: 22px; display: flex; justify-content: space-between; align-items: center; }
+    .opt-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: bold; }
+    .modal select, .modal button.opt-btn { background: #8f7a66; color: #f9f6f2; border: none; padding: 7px 10px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .upd-banner { position: fixed; bottom: -100px; left: 50%; transform: translateX(-50%); background: #2f3640; color: #fff; padding: 11px 16px; border-radius: 12px; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.35); z-index: 200; transition: bottom 0.35s ease; font-size: 13px; white-space: nowrap; }
+    .upd-banner.show { bottom: 18px; }
+    .upd-banner button { background: #10ac84; color: #fff; border: none; padding: 6px 12px; border-radius: 7px; font-weight: bold; cursor: pointer; }
+
+    /* Темы: Неон, Космос, Ретро-закат, Новый год */
+    body.theme-neon { background: radial-gradient(circle at top, #1a0b2e 0%, #090414 100%); }
+    body.theme-neon h1 { color: #00f3ff; text-shadow: 0 0 12px rgba(0,243,255,0.6); }
+    body.theme-neon p.sub { color: #b8c0ff; }
+    body.theme-neon .card, body.theme-neon .top-btn { background: #1e1238; border: 1px solid #00f3ff; }
+    body.theme-neon .modal { background: #160c2b; color: #e0e6ff; border: 1px solid #00f3ff; }
+    body.theme-space { background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%); }
+    body.theme-space h1, body.theme-space p.sub { color: #dbeafe; }
+    body.theme-space .card, body.theme-space .top-btn { background: #263547; }
+    body.theme-space .modal { background: #1c2836; color: #e2e8f0; }
+    body.theme-sunset { background: linear-gradient(180deg, #120428 0%, #3b0d54 45%, #b82958 78%, #ff7b00 100%); }
+    body.theme-sunset h1 { color: #ffe600; text-shadow: 0 0 14px rgba(255,123,0,0.8); }
+    body.theme-sunset p.sub { color: #ffd6a5; }
+    body.theme-sunset .card, body.theme-sunset .top-btn { background: rgba(34,10,58,0.88); border: 1px solid #ff9e00; }
+    body.theme-sunset .modal { background: #1f0836; color: #ffe8d6; border: 1px solid #ff9e00; }
+    body.theme-xmas { background: radial-gradient(circle at top, #0f3d2e 0%, #061c15 100%); }
+    body.theme-xmas h1 { color: #ffd700; text-shadow: 0 0 14px rgba(255,215,0,0.6); }
+    body.theme-xmas p.sub { color: #a7f3d0; }
+    body.theme-xmas .card, body.theme-xmas .top-btn { background: #14533e; border: 1px solid #ffd700; }
+    body.theme-xmas .modal { background: #0d3628; color: #ecfdf5; border: 1px solid #ffd700; }
+    body.theme-neon .exit-btn, body.theme-space .exit-btn, body.theme-sunset .exit-btn, body.theme-xmas .exit-btn { color: #fff; background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.3); }
   </style>
 </head>
 <body>
-  <div class="bg-floats" id="bg-floats"></div>
-
-  <div class="content">
-    <h1>Мои Игры</h1>
-    <p class="sub">Выбери игру — рекорды сохраняются автоматически</p>
-    <div class="cards">
-      <a href="2048.html" class="card c-2048">
-        <div class="icon">2048</div>
-        <div class="title">2048</div>
-        <div class="best" id="b-2048">Рекорд: 0</div>
-      </a>
-      <a href="minesweeper.html" class="card c-mine">
-        <div class="icon">💣</div>
-        <div class="title">Сапёр</div>
-        <div class="best" id="b-mine">Лучшее: —</div>
-      </a>
-      <a href="blockgrid.html" class="card c-block">
-        <div class="icon">🟦</div>
-        <div class="title">Блок-сетка</div>
-        <div class="best" id="b-block">Рекорд: 0</div>
-      </a>
-      <a href="memory.html" class="card c-mem">
-        <div class="icon">🃏</div>
-        <div class="title">Мемори</div>
-        <div class="best" id="b-mem">Лучшее: —</div>
-      </a>
-    </div>
-  </div>
-
-  <script>
-    // Живой фон из 12 дорожек со значками всех 4 игр
-    const bgFloats = document.getElementById('bg-floats');
-    const items = Array.of('2048', '💣', '🟦', '🃏', '512', '🚩', '🟧', '💎', '128', '🚀', '🟩', '👑');
-    for (let i = 0; i < 12; i++) {
-      let el = document.createElement('div');
-      el.className = 'bg-float';
-      el.innerText = items.at(i);
-      el.style.left = (i * (92 / 12) + 3) + '%';
-      el.style.fontSize = (22 + (i % 3) * 8) + 'px';
-      el.style.animationDelay = (-i * 3.7) + 's';
-      bgFloats.appendChild(el);
-    }
-
-    // Подгрузка рекордов из всех игр
-    document.getElementById('b-2048').innerText = 'Рекорд: ' + (localStorage.getItem('best2048') || 0);
-
-    const bm = localStorage.getItem('bestMine_easy') || localStorage.getItem('bestMine_med') || localStorage.getItem('bestMine_hard') || localStorage.getItem('bestMine');
-    if (bm) document.getElementById('b-mine').innerText = 'Лучшее: ' + bm + 'с';
-
-    document.getElementById('b-block').innerText = 'Рекорд: ' + (localStorage.getItem('bestBlock') || 0);
-
-    const bmem = localStorage.getItem('bestMem_norm') || localStorage.getItem('bestMem_easy') || localStorage.getItem('bestMem_hard') || localStorage.getItem('bestMem');
-    if (bmem) document.getElementById('b-mem').innerText = 'Ходов: ' + bmem;
-
-    // Плавный переход при нажатии на карточку игры
-    document.querySelectorAll('a.card').forEach(link => {
-      link.addEventListener('click', e => {
-        e.preventDefault();
-        const url = link.getAttribute('href');
-        document.body.classList.add('page-out');
-        setTimeout(() => { location.href = url; }, 240);
-      });
-    });
-  </script>
-</body>
-</html>
-<script>
-  (function() {
-    const m = document.createElement('link');
-    m.rel = 'manifest';
-    m.href = 'manifest.json';
-    document.head.appendChild(m);
-
-    const ic = document.createElement('link');
-    ic.rel = 'icon';
-    ic.href = 'icon.svg';
-    document.head.appendChild(ic);
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    }
-  })();
-</script>
-<style>
-  /* Стили для главного экрана (index.html), если выбран Неон или Космос */
-  body.theme-neon .card { background: #1e1238 !important; border: 1px solid #00f3ff; box-shadow: 0 0 18px rgba(0, 243, 255, 0.3) !important; }
-  body.theme-neon p.sub { color: #b8c0ff !important; }
-  body.theme-space .card { background: #263547 !important; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4) !important; }
-  body.theme-space p.sub { color: #dbeafe !important; }
-</style>
-
-<script>
-  (function() {
-    const skinSel = document.getElementById('skin-sel');
-    let savedSkin = localStorage.getItem('globalSkin') || '';
-
-    // Применяем общий стиль при открытии любой страницы
-    function syncSkin(cls) {
-      // Если в другой игре выбрали Minecraft, а в текущей игре его нет — ставим Космос
-      let target = cls;
-      if (target === 'theme-mc' && skinSel && !skinSel.querySelector('option[value="theme-mc"]')) {
-        target = 'theme-space';
-      }
-      if (target === 'theme-mc' && !skinSel) {
-        target = 'theme-space';
-      }
-
-      document.body.classList.remove('theme-neon', 'theme-space', 'theme-mc');
-      if (target) document.body.classList.add(target);
-      if (skinSel) skinSel.value = target;
-    }
-
-    syncSkin(savedSkin);
-
-    // Сохраняем новый выбор в общую память при переключении в настройках
-    if (skinSel) {
-      skinSel.addEventListener('change', () => {
-        localStorage.setItem('globalSkin', skinSel.value);
-      });
-    }
-  })();
-</script>
-<style>
-  body.theme-sunset {
-    background: linear-gradient(180deg, #120428 0%, #3b0d54 45%, #b82958 78%, #ff7b00 100%) !important;
-  }
-  body.theme-sunset h1 {
-    color: #ffe600 !important;
-    text-shadow: 0 0 14px rgba(255, 123, 0, 0.8), 2px 2px 0 #ff007f;
-  }
-  body.theme-sunset .hint, body.theme-sunset p.sub {
-    color: #ffd6a5 !important;
-  }
-  body.theme-sunset .score-box, body.theme-sunset button, body.theme-sunset .card {
-    background: rgba(34, 10, 58, 0.88) !important;
-    border: 1px solid #ff9e00 !important;
-    box-shadow: 0 0 12px rgba(255, 158, 0, 0.35) !important;
-  }
-  body.theme-sunset .grid-container, body.theme-sunset .grid {
-    background: rgba(24, 6, 44, 0.85) !important;
-    border: 2px solid #ff9e00 !important;
-    box-shadow: 0 0 25px rgba(255, 123, 0, 0.45) !important;
-  }
-  body.theme-sunset .bg-cell, body.theme-sunset .cell, body.theme-sunset .front {
-    background: rgba(255, 158, 0, 0.1) !important;
-    border: 1px solid rgba(255, 158, 0, 0.22);
-    box-shadow: none !important;
-  }
-  body.theme-sunset .tile-inner, body.theme-sunset .back {
-    background: linear-gradient(135deg, #ff007f, #ff7b00) !important;
-    color: #fff !important;
-    border: 1px solid #ffe600;
-    box-shadow: 0 0 10px rgba(255, 123, 0, 0.5);
-  }
-  body.theme-sunset .modal, body.theme-sunset .end-card {
-    background: #1f0836 !important;
-    color: #ffe8d6 !important;
-    border: 1px solid #ff9e00 !important;
-  }
-
-  /* Декорации заката: полосатое солнце и пальмы */
-  .sc-sunset {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-    display: none;
-    overflow: hidden;
-  }
-  body.theme-sunset .sc-sunset {
-    display: block;
-  }
-  .retro-sun {
-    position: absolute;
-    bottom: 14%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 240px;
-    height: 240px;
-    border-radius: 50%;
-    background: repeating-linear-gradient(
-      180deg,
-      #ffe600 0px,
-      #ff7b00 22px,
-      transparent 22px,
-      transparent 27px
-    );
-    box-shadow: 0 0 50px rgba(255, 123, 0, 0.7);
-    opacity: 0.75;
-  }
-  .palm {
-    position: fixed;
-    bottom: -10px;
-    font-size: 95px;
-    filter: brightness(0) drop-shadow(0 0 8px rgba(255, 0, 127, 0.6));
-    opacity: 0.85;
-  }
-  .palm.left { left: -12px; transform: rotate(12deg); }
-  .palm.right { right: -12px; transform: scaleX(-1) rotate(12deg); }
-</style>
-
-<script>
-  (function() {
-    // 1. Добавляем декорации заката на фон
-    const sc = document.createElement('div');
-    sc.className = 'sc-sunset';
-    sc.innerHTML = '<div class="retro-sun"></div><div class="palm left">🌴</div><div class="palm right">🌴</div>';
-    document.body.prepend(sc);
-
-    // 2. Добавляем пункт «Ретро-закат» в меню настроек
-    const skinSel = document.getElementById('skin-sel');
-    if (skinSel && !skinSel.querySelector('option[value="theme-sunset"]')) {
-      const opt = document.createElement('option');
-      opt.value = 'theme-sunset';
-      opt.innerText = 'Ретро-закат';
-      skinSel.appendChild(opt);
-    }
-
-    // 3. Синхронизируем стиль при загрузке и переключении
-    const saved = localStorage.getItem('globalSkin') || '';
-    if (saved === 'theme-sunset') {
-      document.body.classList.remove('theme-neon', 'theme-space', 'theme-mc');
-      document.body.classList.add('theme-sunset');
-      if (skinSel) skinSel.value = 'theme-sunset';
-    }
-
-    if (skinSel) {
-      skinSel.addEventListener('change', () => {
-        document.body.classList.remove('theme-sunset');
-        if (skinSel.value === 'theme-sunset') {
-          document.body.classList.add('theme-sunset');
-        }
-        localStorage.setItem('globalSkin', skinSel.value);
-      });
-    }
-  })();
-</script>
-<style>
-  /* Стили Неона для главного меню */
-  body.theme-neon { background: radial-gradient(circle at top, #1a0b2e 0%, #090414 100%) !important; }
-  body.theme-neon h1 { color: #00f3ff !important; text-shadow: 0 0 12px rgba(0,243,255,0.6); }
-  body.theme-neon p.sub { color: #b8c0ff !important; }
-  body.theme-neon .card { background: #1e1238 !important; border: 1px solid #00f3ff; box-shadow: 0 0 18px rgba(0,243,255,0.3) !important; }
-  .sc-neon-menu { position: fixed; inset: 0; pointer-events: none; z-index: 1; display: none; overflow: hidden; }
-  body.theme-neon .sc-neon-menu { display: block; }
-  .neon-grid-menu { position: absolute; bottom: -20%; left: -25%; width: 150%; height: 65%; background-image: linear-gradient(rgba(0,243,255,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,0,127,0.22) 1px, transparent 1px); background-size: 40px 40px; transform: perspective(300px) rotateX(60deg); animation: gridScrollMenu 4s linear infinite; }
-  @keyframes gridScrollMenu { 0% { background-position: 0 0; } 100% { background-position: 0 40px; } }
-
-  /* Стили Космоса для главного меню */
-  body.theme-space { background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%) !important; }
-  body.theme-space h1, body.theme-space p.sub { color: #dbeafe !important; }
-  body.theme-space .card { background: #263547 !important; box-shadow: 0 10px 22px rgba(0,0,0,0.4) !important; }
-  .sc-space-menu { position: fixed; inset: 0; pointer-events: none; z-index: 1; display: none; overflow: hidden; }
-  body.theme-space .sc-space-menu { display: block; }
-  .star-menu { position: absolute; background: #fff; border-radius: 50%; animation: twinkleMenu 3s infinite ease-in-out; }
-  @keyframes twinkleMenu { 0%, 100% { opacity: 0.2; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
-  .planet-menu { position: absolute; top: 8%; right: 8%; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #60a5fa, #1e3a8a); box-shadow: 0 0 25px rgba(96,165,250,0.4); }
-  .planet-menu::after { content: ''; position: absolute; top: 28px; left: -18px; width: 106px; height: 14px; border: 3px solid rgba(147,197,253,0.5); border-radius: 50%; transform: rotate(-20deg); }
-  .comet-menu { position: absolute; top: 15%; left: -100px; width: 90px; height: 2px; background: linear-gradient(90deg, transparent, #fff); transform: rotate(25deg); animation: flyCometMenu 9s infinite linear; }
-  @keyframes flyCometMenu { 0% { transform: translate(-100px, -50px) rotate(25deg); opacity: 0; } 10% { opacity: 1; } 35% { transform: translate(110vw, 45vh) rotate(25deg); opacity: 0; } 100% { opacity: 0; } }
-</style>
-
-<script>
-  (function() {
-    // Добавляем декорации Неона и Космоса в главное меню
-    const scNeon = document.createElement('div');
-    scNeon.className = 'sc-neon-menu';
-    scNeon.innerHTML = '<div class="neon-grid-menu"></div>';
-    document.body.prepend(scNeon);
-
-    const scSpace = document.createElement('div');
-    scSpace.className = 'sc-space-menu';
-    scSpace.innerHTML = '<div class="planet-menu"></div><div class="comet-menu"></div>';
-    for (let i = 0; i < 45; i++) {
-      let s = document.createElement('div');
-      s.className = 'star-menu';
-      let sz = (1 + (i % 3)) + 'px';
-      s.style.width = sz; s.style.height = sz;
-      s.style.left = (Math.random() * 100) + '%';
-      s.style.top = (Math.random() * 100) + '%';
-      s.style.animationDelay = (Math.random() * 3) + 's';
-      scSpace.appendChild(s);
-    }
-    document.body.prepend(scSpace);
-
-    // Железно применяем сохранённый стиль из любой игры
-    const savedSkin = localStorage.getItem('globalSkin') || '';
-    document.body.classList.remove('theme-neon', 'theme-space', 'theme-sunset', 'theme-mc');
-    if (savedSkin) {
-      document.body.classList.add(savedSkin);
-    }
-  })();
-</script>
-<style>
-  html, body { width: 100vw !important; min-height: 100vh !important; margin: 0 !important; padding: 0 !important; overflow-x: hidden !important; }
-</style>
-<script>
-  document.querySelectorAll('link[rel="icon"]').forEach(el => el.href = 'icon.png');
-</script>
-<style>
-  .exit-btn {
-    margin-top: 22px;
-    background: rgba(119, 110, 101, 0.25);
-    color: #776e65;
-    border: 2px solid rgba(119, 110, 101, 0.35);
-    padding: 10px 26px;
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.16s ease;
-    position: relative;
-    z-index: 2;
-  }
-  .exit-btn:hover {
-    background: #d9534f;
-    color: #fff;
-    border-color: #d9534f;
-    transform: translateY(-2px);
-  }
-  body.theme-neon .exit-btn, body.theme-space .exit-btn, body.theme-sunset .exit-btn {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.3);
-  }
-  body.theme-neon .exit-btn:hover, body.theme-space .exit-btn:hover, body.theme-sunset .exit-btn:hover {
-    background: #d9534f;
-    border-color: #d9534f;
-  }
-</style>
-
-<script>
-  (function() {
-    const content = document.querySelector('.content');
-    if (!content) return;
-
-    const btn = document.createElement('button');
-    btn.className = 'exit-btn';
-    btn.innerText = '🚪 Выйти из игры';
-
-    btn.onclick = () => {
-      document.body.classList.add('page-out');
-      setTimeout(() => {
-        window.close();
-        // Если браузер заблокирует автозакрытие вкладки, покажем аккуратную заглушку
-        document.body.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:Arial;color:#776e65;text-align:center;padding:20px;"><h2>До встречи! 👋</h2><p>Теперь окно приложения можно закрыть.</p></div>';
-        document.body.classList.remove('page-out');
-      }, 240);
-    };
-
-    content.appendChild(btn);
-  })();
-</script>
-<style>
-  .upd-banner {
-    position: fixed;
-    bottom: -100px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #2f3640;
-    color: #fff;
-    padding: 12px 18px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-    z-index: 200;
-    transition: bottom 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    font-size: 14px;
-    white-space: nowrap;
-  }
-  .upd-banner.show {
-    bottom: 20px;
-  }
-  .upd-banner button {
-    background: #10ac84;
-    color: #fff;
-    border: none;
-    padding: 7px 14px;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-    font-size: 13px;
-  }
-</style>
-
-<div class="upd-banner" id="upd-banner">
-  <span>✨ Доступно обновление!</span>
-  <button id="upd-now">Обновить</button>
+<div class="top-bar">
+  <button class="top-btn" id="sound-btn">🔊</button>
+  <button class="top-btn" id="menu-btn">⚙️</button>
 </div>
 
+<div class="content">
+  <h1>Offline Games</h1>
+  <p class="sub">10 игр без интернета</p>
+  <div class="cards" id="cards">
+    <a href="2048.html" class="card c-2048"><div class="icon">2048</div><div class="title">2048</div><div class="best" id="b-2048">Рекорд: 0</div></a>
+    <a href="minesweeper.html" class="card c-mine"><div class="icon">💣</div><div class="title">Сапёр</div><div class="best" id="b-mine">Лучшее: —</div></a>
+    <a href="blockgrid.html" class="card c-block"><div class="icon">🟦</div><div class="title">Блок-сетка</div><div class="best" id="b-block">Рекорд: 0</div></a>
+    <a href="memory.html" class="card c-mem"><div class="icon">🃏</div><div class="title">Мемори</div><div class="best" id="b-mem">Лучшее: —</div></a>
+    <a href="connect4.html" class="card c-c4"><div class="icon">🔴</div><div class="title">4 в ряд</div><div class="best" id="b-c4">Побед: 0</div></a>
+    <a href="dots.html" class="card c-dots"><div class="icon">➕</div><div class="title">Точки</div><div class="best" id="b-dots">Побед: 0</div></a>
+    <a href="snake.html" class="card c-snake"><div class="icon">🐍</div><div class="title">Змейка</div><div class="best" id="b-snake">Рекорд: 0</div></a>
+    <a href="ultimatettt.html" class="card c-uttt"><div class="icon">❌</div><div class="title">Супер Х-О</div><div class="best" id="b-uttt">Побед: 0</div></a>
+    <a href="ballsort.html" class="card c-sort"><div class="icon">🧪</div><div class="title">Сортировка</div><div class="best" id="b-sort">Уровней: 0</div></a>
+    <a href="reversi.html" class="card c-rev"><div class="icon">⚫</div><div class="title">Реверси</div><div class="best" id="b-rev">Побед: 0</div></a>
+  </div>
+  <button class="exit-btn" id="exit-btn">🚪 Выйти из игры</button>
+</div>
+
+<div class="modal-bg" id="menu-modal">
+  <div class="modal">
+    <h2>Оформление <button class="opt-btn" id="close-menu">✕</button></h2>
+    <div class="opt-row">
+      <span>Стиль портала</span>
+      <select id="skin-sel">
+        <option value="">Классика</option>
+        <option value="theme-xmas">Новый год 🎄</option>
+        <option value="theme-neon">Неон</option>
+        <option value="theme-space">Космос</option>
+        <option value="theme-sunset">Ретро-закат</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="upd-banner" id="upd-banner"><span>✨ Доступно обновление!</span><button id="upd-now">Обновить</button></div>
+
 <script>
-  (function() {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').then(reg => {
-        // Принудительно проверяем, нет ли новой версии на GitHub
-        reg.update();
+  // Загрузка рекордов
+  document.getElementById('b-2048').innerText = 'Рекорд: ' + (localStorage.getItem('best2048') || 0);
+  document.getElementById('b-block').innerText = 'Рекорд: ' + (localStorage.getItem('bestBlock') || 0);
+  document.getElementById('b-c4').innerText = 'Побед: ' + (localStorage.getItem('winsC4_1') || 0);
+  document.getElementById('b-dots').innerText = 'Побед: ' + (localStorage.getItem('winsDots') || 0);
+  document.getElementById('b-snake').innerText = 'Рекорд: ' + (localStorage.getItem('bestSnake') || 0);
+  document.getElementById('b-uttt').innerText = 'Побед: ' + (localStorage.getItem('winsUTTT_X') || 0);
+  document.getElementById('b-sort').innerText = 'Уровней: ' + (localStorage.getItem('bestSort') || 0);
+  document.getElementById('b-rev').innerText = 'Побед: ' + (localStorage.getItem('winsRev') || 0);
 
-        reg.addEventListener('updatefound', () => {
-          const newWorker = reg.installing;
-          newWorker.addEventListener('statechange', () => {
-            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              document.getElementById('upd-banner').classList.add('show');
-            }
-          });
-        });
-      });
+  let mTimes = Array.of('bestMine_easy', 'bestMine_norm', 'bestMine_hard').map(k => parseInt(localStorage.getItem(k))).filter(v => v > 0);
+  if (mTimes.length) document.getElementById('b-mine').innerText = 'Лучшее: ' + Math.min.apply(null, mTimes) + 'с';
+  let memMoves = Array.of('bestMem_easy', 'bestMem_norm', 'bestMem_hard').map(k => parseInt(localStorage.getItem(k))).filter(v => v > 0);
+  if (memMoves.length) document.getElementById('b-mem').innerText = 'Лучшее: ' + Math.min.apply(null, memMoves) + ' х.';
 
-      document.getElementById('upd-now').onclick = () => {
-        location.reload();
-      };
-    }
-  })();
-</script>
-<style>
-  .cards { grid-template-columns: repeat(2, 158px) !important; gap: 12px !important; }
-  .card { padding: 13px 10px !important; }
-  .icon { width: 48px !important; height: 48px !important; font-size: 22px !important; margin-bottom: 8px !important; }
-  .c-c4 .icon { background: #e04322; color: #fff; }
-  .c-dots .icon { background: #8e44ad; color: #fff; }
-</style>
+  // Новогодний снег и гирлянда
+  const xmasLayer = document.createElement('div');
+  xmasLayer.id = 'xmas-layer';
+  xmasLayer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;display:none;';
+  let garland = '<div style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-around;padding:4px 0;z-index:5;">';
+  const bulbCols = Array.of('#ff4757','#ffd700','#2ed573','#1e90ff','#ff6b81');
+  for (let i = 0; i < 16; i++) {
+    let col = bulbCols.at(i % 5);
+    garland += '<span style="width:10px;height:14px;border-radius:50%;background:' + col + ';box-shadow:0 0 12px ' + col + ';animation:twinkle ' + (1 + (i % 3) * 0.5) + 's infinite alternate;"></span>';
+  }
+  garland += '</div><style>@keyframes twinkle{from{opacity:0.35;transform:scale(0.9);}to{opacity:1;transform:scale(1.15);}}@keyframes snowFall{0%{transform:translateY(-20px) rotate(0deg);}100%{transform:translateY(105vh) rotate(360deg);}}</style>';
+  let snow = '';
+  for (let i = 0; i < 38; i++) {
+    let sz = 10 + (i % 4) * 4;
+    snow += '<div style="position:absolute;top:-30px;left:' + (Math.random() * 100) + '%;font-size:' + sz + 'px;opacity:0.8;animation:snowFall ' + (6 + Math.random() * 7) + 's linear infinite;animation-delay:' + (-Math.random() * 10) + 's;">❄️</div>';
+  }
+  xmasLayer.innerHTML = garland + snow + '<div style="position:fixed;bottom:-8px;left:6px;font-size:68px;">🎄</div><div style="position:fixed;bottom:-8px;right:6px;font-size:68px;">🎁</div>';
+  document.body.prepend(xmasLayer);
 
-<script>
-  (function() {
-    const cards = document.querySelector('.cards');
-    if (!cards) return;
+  const skinSel = document.getElementById('skin-sel');
+  function applySkin(cls) {
+    document.body.classList.remove('theme-neon', 'theme-space', 'theme-sunset', 'theme-xmas');
+    if (cls) document.body.classList.add(cls);
+    xmasLayer.style.display = cls === 'theme-xmas' ? 'block' : 'none';
+    skinSel.value = cls;
+    localStorage.setItem('globalSkin', cls);
+  }
+  applySkin(localStorage.getItem('globalSkin') || '');
+  skinSel.onchange = () => applySkin(skinSel.value);
 
-    const wC4 = localStorage.getItem('winsC4_1') || 0;
-    const wDots = localStorage.getItem('winsDots') || 0;
+  let soundOn = localStorage.getItem('globalSound') !== '0';
+  const sBtn = document.getElementById('sound-btn');
+  sBtn.innerText = soundOn ? '🔊' : '🔇';
+  sBtn.onclick = () => { soundOn = !soundOn; sBtn.innerText = soundOn ? '🔊' : '🔇'; localStorage.setItem('globalSound', soundOn ? '1' : '0'); };
 
-    const extra = document.createElement('div');
-    extra.innerHTML =
-      '<a href="connect4.html" class="card c-c4"><div class="icon">🔴</div><div class="title">4 в ряд</div><div class="best">Побед: ' + wC4 + '</div></a>' +
-      '<a href="dots.html" class="card c-dots"><div class="icon">➕</div><div class="title">Точки</div><div class="best">Побед: ' + wDots + '</div></a>';
+  const modal = document.getElementById('menu-modal');
+  document.getElementById('menu-btn').onclick = () => modal.classList.add('open');
+  document.getElementById('close-menu').onclick = () => modal.classList.remove('open');
+  modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
 
-    Array.from(extra.children).forEach(card => {
-      card.addEventListener('click', e => {
-        e.preventDefault();
-        const url = card.getAttribute('href');
-        document.body.classList.add('page-out');
-        setTimeout(() => { location.href = url; }, 240);
-      });
-      cards.appendChild(card);
-    });
-  })();
-</script>
-<script>
+  document.querySelectorAll('a.card').forEach(a => {
+    a.onclick = e => { e.preventDefault(); document.body.classList.add('page-out'); setTimeout(() => location.href = a.getAttribute('href'), 240); };
+  });
+
+  document.getElementById('exit-btn').onclick = () => {
+    document.body.classList.add('page-out');
+    setTimeout(() => { window.close(); document.body.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;color:#776e65;"><h2>До встречи! 👋</h2></div>'; document.body.classList.remove('page-out'); }, 240);
+  };
+
   if ('serviceWorker' in navigator) {
     let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!refreshing) { refreshing = true; location.reload(); }
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!refreshing) { refreshing = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      reg.update();
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) document.getElementById('upd-banner').classList.add('show');
+        });
+      });
     });
+    document.getElementById('upd-now').onclick = () => location.reload();
   }
 </script>
+</body>
+</html>
+
 

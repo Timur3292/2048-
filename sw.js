@@ -1,4 +1,4 @@
-const CACHE_NAME = 'games-portal-v6';
+const CACHE_NAME = 'games-portal-v10';
 const FILES = [
   './',
   './index.html',
@@ -8,6 +8,10 @@ const FILES = [
   './memory.html',
   './connect4.html',
   './dots.html',
+  './snake.html',
+  './ultimatettt.html',
+  './ballsort.html',
+  './reversi.html',
   './manifest.json',
   './icon2.png'
 ];
@@ -24,7 +28,6 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-// Сначала проверяем свежую версию в сети, а без интернета берём из кэша
 self.addEventListener('fetch', e => {
   e.respondWith(
     fetch(e.request).then(res => {

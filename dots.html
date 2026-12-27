@@ -423,3 +423,54 @@
   .palm-fix.r { right: -12px; transform: scaleX(-1) rotate(12deg); }
 </style>
 <div class="palm-fix l">🌴</div><div class="palm-fix r">🌴</div>
+<style>
+  body.theme-xmas { background: radial-gradient(circle at top, #0f3d2e 0%, #061c15 100%) !important; }
+  body.theme-xmas h1 { color: #ffd700 !important; text-shadow: 0 0 14px rgba(255,215,0,0.6) !important; }
+  body.theme-xmas .score-box, body.theme-xmas button { background: #14533e !important; border: 1px solid #ffd700 !important; color: #fff !important; }
+  body.theme-xmas .grid, body.theme-xmas .board-wrap { background: #0b2e22 !important; border-color: #ffd700 !important; }
+  body.theme-xmas .modal, body.theme-xmas .end-card { background: #0d3628 !important; color: #ecfdf5 !important; border: 1px solid #ffd700 !important; }
+  @keyframes xmasSnow { 0% { transform: translateY(-20px) rotate(0deg); } 100% { transform: translateY(105vh) rotate(360deg); } }
+  @keyframes xmasBlink { from { opacity: 0.35; transform: scale(0.9); } to { opacity: 1; transform: scale(1.15); } }
+</style>
+
+<script>
+  (function() {
+    const skinSel = document.getElementById('skin-sel');
+    if (skinSel && !skinSel.querySelector('option[value="theme-xmas"]')) {
+      const opt = document.createElement('option');
+      opt.value = 'theme-xmas';
+      opt.innerText = 'Новый год 🎄';
+      skinSel.appendChild(opt);
+    }
+
+    const layer = document.createElement('div');
+    layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;display:none;';
+    let html = '<div style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-around;padding:3px 0;">';
+    const cols = Array.of('#ff4757','#ffd700','#2ed573','#1e90ff','#ff6b81');
+    for (let i = 0; i < 16; i++) {
+      let c = cols.at(i % 5);
+      html += '<span style="width:9px;height:13px;border-radius:50%;background:' + c + ';box-shadow:0 0 10px ' + c + ';animation:xmasBlink ' + (1 + (i % 3) * 0.4) + 's infinite alternate;"></span>';
+    }
+    html += '</div>';
+    for (let i = 0; i < 34; i++) {
+      html += '<div style="position:absolute;top:-25px;left:' + (Math.random() * 100) + '%;font-size:' + (10 + (i % 4) * 4) + 'px;opacity:0.8;animation:xmasSnow ' + (6 + Math.random() * 7) + 's linear infinite;animation-delay:' + (-Math.random() * 10) + 's;">❄️</div>';
+    }
+    layer.innerHTML = html + '<div style="position:fixed;bottom:-8px;left:6px;font-size:64px;">🎄</div><div style="position:fixed;bottom:-8px;right:6px;font-size:64px;">🎁</div>';
+    document.body.prepend(layer);
+
+    function syncXmas() {
+      const saved = localStorage.getItem('globalSkin') || '';
+      if (saved === 'theme-xmas') {
+        document.body.classList.add('theme-xmas');
+        layer.style.display = 'block';
+        if (skinSel) skinSel.value = 'theme-xmas';
+      } else {
+        document.body.classList.remove('theme-xmas');
+        layer.style.display = 'none';
+      }
+    }
+
+    if (skinSel) skinSel.addEventListener('change', () => setTimeout(syncXmas, 10));
+    syncXmas();
+  })();
+</script>

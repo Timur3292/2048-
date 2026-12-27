@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Змейка</title>
+  <style>
+    body { margin: 0; height: 100vh; background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; touch-action: none; overflow: hidden; position: relative; animation: pageIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    body.page-out { opacity: 0 !important; transform: scale(0.95) translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; }
+    @keyframes pageIn { 0% { opacity: 0; transform: scale(1.04) translateY(-8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    .header, .controls { display: flex; justify-content: space-between; align-items: center; width: 344px; margin-bottom: 10px; position: relative; z-index: 2; }
+    h1 { font-size: 34px; color: #776e65; margin: 0; }
+    .scores, .btns { display: flex; gap: 6px; }
+    .score-box { background: #bbada0; color: #fff; padding: 6px 11px; border-radius: 6px; text-align: center; font-weight: bold; min-width: 52px; }
+    .score-title { font-size: 10px; color: #eee4da; }
+    .score-val { font-size: 18px; }
+    button { background: #8f7a66; color: #f9f6f2; border: none; padding: 8px 11px; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #7f6a56; }
+    .grid { background: #bbada0; padding: 8px; border-radius: 10px; display: grid; grid-template-columns: repeat(16, 19px); grid-template-rows: repeat(16, 19px); gap: 1px; box-shadow: 0 12px 30px rgba(119, 110, 101, 0.25); position: relative; z-index: 2; }
+    .cell { width: 19px; height: 19px; background: rgba(238, 228, 218, 0.38); border-radius: 4px; }
+    .cell.s1 { background: #10ac84; border-radius: 5px; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.2); }
+    .cell.s1-head { background: #0e8c6b; border-radius: 6px; }
+    .cell.food { background: #f65e3b; border-radius: 50%; animation: pulseFood 0.7s infinite alternate; box-shadow: 0 0 8px rgba(246, 94, 59, 0.6); }
+    @keyframes pulseFood { from { transform: scale(0.8); } to { transform: scale(1.08); } }
+    .dpad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 42px); gap: 6px; margin-top: 12px; position: relative; z-index: 2; }
+    .dpad button { padding: 0; font-size: 18px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
+    .modal-bg, .end-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 99; }
+    .modal-bg.open, .end-bg.open { display: flex; }
+    .modal, .end-card { background: #faf8ef; color: #776e65; padding: 20px; border-radius: 12px; width: 285px; box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
+    .modal h2 { margin: 0 0 15px; font-size: 22px; display: flex; justify-content: space-between; align-items: center; }
+    .opt-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: bold; }
+    .modal select, .modal button.opt-btn { background: #8f7a66; color: #f9f6f2; border: none; padding: 7px 10px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .modal button.danger { background: #d9534f; width: 100%; margin-top: 8px; padding: 9px; }
+    .end-card { text-align: center; }
+    .end-btns { display: flex; gap: 10px; margin-top: 16px; }
+    .end-btns button { flex: 1; padding: 10px; }
+    /* Темы */
+    body.theme-neon { background: radial-gradient(circle at top, #1a0b2e 0%, #090414 100%); }
+    body.theme-neon h1 { color: #00f3ff; text-shadow: 0 0 12px rgba(0,243,255,0.6); }
+    body.theme-neon .score-box, body.theme-neon button { background: #1e1238; border: 1px solid #ff007f; }
+    body.theme-neon .grid { background: #120924; border: 2px solid #00f3ff; }
+    body.theme-neon .cell { background: rgba(0,243,255,0.06); }
+    body.theme-neon .cell.s1, body.theme-neon .cell.s1-head { background: #00ff88; box-shadow: 0 0 8px #00ff88; }
+    body.theme-neon .cell.food { background: #ff007f; box-shadow: 0 0 10px #ff007f; }
+    body.theme-neon .modal, body.theme-neon .end-card { background: #160c2b; color: #e0e6ff; border: 1px solid #00f3ff; }
+    body.theme-space { background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%); }
+    body.theme-space h1 { color: #dbeafe; }
+    body.theme-space .score-box, body.theme-space button { background: #263547; }
+    body.theme-space .grid { background: #16202c; }
+    body.theme-space .modal, body.theme-space .end-card { background: #1c2836; color: #e2e8f0; }
+    body.theme-sunset { background: linear-gradient(180deg, #120428 0%, #3b0d54 45%, #b82958 78%, #ff7b00 100%); }
+    body.theme-sunset h1 { color: #ffe600; text-shadow: 0 0 14px rgba(255,123,0,0.8); }
+    body.theme-sunset .score-box, body.theme-sunset button { background: rgba(34,10,58,0.88); border: 1px solid #ff9e00; }
+    body.theme-sunset .grid { background: rgba(24,6,44,0.85); border: 2px solid #ff9e00; }
+    body.theme-sunset .modal, body.theme-sunset .end-card { background: #1f0836; color: #ffe8d6; border: 1px solid #ff9e00; }
+  </style>
+</head>
+<body>
+<div class="header">
+  <h1>Змейка</h1>
+  <div class="scores">
+    <div class="score-box"><div class="score-title">СЧЁТ</div><div class="score-val" id="sc-1">0</div></div>
+    <div class="score-box"><div class="score-title">РЕКОРД</div><div class="score-val" id="sc-2">0</div></div>
+  </div>
+</div>
+<div class="controls">
+  <div class="btns">
+    <button id="home-btn">🏠</button>
+    <button id="menu-btn">⚙️</button>
+    <button id="sound-btn">🔊</button>
+  </div>
+  <button id="restart-btn">Заново</button>
+</div>
+<div class="grid" id="grid"></div>
+<div class="dpad">
+  <div></div><button onclick="setDir(0,-1)">▲</button><div></div>
+  <button onclick="setDir(-1,0)">◀</button><button onclick="setDir(0,1)">▼</button><button onclick="setDir(1,0)">▶</button>
+</div>
+<div class="modal-bg" id="menu-modal">
+  <div class="modal">
+    <h2>Настройки <button class="opt-btn" id="close-menu">✕</button></h2>
+    <div class="opt-row"><span>Сложность</span><select id="diff-sel"><option value="185">Лёгкая (медленно)</option><option value="130" selected>Обычная</option><option value="85">Сложная (быстро)</option></select></div>
+    <div class="opt-row"><span>Стиль игры</span><select id="skin-sel"><option value="">Классика</option><option value="theme-neon">Неон</option><option value="theme-space">Космос</option><option value="theme-sunset">Ретро-закат</option></select></div>
+    <button class="opt-btn danger" id="reset-best-btn">Сбросить рекорд</button>
+  </div>
+</div>
+<div class="end-bg" id="end-modal">
+  <div class="end-card">
+    <div style="font-size:44px;margin-bottom:8px;">🐍</div>
+    <h2 style="margin:0 0 8px;">Игра окончена!</h2>
+    <p style="margin:0;font-size:15px;" id="end-desc"></p>
+    <div class="end-btns"><button style="background:#bbada0;" id="end-home">🏠 В меню</button><button id="end-again">🔄 Заново</button></div>
+  </div>
+</div>
+<script>
+  const N = 16;
+  let speed = parseInt(localStorage.getItem('speedSnake')) || 130;
+  let best = parseInt(localStorage.getItem('bestSnake')) || 0;
+  let cells = new Array(), s1 = new Array(), d1 = {x:1,y:0}, nd1 = {x:1,y:0};
+  let food = {x:8,y:8}, score = 0, loopId = null, over = false;
+  let soundOn = localStorage.getItem('globalSound') !== '0', audioCtx = null;
+  if (!soundOn) document.getElementById('sound-btn').innerText = '🔇';
+
+  const grid = document.getElementById('grid');
+  for (let i = 0; i < N * N; i++) { let c = document.createElement('div'); c.className = 'cell'; grid.appendChild(c); cells.push(c); }
+
+  function beep(f, d) {
+    if (!soundOn) return;
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    let o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.1, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+  }
+
+  function spawnFood() {
+    while (true) {
+      let fx = Math.floor(Math.random() * N), fy = Math.floor(Math.random() * N);
+      if (!s1.some(p => p.x === fx && p.y === fy)) { food = {x: fx, y: fy}; break; }
+    }
+  }
+
+  function setDir(dx, dy) {
+    if (d1.x + dx !== 0 || d1.y + dy !== 0) nd1 = {x: dx, y: dy};
+  }
+
+  function init() {
+    clearInterval(loopId); over = false; score = 0;
+    s1 = Array.of({x:5,y:8}, {x:4,y:8}, {x:3,y:8}); d1 = {x:1,y:0}; nd1 = {x:1,y:0};
+    document.getElementById('sc-1').innerText = 0;
+    document.getElementById('sc-2').innerText = best;
+    spawnFood(); draw();
+    loopId = setInterval(step, speed);
+  }
+
+  function step() {
+    if (over) return;
+    d1 = nd1;
+    let h1 = { x: s1.at(0).x + d1.x, y: s1.at(0).y + d1.y };
+    if (h1.x < 0 || h1.x >= N || h1.y < 0 || h1.y >= N || s1.some(p => p.x === h1.x && p.y === h1.y)) {
+      over = true; clearInterval(loopId); beep(160, 0.3);
+      document.getElementById('end-desc').innerText = 'Твой счёт: ' + score;
+      document.getElementById('end-modal').classList.add('open');
+      return;
+    }
+
+    s1.unshift(h1);
+    if (h1.x === food.x && h1.y === food.y) {
+      score += 10; beep(580, 0.08);
+      document.getElementById('sc-1').innerText = score;
+      if (score > best) { best = score; localStorage.setItem('bestSnake', best); document.getElementById('sc-2').innerText = best; }
+      spawnFood();
+    } else s1.pop();
+    draw();
+  }
+
+  function draw() {
+    cells.forEach(c => c.className = 'cell');
+    cells.at(food.y * N + food.x).classList.add('food');
+    s1.forEach((p, i) => cells.at(p.y * N + p.x).classList.add(i === 0 ? 's1-head' : 's1'));
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
+    if ('ArrowUp w W ц Ц'.split(' ').includes(e.key)) setDir(0, -1);
+    if ('ArrowDown s S ы Ы'.split(' ').includes(e.key)) setDir(0, 1);
+    if ('ArrowLeft a A ф Ф'.split(' ').includes(e.key)) setDir(-1, 0);
+    if ('ArrowRight d D в В'.split(' ').includes(e.key)) setDir(1, 0);
+  });
+
+  // Свайпы для телефона
+  let sx = 0, sy = 0;
+  document.addEventListener('touchstart', e => { sx = e.changedTouches.item(0).screenX; sy = e.changedTouches.item(0).screenY; }, { passive: false });
+  document.addEventListener('touchend', e => {
+    let dx = e.changedTouches.item(0).screenX - sx, dy = e.changedTouches.item(0).screenY - sy;
+    if (Math.abs(dx) > 25 || Math.abs(dy) > 25) {
+      if (Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? 1 : -1, 0);
+      else setDir(0, dy > 0 ? 1 : -1);
+    }
+  }, { passive: false });
+
+  document.getElementById('home-btn').onclick = () => { document.body.classList.add('page-out'); setTimeout(() => location.href = 'index.html', 240); };
+  document.getElementById('end-home').onclick = () => { document.body.classList.add('page-out'); setTimeout(() => location.href = 'index.html', 240); };
+  document.getElementById('end-again').onclick = () => { document.getElementById('end-modal').classList.remove('open'); init(); };
+  document.getElementById('restart-btn').onclick = init;
+  document.getElementById('sound-btn').onclick = e => { soundOn = !soundOn; e.target.innerText = soundOn ? '🔊' : '🔇'; localStorage.setItem('globalSound', soundOn ? '1' : '0'); };
+
+  const modal = document.getElementById('menu-modal');
+  document.getElementById('menu-btn').onclick = () => modal.classList.add('open');
+  document.getElementById('close-menu').onclick = () => modal.classList.remove('open');
+  modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
+
+  const diffSel = document.getElementById('diff-sel'); diffSel.value = String(speed);
+  diffSel.onchange = () => { speed = parseInt(diffSel.value); localStorage.setItem('speedSnake', speed); init(); };
+
+  const skinSel = document.getElementById('skin-sel');
+  function applySkin(cls) { document.body.classList.remove('theme-neon', 'theme-space', 'theme-sunset'); if (cls) document.body.classList.add(cls); skinSel.value = cls; localStorage.setItem('globalSkin', cls); }
+  applySkin(localStorage.getItem('globalSkin') || '');
+  skinSel.onchange = () => applySkin(skinSel.value);
+
+  document.getElementById('reset-best-btn').onclick = () => { if (confirm('Обнулить рекорд Змейки?')) { best = 0; localStorage.setItem('bestSnake', 0); document.getElementById('sc-2').innerText = 0; } };
+  if (window.innerWidth > 600) document.body.style.zoom = Math.min(window.innerHeight / 640, 1.35);
+  init();
+</script>
+</body>
+</html>
+<style>
+  .start-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    pointer-events: none; /* Не перекрывает верхние кнопки! */
+  }
+  .start-overlay.hidden { display: none; }
+  .start-badge {
+    background: #8f7a66;
+    color: #f9f6f2;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: bold;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    cursor: pointer;
+    pointer-events: auto; /* Сама кнопка остаётся нажимаемой */
+    animation: pulseBadge 1.2s infinite alternate;
+  }
+  @keyframes pulseBadge { from { transform: scale(0.96); } to { transform: scale(1.04); } }
+</style>
+
+<div class="start-overlay" id="start-overlay">
+  <div class="start-badge" id="start-badge">▶️ Нажми, чтобы начать</div>
+</div>
+
+<script>
+  (function() {
+    let paused = true;
+    const overlay = document.getElementById('start-overlay');
+    const badge = document.getElementById('start-badge');
+    const modal = document.getElementById('menu-modal');
+
+    const origInit = window.init;
+    window.init = function() {
+      origInit();
+      clearInterval(loopId);
+      paused = true;
+      badge.innerText = '▶️ Нажми, чтобы начать';
+      overlay.classList.remove('hidden');
+    };
+
+    function resumeGame() {
+      if (!paused || over || modal.classList.contains('open')) return;
+      paused = false;
+      overlay.classList.add('hidden');
+      clearInterval(loopId);
+      loopId = setInterval(step, speed);
+    }
+
+    // Запуск по клику на плашку, поле или нижние стрелки
+    badge.onclick = resumeGame;
+    document.getElementById('grid').addEventListener('click', resumeGame);
+    document.querySelector('.dpad').addEventListener('click', resumeGame);
+
+    // Запуск с клавиатуры
+    document.addEventListener('keydown', e => {
+      if (paused && !modal.classList.contains('open') && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','W','a','A','s','S','d','D','ц','Ц','ф','Ф','ы','Ы','в','В'].includes(e.key)) {
+        resumeGame();
+      }
+    });
+
+    // Автопауза при входе в настройки ⚙️
+    document.getElementById('menu-btn').addEventListener('click', () => {
+      if (!over) {
+        clearInterval(loopId);
+        paused = true;
+        overlay.classList.add('hidden');
+      }
+    });
+
+    function onCloseMenu() {
+      if (!over && paused) {
+        badge.innerText = '▶️ Продолжить игру';
+        overlay.classList.remove('hidden');
+      }
+    }
+    document.getElementById('close-menu').addEventListener('click', onCloseMenu);
+    modal.addEventListener('click', e => { if (e.target === modal) onCloseMenu(); });
+
+    window.init();
+  })();
+</script>
+<style>
+  .bg-floats, .scene-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .bg-floats { z-index: 0; } .scene-layer { z-index: 1; } .scene-layer > div { display: none; }
+  .bg-float { position: absolute; bottom: -70px; font-weight: bold; opacity: 0.16; animation: floatUp 22s linear infinite; }
+  @keyframes floatUp { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(-115vh) rotate(360deg); } }
+
+  body.theme-neon .sc-neon { display: block; width: 100%; height: 100%; position: relative; }
+  .neon-grid { position: absolute; bottom: -20%; left: -25%; width: 150%; height: 65%; background-image: linear-gradient(rgba(0,243,255,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,0,127,0.22) 1px, transparent 1px); background-size: 40px 40px; transform: perspective(300px) rotateX(60deg); animation: gridScroll 4s linear infinite; }
+  @keyframes gridScroll { 0% { background-position: 0 0; } 100% { background-position: 0 40px; } }
+
+  body.theme-space .sc-space { display: block; width: 100%; height: 100%; position: relative; }
+  .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle 3s infinite ease-in-out; }
+  @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+
+  body.theme-sunset .sc-sunset { display: block; width: 100%; height: 100%; position: relative; }
+  .retro-sun { position: absolute; bottom: 14%; left: 50%; transform: translateX(-50%); width: 240px; height: 240px; border-radius: 50%; background: repeating-linear-gradient(180deg, #ffe600 0px, #ff7b00 22px, transparent 22px, transparent 27px); opacity: 0.75; }
+  .palm-fix { position: fixed; bottom: -10px; font-size: 95px; filter: brightness(0) drop-shadow(0 0 8px rgba(255,0,127,0.6)); opacity: 0.85; pointer-events: none; z-index: 1; display: none; }
+  body.theme-sunset .palm-fix { display: block; }
+  .palm-fix.l { left: -12px; transform: rotate(12deg); } .palm-fix.r { right: -12px; transform: scaleX(-1) rotate(12deg); }
+</style>
+
+<script>
+  (function() {
+    const bg = document.createElement('div'); bg.className = 'bg-floats';
+    const items = Array.of('🐍','🍎','🍏','🏆','🐍','🍎','🍏','🏆','🐍','🍎','🍏','🏆');
+    for (let i = 0; i < 12; i++) {
+      let el = document.createElement('div'); el.className = 'bg-float'; el.innerText = items.at(i);
+      el.style.left = (i * (92 / 12) + 3) + '%'; el.style.fontSize = (22 + (i % 3) * 8) + 'px'; el.style.animationDelay = (-i * 3.7) + 's';
+      bg.appendChild(el);
+    }
+    document.body.prepend(bg);
+
+    const sc = document.createElement('div'); sc.className = 'scene-layer';
+    sc.innerHTML = '<div class="sc-space"></div><div class="sc-neon"><div class="neon-grid"></div></div><div class="sc-sunset"><div class="retro-sun"></div></div>';
+    document.body.prepend(sc);
+
+    const spaceBox = sc.querySelector('.sc-space');
+    for (let i = 0; i < 45; i++) {
+      let s = document.createElement('div'); s.className = 'star'; let sz = (1 + (i % 3)) + 'px';
+      s.style.width = sz; s.style.height = sz; s.style.left = (Math.random() * 100) + '%'; s.style.top = (Math.random() * 100) + '%'; s.style.animationDelay = (Math.random() * 3) + 's';
+      spaceBox.appendChild(s);
+    }
+
+    const pL = document.createElement('div'); pL.className = 'palm-fix l'; pL.innerText = '🌴';
+    const pR = document.createElement('div'); pR.className = 'palm-fix r'; pR.innerText = '🌴';
+    document.body.append(pL, pR);
+  })();
+</script>
+<style>
+  .planet-fix { position: absolute; top: 8%; right: 8%; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #60a5fa, #1e3a8a); box-shadow: 0 0 25px rgba(96, 165, 250, 0.4); }
+  .planet-fix::after { content: ''; position: absolute; top: 28px; left: -18px; width: 106px; height: 14px; border: 3px solid rgba(147, 197, 253, 0.5); border-radius: 50%; transform: rotate(-20deg); }
+  .comet-fix { position: absolute; top: 15%; left: -100px; width: 90px; height: 2px; background: linear-gradient(90deg, transparent, #fff); transform: rotate(25deg); animation: flyCometFix 9s infinite linear; }
+  @keyframes flyCometFix { 0% { transform: translate(-100px, -50px) rotate(25deg); opacity: 0; } 10% { opacity: 1; } 35% { transform: translate(110vw, 45vh) rotate(25deg); opacity: 0; } 100% { opacity: 0; } }
+</style>
+<script>
+  (function() {
+    const sp = document.querySelector('.sc-space');
+    if (sp) {
+      sp.insertAdjacentHTML('beforeend', '<div class="planet-fix"></div><div class="comet-fix"></div>');
+    }
+  })();
+</script>
+<style>
+  body.theme-xmas { background: radial-gradient(circle at top, #0f3d2e 0%, #061c15 100%) !important; }
+  body.theme-xmas h1 { color: #ffd700 !important; text-shadow: 0 0 14px rgba(255,215,0,0.6) !important; }
+  body.theme-xmas .score-box, body.theme-xmas button { background: #14533e !important; border: 1px solid #ffd700 !important; color: #fff !important; }
+  body.theme-xmas .grid, body.theme-xmas .board-wrap { background: #0b2e22 !important; border-color: #ffd700 !important; }
+  body.theme-xmas .modal, body.theme-xmas .end-card { background: #0d3628 !important; color: #ecfdf5 !important; border: 1px solid #ffd700 !important; }
+  @keyframes xmasSnow { 0% { transform: translateY(-20px) rotate(0deg); } 100% { transform: translateY(105vh) rotate(360deg); } }
+  @keyframes xmasBlink { from { opacity: 0.35; transform: scale(0.9); } to { opacity: 1; transform: scale(1.15); } }
+</style>
+
+<script>
+  (function() {
+    const skinSel = document.getElementById('skin-sel');
+    if (skinSel && !skinSel.querySelector('option[value="theme-xmas"]')) {
+      const opt = document.createElement('option');
+      opt.value = 'theme-xmas';
+      opt.innerText = 'Новый год 🎄';
+      skinSel.appendChild(opt);
+    }
+
+    const layer = document.createElement('div');
+    layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;display:none;';
+    let html = '<div style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-around;padding:3px 0;">';
+    const cols = Array.of('#ff4757','#ffd700','#2ed573','#1e90ff','#ff6b81');
+    for (let i = 0; i < 16; i++) {
+      let c = cols.at(i % 5);
+      html += '<span style="width:9px;height:13px;border-radius:50%;background:' + c + ';box-shadow:0 0 10px ' + c + ';animation:xmasBlink ' + (1 + (i % 3) * 0.4) + 's infinite alternate;"></span>';
+    }
+    html += '</div>';
+    for (let i = 0; i < 34; i++) {
+      html += '<div style="position:absolute;top:-25px;left:' + (Math.random() * 100) + '%;font-size:' + (10 + (i % 4) * 4) + 'px;opacity:0.8;animation:xmasSnow ' + (6 + Math.random() * 7) + 's linear infinite;animation-delay:' + (-Math.random() * 10) + 's;">❄️</div>';
+    }
+    layer.innerHTML = html + '<div style="position:fixed;bottom:-8px;left:6px;font-size:64px;">🎄</div><div style="position:fixed;bottom:-8px;right:6px;font-size:64px;">🎁</div>';
+    document.body.prepend(layer);
+
+    function syncXmas() {
+      const saved = localStorage.getItem('globalSkin') || '';
+      if (saved === 'theme-xmas') {
+        document.body.classList.add('theme-xmas');
+        layer.style.display = 'block';
+        if (skinSel) skinSel.value = 'theme-xmas';
+      } else {
+        document.body.classList.remove('theme-xmas');
+        layer.style.display = 'none';
+      }
+    }
+
+    if (skinSel) skinSel.addEventListener('change', () => setTimeout(syncXmas, 10));
+    syncXmas();
+  })();
+</script>
