@@ -1,4 +1,4 @@
-const CACHE_NAME = 'games-portal-v2';
+const CACHE_NAME = 'games-portal-v3';
 const FILES = [
   './',
   './index.html',
@@ -19,8 +19,16 @@ self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
   );
+  self.clients.claim();
 });
 
+// Сначала проверяем свежую версию в сети, а без интернета берём из кэша
 self.addEventListener('fetch', e => {
-  e.respondWith(caches.match(e.request).then(res => res || fetch(e.request)));
+  e.respondWith(
+    fetch(e.request).then(res => {
+      const copy = res.clone();
+      caches.open(CACHE_NAME).then(cache => cache.put(e.request, copy));
+      return res;
+    }).catch(() => caches.match(e.request))
+  );
 });
