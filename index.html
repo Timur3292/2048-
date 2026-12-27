@@ -9,32 +9,34 @@
   <link rel="apple-touch-icon" href="icon2.png">
   <meta name="theme-color" content="#1e1338">
   <style>
-    body { margin: 0; min-height: 100vh; background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; overflow-x: hidden; position: relative; padding: 18px 0; box-sizing: border-box; animation: pageIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    html, body { margin: 0; padding: 0; min-height: 100%; font-family: Arial, sans-serif; user-select: none; overflow-x: hidden; }
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 0 24px; box-sizing: border-box; animation: pageIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     body.page-out { opacity: 0 !important; transform: scale(0.95) translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; }
     @keyframes pageIn { 0% { opacity: 0; transform: scale(1.04) translateY(-8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
-    .top-bar { position: fixed; top: 14px; right: 14px; display: flex; gap: 8px; z-index: 20; }
-    .top-btn { background: #8f7a66; color: #f9f6f2; border: none; padding: 8px 11px; font-size: 16px; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
-    .content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
-    h1 { font-size: 36px; color: #776e65; margin: 0 0 4px; text-align: center; }
-    p.sub { color: #8f7a66; font-size: 14px; margin: 0 0 18px; }
-    .cards { display: grid; grid-template-columns: repeat(2, 156px); gap: 11px; }
-    .card { background: #bbada0; border-radius: 12px; padding: 12px 10px; text-align: center; text-decoration: none; color: #fff; box-shadow: 0 6px 14px rgba(119, 110, 101, 0.2); transition: transform 0.16s ease; display: flex; flex-direction: column; align-items: center; }
-    .card:hover { transform: translateY(-3px); }
+
+    /* Фиксированный фон на весь экран — больше никогда не обрывается при прокрутке! */
+    .fixed-bg { position: fixed; inset: 0; z-index: 0; background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); pointer-events: none; overflow: hidden; }
+    .bg-floats, .scene-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+    .bg-floats { z-index: 1; } .scene-layer { z-index: 2; } .scene-layer > div { display: none; }
+    .bg-float { position: absolute; bottom: -70px; font-weight: bold; opacity: 0.16; animation: floatUp 22s linear infinite; }
+    @keyframes floatUp { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(-115vh) rotate(360deg); } }
+
+    .top-bar { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 20; }
+    .top-btn { background: #8f7a66; color: #f9f6f2; border: none; padding: 8px 10px; font-size: 16px; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.18); }
+    .content { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: center; }
+    h1 { font-size: 32px; color: #776e65; margin: 0 0 3px; text-align: center; }
+    p.sub { color: #8f7a66; font-size: 13px; margin: 0 0 14px; }
+    .cards { display: grid; grid-template-columns: repeat(2, 156px); gap: 9px; }
+    .card { background: #bbada0; border-radius: 11px; padding: 9px 8px; text-align: center; text-decoration: none; color: #fff; box-shadow: 0 5px 12px rgba(119, 110, 101, 0.2); transition: transform 0.16s ease; display: flex; flex-direction: column; align-items: center; }
+    .card:hover { transform: translateY(-2px); }
     .card:active { transform: scale(0.96); }
-    .icon { width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 21px; font-weight: bold; margin-bottom: 7px; box-shadow: 0 3px 8px rgba(0,0,0,0.15); }
-    .c-2048 .icon { background: #edc22e; }
-    .c-mine .icon { background: #f65e3b; }
-    .c-block .icon { background: #2e86de; }
-    .c-mem .icon { background: #10ac84; }
-    .c-c4 .icon { background: #e04322; }
-    .c-dots .icon { background: #8e44ad; }
-    .c-snake .icon { background: #27ae60; }
-    .c-uttt .icon { background: #d35400; }
-    .c-sort .icon { background: #00a8ff; }
-    .c-rev .icon { background: #2f3640; }
-    .title { font-size: 16px; font-weight: bold; margin-bottom: 3px; }
+    .icon { width: 40px; height: 40px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: bold; margin-bottom: 5px; box-shadow: 0 3px 6px rgba(0,0,0,0.15); }
+    .c-2048 .icon { background: #edc22e; } .c-mine .icon { background: #f65e3b; } .c-block .icon { background: #2e86de; }
+    .c-mem .icon { background: #10ac84; } .c-c4 .icon { background: #e04322; } .c-dots .icon { background: #8e44ad; }
+    .c-snake .icon { background: #27ae60; } .c-uttt .icon { background: #d35400; } .c-sort .icon { background: #00a8ff; } .c-rev .icon { background: #2f3640; }
+    .title { font-size: 15px; font-weight: bold; margin-bottom: 2px; }
     .best { font-size: 11px; color: #eee4da; }
-    .exit-btn { margin-top: 18px; background: rgba(119, 110, 101, 0.25); color: #776e65; border: 2px solid rgba(119, 110, 101, 0.35); padding: 9px 24px; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; }
+    .exit-btn { margin-top: 14px; background: rgba(119, 110, 101, 0.25); color: #776e65; border: 2px solid rgba(119, 110, 101, 0.35); padding: 8px 22px; border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer; }
     .exit-btn:hover { background: #d9534f; color: #fff; border-color: #d9534f; }
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 99; }
     .modal-bg.open { display: flex; }
@@ -46,30 +48,61 @@
     .upd-banner.show { bottom: 18px; }
     .upd-banner button { background: #10ac84; color: #fff; border: none; padding: 6px 12px; border-radius: 7px; font-weight: bold; cursor: pointer; }
 
-    /* Темы: Неон, Космос, Ретро-закат, Новый год */
-    body.theme-neon { background: radial-gradient(circle at top, #1a0b2e 0%, #090414 100%); }
+    /* Неон */
+    body.theme-neon .fixed-bg { background: radial-gradient(circle at top, #1a0b2e 0%, #090414 100%); }
     body.theme-neon h1 { color: #00f3ff; text-shadow: 0 0 12px rgba(0,243,255,0.6); }
     body.theme-neon p.sub { color: #b8c0ff; }
     body.theme-neon .card, body.theme-neon .top-btn { background: #1e1238; border: 1px solid #00f3ff; }
     body.theme-neon .modal { background: #160c2b; color: #e0e6ff; border: 1px solid #00f3ff; }
-    body.theme-space { background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%); }
+    body.theme-neon .sc-neon { display: block; width: 100%; height: 100%; position: relative; }
+    .neon-grid { position: absolute; bottom: -20%; left: -25%; width: 150%; height: 65%; background-image: linear-gradient(rgba(0,243,255,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,0,127,0.22) 1px, transparent 1px); background-size: 40px 40px; transform: perspective(300px) rotateX(60deg); animation: gridScroll 4s linear infinite; }
+    @keyframes gridScroll { 0% { background-position: 0 0; } 100% { background-position: 0 40px; } }
+
+    /* Космос (с планетой и кометой!) */
+    body.theme-space .fixed-bg { background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%); }
     body.theme-space h1, body.theme-space p.sub { color: #dbeafe; }
     body.theme-space .card, body.theme-space .top-btn { background: #263547; }
     body.theme-space .modal { background: #1c2836; color: #e2e8f0; }
-    body.theme-sunset { background: linear-gradient(180deg, #120428 0%, #3b0d54 45%, #b82958 78%, #ff7b00 100%); }
+    body.theme-space .sc-space { display: block; width: 100%; height: 100%; position: relative; }
+    .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle 3s infinite ease-in-out; }
+    @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+    .planet { position: absolute; top: 8%; right: 8%; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #60a5fa, #1e3a8a); box-shadow: 0 0 25px rgba(96,165,250,0.4); }
+    .planet::after { content: ''; position: absolute; top: 28px; left: -18px; width: 106px; height: 14px; border: 3px solid rgba(147,197,253,0.5); border-radius: 50%; transform: rotate(-20deg); }
+    .comet { position: absolute; top: 15%; left: -100px; width: 90px; height: 2px; background: linear-gradient(90deg, transparent, #fff); transform: rotate(25deg); animation: flyComet 9s infinite linear; }
+    @keyframes flyComet { 0% { transform: translate(-100px, -50px) rotate(25deg); opacity: 0; } 10% { opacity: 1; } 35% { transform: translate(110vw, 45vh) rotate(25deg); opacity: 0; } 100% { opacity: 0; } }
+
+    /* Ретро-закат */
+    body.theme-sunset .fixed-bg { background: linear-gradient(180deg, #120428 0%, #3b0d54 45%, #b82958 78%, #ff7b00 100%); }
     body.theme-sunset h1 { color: #ffe600; text-shadow: 0 0 14px rgba(255,123,0,0.8); }
     body.theme-sunset p.sub { color: #ffd6a5; }
     body.theme-sunset .card, body.theme-sunset .top-btn { background: rgba(34,10,58,0.88); border: 1px solid #ff9e00; }
     body.theme-sunset .modal { background: #1f0836; color: #ffe8d6; border: 1px solid #ff9e00; }
-    body.theme-xmas { background: radial-gradient(circle at top, #0f3d2e 0%, #061c15 100%); }
+    body.theme-sunset .sc-sunset { display: block; width: 100%; height: 100%; position: relative; }
+    .retro-sun { position: absolute; bottom: 14%; left: 50%; transform: translateX(-50%); width: 240px; height: 240px; border-radius: 50%; background: repeating-linear-gradient(180deg, #ffe600 0px, #ff7b00 22px, transparent 22px, transparent 27px); opacity: 0.75; }
+    .palm { position: fixed; bottom: -10px; font-size: 95px; filter: brightness(0) drop-shadow(0 0 8px rgba(255,0,127,0.6)); opacity: 0.85; }
+    .palm.l { left: -12px; transform: rotate(12deg); } .palm.r { right: -12px; transform: scaleX(-1) rotate(12deg); }
+
+    /* Новый год */
+    body.theme-xmas .fixed-bg { background: radial-gradient(circle at top, #0f3d2e 0%, #061c15 100%); }
     body.theme-xmas h1 { color: #ffd700; text-shadow: 0 0 14px rgba(255,215,0,0.6); }
     body.theme-xmas p.sub { color: #a7f3d0; }
     body.theme-xmas .card, body.theme-xmas .top-btn { background: #14533e; border: 1px solid #ffd700; }
     body.theme-xmas .modal { background: #0d3628; color: #ecfdf5; border: 1px solid #ffd700; }
+    body.theme-xmas .sc-xmas { display: block; width: 100%; height: 100%; position: relative; }
+    @keyframes snowFall { 0% { transform: translateY(-20px) rotate(0deg); } 100% { transform: translateY(105vh) rotate(360deg); } }
+    @keyframes bulbBlink { from { opacity: 0.35; transform: scale(0.9); } to { opacity: 1; transform: scale(1.15); } }
     body.theme-neon .exit-btn, body.theme-space .exit-btn, body.theme-sunset .exit-btn, body.theme-xmas .exit-btn { color: #fff; background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.3); }
   </style>
 </head>
 <body>
+<div class="fixed-bg"></div>
+<div class="bg-floats" id="bg-floats"></div>
+<div class="scene-layer">
+  <div class="sc-space"><div class="planet"></div><div class="comet"></div></div>
+  <div class="sc-neon"><div class="neon-grid"></div></div>
+  <div class="sc-sunset"><div class="retro-sun"></div><div class="palm l">🌴</div><div class="palm r">🌴</div></div>
+  <div class="sc-xmas" id="sc-xmas"></div>
+</div>
 <div class="top-bar">
   <button class="top-btn" id="sound-btn">🔊</button>
   <button class="top-btn" id="menu-btn">⚙️</button>
@@ -78,7 +111,7 @@
 <div class="content">
   <h1>Offline Games</h1>
   <p class="sub">10 игр без интернета</p>
-  <div class="cards" id="cards">
+  <div class="cards">
     <a href="2048.html" class="card c-2048"><div class="icon">2048</div><div class="title">2048</div><div class="best" id="b-2048">Рекорд: 0</div></a>
     <a href="minesweeper.html" class="card c-mine"><div class="icon">💣</div><div class="title">Сапёр</div><div class="best" id="b-mine">Лучшее: —</div></a>
     <a href="blockgrid.html" class="card c-block"><div class="icon">🟦</div><div class="title">Блок-сетка</div><div class="best" id="b-block">Рекорд: 0</div></a>
@@ -112,7 +145,6 @@
 <div class="upd-banner" id="upd-banner"><span>✨ Доступно обновление!</span><button id="upd-now">Обновить</button></div>
 
 <script>
-  // Загрузка рекордов
   document.getElementById('b-2048').innerText = 'Рекорд: ' + (localStorage.getItem('best2048') || 0);
   document.getElementById('b-block').innerText = 'Рекорд: ' + (localStorage.getItem('bestBlock') || 0);
   document.getElementById('b-c4').innerText = 'Побед: ' + (localStorage.getItem('winsC4_1') || 0);
@@ -127,30 +159,31 @@
   let memMoves = Array.of('bestMem_easy', 'bestMem_norm', 'bestMem_hard').map(k => parseInt(localStorage.getItem(k))).filter(v => v > 0);
   if (memMoves.length) document.getElementById('b-mem').innerText = 'Лучшее: ' + Math.min.apply(null, memMoves) + ' х.';
 
-  // Новогодний снег и гирлянда
-  const xmasLayer = document.createElement('div');
-  xmasLayer.id = 'xmas-layer';
-  xmasLayer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;display:none;';
-  let garland = '<div style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-around;padding:4px 0;z-index:5;">';
-  const bulbCols = Array.of('#ff4757','#ffd700','#2ed573','#1e90ff','#ff6b81');
-  for (let i = 0; i < 16; i++) {
-    let col = bulbCols.at(i % 5);
-    garland += '<span style="width:10px;height:14px;border-radius:50%;background:' + col + ';box-shadow:0 0 12px ' + col + ';animation:twinkle ' + (1 + (i % 3) * 0.5) + 's infinite alternate;"></span>';
+  // Генерация живых декораций для всех тем
+  const bgFloats = document.getElementById('bg-floats'), bgIcons = Array.of('2048','💣','🟦','🃏','🔴','➕','🐍','❌','🧪','⚫','🏆','🎮');
+  for (let i = 0; i < 12; i++) {
+    let el = document.createElement('div'); el.className = 'bg-float'; el.innerText = bgIcons.at(i);
+    el.style.left = (i * (92 / 12) + 3) + '%'; el.style.fontSize = (22 + (i % 3) * 8) + 'px'; el.style.animationDelay = (-i * 3.7) + 's';
+    bgFloats.appendChild(el);
   }
-  garland += '</div><style>@keyframes twinkle{from{opacity:0.35;transform:scale(0.9);}to{opacity:1;transform:scale(1.15);}}@keyframes snowFall{0%{transform:translateY(-20px) rotate(0deg);}100%{transform:translateY(105vh) rotate(360deg);}}</style>';
-  let snow = '';
-  for (let i = 0; i < 38; i++) {
-    let sz = 10 + (i % 4) * 4;
-    snow += '<div style="position:absolute;top:-30px;left:' + (Math.random() * 100) + '%;font-size:' + sz + 'px;opacity:0.8;animation:snowFall ' + (6 + Math.random() * 7) + 's linear infinite;animation-delay:' + (-Math.random() * 10) + 's;">❄️</div>';
+  const spaceBox = document.querySelector('.sc-space');
+  for (let i = 0; i < 45; i++) {
+    let s = document.createElement('div'); s.className = 'star'; let sz = (1 + (i % 3)) + 'px';
+    s.style.width = sz; s.style.height = sz; s.style.left = (Math.random() * 100) + '%'; s.style.top = (Math.random() * 100) + '%'; s.style.animationDelay = (Math.random() * 3) + 's';
+    spaceBox.appendChild(s);
   }
-  xmasLayer.innerHTML = garland + snow + '<div style="position:fixed;bottom:-8px;left:6px;font-size:68px;">🎄</div><div style="position:fixed;bottom:-8px;right:6px;font-size:68px;">🎁</div>';
-  document.body.prepend(xmasLayer);
+  const xmasBox = document.getElementById('sc-xmas');
+  let xHtml = '<div style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-around;padding:4px 0;">';
+  const bCols = Array.of('#ff4757','#ffd700','#2ed573','#1e90ff','#ff6b81');
+  for (let i = 0; i < 16; i++) xHtml += '<span style="width:10px;height:14px;border-radius:50%;background:' + bCols.at(i % 5) + ';box-shadow:0 0 12px ' + bCols.at(i % 5) + ';animation:bulbBlink ' + (1 + (i % 3) * 0.4) + 's infinite alternate;"></span>';
+  xHtml += '</div>';
+  for (let i = 0; i < 36; i++) xHtml += '<div style="position:absolute;top:-25px;left:' + (Math.random() * 100) + '%;font-size:' + (10 + (i % 4) * 4) + 'px;opacity:0.8;animation:snowFall ' + (6 + Math.random() * 7) + 's linear infinite;animation-delay:' + (-Math.random() * 10) + 's;">❄️</div>';
+  xmasBox.innerHTML = xHtml + '<div style="position:fixed;bottom:-8px;left:6px;font-size:66px;">🎄</div><div style="position:fixed;bottom:-8px;right:6px;font-size:66px;">🎁</div>';
 
   const skinSel = document.getElementById('skin-sel');
   function applySkin(cls) {
     document.body.classList.remove('theme-neon', 'theme-space', 'theme-sunset', 'theme-xmas');
     if (cls) document.body.classList.add(cls);
-    xmasLayer.style.display = cls === 'theme-xmas' ? 'block' : 'none';
     skinSel.value = cls;
     localStorage.setItem('globalSkin', cls);
   }
@@ -176,22 +209,30 @@
     setTimeout(() => { window.close(); document.body.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;color:#776e65;"><h2>До встречи! 👋</h2></div>'; document.body.classList.remove('page-out'); }, 240);
   };
 
+  // Исправленное обновление без зацикливания плашки
   if ('serviceWorker' in navigator) {
-    let refreshing = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!refreshing) { refreshing = true; location.reload(); } });
     navigator.serviceWorker.register('sw.js').then(reg => {
-      reg.update();
+      if (reg.waiting) document.getElementById('upd-banner').classList.add('show');
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
         nw.addEventListener('statechange', () => {
-          if (nw.state === 'installed' && navigator.serviceWorker.controller) document.getElementById('upd-banner').classList.add('show');
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            document.getElementById('upd-banner').classList.add('show');
+          }
         });
       });
     });
-    document.getElementById('upd-now').onclick = () => location.reload();
+    document.getElementById('upd-now').onclick = () => {
+      document.getElementById('upd-banner').classList.remove('show');
+      navigator.serviceWorker.getRegistration().then(reg => {
+        if (reg && reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
+        setTimeout(() => location.reload(), 200);
+      });
+    };
   }
 </script>
 </body>
 </html>
+
 
 
