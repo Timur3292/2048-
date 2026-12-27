@@ -1,13 +1,13 @@
 {
-  "name": "Офлайн Игры",
-  "short_name": "Офлайн Игры",
+  "name": "Offline Games",
+  "short_name": "Offline Games",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#faf8ef",
-  "theme_color": "#faf8ef",
+  "background_color": "#1e1338",
+  "theme_color": "#1e1338",
   "icons": [
     {
-      "src": "icon.png",
+      "src": "icon2.png",
       "sizes": "512x512",
       "type": "image/png"
     }
