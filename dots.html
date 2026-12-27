@@ -389,3 +389,37 @@
 </script>
 </body>
 </html>
+<script>
+  (function() {
+    const endModal = document.getElementById('end-modal');
+    if (!endModal) return;
+
+    const obs = new MutationObserver(() => {
+      if (endModal.classList.contains('open')) {
+        const desc = document.getElementById('end-desc').innerText;
+        const icon = document.getElementById('end-icon');
+        const title = document.getElementById('end-title');
+
+        if (desc.includes('Победил Бот')) {
+          icon.innerText = '🤖';
+          title.innerText = 'Поражение!';
+        } else if (desc.includes('Победил Игрок')) {
+          icon.innerText = '🏆';
+          title.innerText = 'Победа!';
+        } else {
+          icon.innerText = '🤝';
+          title.innerText = 'Ничья!';
+        }
+      }
+    });
+
+    obs.observe(endModal, { attributes: true, attributeFilter: ['class'] });
+  })();
+</script>
+<style>
+  .palm-fix { position: fixed; bottom: -10px; font-size: 95px; filter: brightness(0) drop-shadow(0 0 8px rgba(255,0,127,0.6)); opacity: 0.85; pointer-events: none; z-index: 1; display: none; }
+  body.theme-sunset .palm-fix { display: block; }
+  .palm-fix.l { left: -12px; transform: rotate(12deg); }
+  .palm-fix.r { right: -12px; transform: scaleX(-1) rotate(12deg); }
+</style>
+<div class="palm-fix l">🌴</div><div class="palm-fix r">🌴</div>

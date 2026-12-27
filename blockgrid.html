@@ -782,4 +782,16 @@
     window.init();
   })();
 </script>
+<script>
+  (function() {
+    const endModal = document.getElementById('end-modal');
+    if (!endModal) return;
+    new MutationObserver(() => {
+      if (endModal.classList.contains('open') && document.getElementById('end-desc').innerText.includes('Победа!')) {
+        document.getElementById('end-icon').innerText = '🏆';
+        document.getElementById('end-title').innerText = 'Дуэль окончена!';
+      }
+    }).observe(endModal, { attributes: true, attributeFilter: ['class'] });
+  })();
+</script>
 

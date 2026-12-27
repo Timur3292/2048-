@@ -336,3 +336,23 @@
 </script>
 </body>
 </html>
+<script>
+  (function() {
+    const endModal = document.getElementById('end-modal');
+    if (!endModal) return;
+    new MutationObserver(() => {
+      if (endModal.classList.contains('open') && document.getElementById('end-desc').innerText.includes('Победил Бот')) {
+        document.getElementById('end-icon').innerText = '🤖';
+        document.getElementById('end-title').innerText = 'Бот оказался хитрее!';
+        beep(240, 0.2, 0); beep(180, 0.35, 0.18);
+      }
+    }).observe(endModal, { attributes: true, attributeFilter: ['class'] });
+  })();
+</script>
+<style>
+  .palm-fix { position: fixed; bottom: -10px; font-size: 95px; filter: brightness(0) drop-shadow(0 0 8px rgba(255,0,127,0.6)); opacity: 0.85; pointer-events: none; z-index: 1; display: none; }
+  body.theme-sunset .palm-fix { display: block; }
+  .palm-fix.l { left: -12px; transform: rotate(12deg); }
+  .palm-fix.r { right: -12px; transform: scaleX(-1) rotate(12deg); }
+</style>
+<div class="palm-fix l">🌴</div><div class="palm-fix r">🌴</div>
