@@ -539,4 +539,36 @@
     }
   })();
 </script>
+<style>
+  .cards { grid-template-columns: repeat(2, 158px) !important; gap: 12px !important; }
+  .card { padding: 13px 10px !important; }
+  .icon { width: 48px !important; height: 48px !important; font-size: 22px !important; margin-bottom: 8px !important; }
+  .c-c4 .icon { background: #e04322; color: #fff; }
+  .c-dots .icon { background: #8e44ad; color: #fff; }
+</style>
+
+<script>
+  (function() {
+    const cards = document.querySelector('.cards');
+    if (!cards) return;
+
+    const wC4 = localStorage.getItem('winsC4_1') || 0;
+    const wDots = localStorage.getItem('winsDots') || 0;
+
+    const extra = document.createElement('div');
+    extra.innerHTML =
+      '<a href="connect4.html" class="card c-c4"><div class="icon">🔴</div><div class="title">4 в ряд</div><div class="best">Побед: ' + wC4 + '</div></a>' +
+      '<a href="dots.html" class="card c-dots"><div class="icon">➕</div><div class="title">Точки</div><div class="best">Побед: ' + wDots + '</div></a>';
+
+    Array.from(extra.children).forEach(card => {
+      card.addEventListener('click', e => {
+        e.preventDefault();
+        const url = card.getAttribute('href');
+        document.body.classList.add('page-out');
+        setTimeout(() => { location.href = url; }, 240);
+      });
+      cards.appendChild(card);
+    });
+  })();
+</script>
 

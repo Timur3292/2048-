@@ -1,4 +1,4 @@
-const CACHE_NAME = 'games-portal-v4';
+const CACHE_NAME = 'games-portal-v5';
 const FILES = [
   './',
   './index.html',
@@ -6,8 +6,10 @@ const FILES = [
   './minesweeper.html',
   './blockgrid.html',
   './memory.html',
+  './connect4.html',
+  './dots.html',
   './manifest.json',
-  './icon.png'
+  './icon2.png'
 ];
 
 self.addEventListener('install', e => {

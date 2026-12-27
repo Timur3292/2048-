@@ -695,4 +695,91 @@
 <script>
   document.querySelectorAll('link[rel="icon"]').forEach(el => el.href = 'icon.png');
 </script>
+<script>
+  (function() {
+    const modal = document.querySelector('.modal');
+    const diffRow = document.getElementById('diff-sel').closest('.opt-row');
+    const row = document.createElement('div');
+    row.className = 'opt-row';
+    row.innerHTML = '<span>Режим</span><select id="mode-blk"><option value="1p">1 игрок</option><option value="2p">2 игрока</option></select>';
+    modal.insertBefore(row, diffRow);
+
+    let modeBlk = localStorage.getItem('modeBlk') || '1p';
+    const modeSel = document.getElementById('mode-blk');
+    modeSel.value = modeBlk;
+
+    const banner = document.createElement('div');
+    banner.style.cssText = 'font-size:14px;font-weight:bold;margin-bottom:8px;position:relative;z-index:2;color:#776e65;';
+    document.querySelector('.controls').after(banner);
+
+    let turn = 1, s1 = 0, s2 = 0;
+
+    function updateTurn() {
+      if (modeBlk === '1p') {
+        banner.style.display = 'none';
+        document.querySelectorAll('.score-title').item(0).innerText = 'СЧЁТ';
+        document.querySelectorAll('.score-title').item(1).innerText = 'РЕКОРД';
+      } else {
+        banner.style.display = 'block';
+        banner.style.color = document.body.className ? '#fff' : '#776e65';
+        banner.innerText = 'Ход: Игрок ' + turn + (turn === 1 ? ' 🟥' : ' 🟦');
+        document.querySelectorAll('.score-title').item(0).innerText = 'ИГРОК 1';
+        document.querySelectorAll('.score-title').item(1).innerText = 'ИГРОК 2';
+        document.getElementById('score').innerText = s1;
+        document.getElementById('best').innerText = s2;
+      }
+    }
+
+    const origSpawn = window.spawnTray;
+    window.spawnTray = function() {
+      origSpawn();
+      if (modeBlk === '2p') {
+        const col = turn === 1 ? '#f65e3b' : '#2e86de';
+        trayPieces.forEach(p => p.color = col);
+        renderTray();
+      }
+    };
+
+    const origInit = window.init;
+    window.init = function() {
+      turn = 1; s1 = 0; s2 = 0;
+      origInit();
+      updateTurn();
+    };
+
+    const origTry = window.tryPlace;
+    window.tryPlace = function(r0, c0) {
+      if (modeBlk === '1p') { origTry(r0, c0); return; }
+      let prevScore = score;
+      origTry(r0, c0);
+      let gained = score - prevScore;
+      if (gained > 0) {
+        if (turn === 1) s1 += gained; else s2 += gained;
+        turn = turn === 1 ? 2 : 1;
+        const col = turn === 1 ? '#f65e3b' : '#2e86de';
+        trayPieces.forEach(p => { if (!p.used) p.color = col; });
+        renderTray();
+        updateTurn();
+      }
+    };
+
+    const origAlert = window.alert;
+    window.alert = function(msg) {
+      if (modeBlk === '2p' && String(msg).includes('Ходов больше нет')) {
+        let res = s1 > s2 ? 'Победил Игрок 1 (' + s1 + ' : ' + s2 + ')!' : (s2 > s1 ? 'Победил Игрок 2 (' + s2 + ' : ' + s1 + ')!' : 'Ничья (' + s1 + ' : ' + s2 + ')!');
+        origAlert('Победа! ' + res);
+      } else {
+        origAlert(msg);
+      }
+    };
+
+    modeSel.onchange = () => {
+      modeBlk = modeSel.value;
+      localStorage.setItem('modeBlk', modeBlk);
+      window.init();
+    };
+
+    window.init();
+  })();
+</script>
 

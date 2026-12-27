@@ -494,3 +494,89 @@
 <script>
   document.querySelectorAll('link[rel="icon"]').forEach(el => el.href = 'icon.png');
 </script>
+<script>
+  (function() {
+    const modal = document.querySelector('.modal');
+    const diffRow = document.getElementById('diff-sel').closest('.opt-row');
+    const row = document.createElement('div');
+    row.className = 'opt-row';
+    row.innerHTML = '<span>Режим</span><select id="mode-mem"><option value="1p">1 игрок</option><option value="2p">2 игрока</option></select>';
+    modal.insertBefore(row, diffRow);
+
+    let modeMem = localStorage.getItem('modeMem') || '1p';
+    const modeSel = document.getElementById('mode-mem');
+    modeSel.value = modeMem;
+
+    const banner = document.createElement('div');
+    banner.style.cssText = 'font-size:14px;font-weight:bold;margin-bottom:8px;position:relative;z-index:2;color:#776e65;';
+    document.querySelector('.controls').after(banner);
+
+    let turn = 1, p1 = 0, p2 = 0;
+
+    function updateTurn() {
+      if (modeMem === '1p') {
+        banner.style.display = 'none';
+        document.querySelectorAll('.score-title').item(0).innerText = 'ХОДЫ';
+        document.querySelectorAll('.score-title').item(1).innerText = 'РЕКОРД';
+      } else {
+        banner.style.display = 'block';
+        banner.style.color = document.body.className ? '#fff' : '#776e65';
+        banner.innerText = 'Ход: Игрок ' + turn + (turn === 1 ? ' 🔴' : ' 🔵');
+        document.querySelectorAll('.score-title').item(0).innerText = 'ИГРОК 1';
+        document.querySelectorAll('.score-title').item(1).innerText = 'ИГРОК 2';
+        document.getElementById('moves').innerText = p1;
+        document.getElementById('best').innerText = p2;
+      }
+    }
+
+    const origInit = window.init;
+    window.init = function() {
+      turn = 1; p1 = 0; p2 = 0;
+      origInit();
+      updateTurn();
+    };
+
+    const origFlip = window.flipCard;
+    window.flipCard = function(card, sym) {
+      if (modeMem === '1p') { origFlip(card, sym); return; }
+      if (lock || card === first || card.classList.contains('matched')) return;
+
+      card.classList.add('flipped');
+      beep(340, 0.07, 0);
+
+      if (!first) { first = card; first.dataset.sym = sym; return; }
+      second = card; second.dataset.sym = sym;
+      lock = true;
+
+      if (first.dataset.sym === second.dataset.sym) {
+        setTimeout(() => {
+          first.classList.add('matched'); second.classList.add('matched');
+          beep(540, 0.12, 0); beep(720, 0.2, 0.08);
+          if (turn === 1) p1++; else p2++;
+          matched++; first = null; second = null; lock = false;
+          updateTurn();
+          if (matched === LEVELS[curDiff].pairs) {
+            let res = p1 > p2 ? 'Победил Игрок 1 (' + p1 + ':' + p2 + ')!' : (p2 > p1 ? 'Победил Игрок 2 (' + p2 + ':' + p1 + ')!' : 'Ничья (' + p1 + ':' + p2 + ')!');
+            setTimeout(() => alert('Победа! ' + res), 220);
+          }
+        }, 280);
+      } else {
+        setTimeout(() => {
+          first.classList.remove('flipped'); second.classList.remove('flipped');
+          beep(210, 0.12, 0);
+          turn = turn === 1 ? 2 : 1;
+          first = null; second = null; lock = false;
+          updateTurn();
+        }, 650);
+      }
+    };
+
+    modeSel.onchange = () => {
+      modeMem = modeSel.value;
+      localStorage.setItem('modeMem', modeMem);
+      window.init();
+    };
+
+    window.init();
+  })();
+</script>
