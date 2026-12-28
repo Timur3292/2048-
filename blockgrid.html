@@ -430,4 +430,35 @@
     }
   })();
 </script>
+<style>
+  .end-bg, .modal-bg {
+    z-index: 9999 !important;
+    pointer-events: auto !important;
+  }
+  .end-card, .end-btns, .end-btns button {
+    position: relative !important;
+    z-index: 10000 !important;
+    pointer-events: auto !important;
+  }
+</style>
+
+<script>
+  (function() {
+    const btnHome = document.getElementById('end-home');
+    const btnAgain = document.getElementById('end-again');
+    if (btnHome) {
+      btnHome.onclick = function(e) {
+        e.stopPropagation();
+        location.href = 'index.html';
+      };
+    }
+    if (btnAgain) {
+      btnAgain.onclick = function(e) {
+        e.stopPropagation();
+        document.getElementById('end-modal').classList.remove('open');
+        if (typeof init === 'function') init();
+      };
+    }
+  })();
+</script>
 

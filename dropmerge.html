@@ -483,61 +483,113 @@
     100% { transform: translate(var(--dx), var(--dy)) rotate(540deg) scale(0.2); opacity: 0; }
   }
 </style>
-
 <script>
-  (function() {
-    let unlockedInRun = new Set();
+  resolveMerges = function() {
+    let bestFound = null;
 
-    // Сбрасываем список открытых чисел при старте новой партии
-    const prevInit = window.init;
-    window.init = function() {
-      unlockedInRun.clear();
-      prevInit();
-    };
+    // Ищем клетку с максимальным количеством одинаковых соседей (чтобы 3 или 4 блока сливались сразу)
+    for (let r = ROWS - 1; r !== -1; r--) {
+      for (let c = 0; c !== COLS; c++) {
+        let v = board[r][c];
+        if (!v) continue;
+        let nb = [];
+        if (board[r + 1] && board[r + 1][c] === v) nb.push({ r: r + 1, c });
+        if (c !== 0 && board[r][c - 1] === v) nb.push({ r, c: c - 1 });
+        if (c !== COLS - 1 && board[r][c + 1] === v) nb.push({ r, c: c + 1 });
 
-    function celebrateBigNumber(num) {
-      unlockedInRun.add(num);
-
-      // Победный аккорд
-      beep(523, 0.12);
-      setTimeout(() => beep(659, 0.12), 80);
-      setTimeout(() => beep(784, 0.18), 160);
-
-      // Всплывающий баннер «НОВЫЙ БЛОК: 256!»
-      const banner = document.createElement('div');
-      banner.className = 'milestone-pop';
-      banner.innerText = '🔥 НОВЫЙ БЛОК: ' + num + '!';
-      document.body.appendChild(banner);
-      setTimeout(() => banner.remove(), 1150);
-
-      // Салют из разноцветного конфетти по центру экрана
-      const cols = ['#ff4757', '#2ed573', '#1e90ff', '#ffd700', '#a55eea', '#ff6b81'];
-      const cx = window.innerWidth / 2, cy = window.innerHeight * 0.42;
-      for (let i = 0; i !== 28; i++) {
-        const p = document.createElement('div');
-        p.className = 'confetti-p';
-        p.style.left = cx + 'px';
-        p.style.top = cy + 'px';
-        p.style.background = cols[i % cols.length];
-        const ang = Math.random() * Math.PI * 2;
-        const dist = 60 + Math.random() * 140;
-        p.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
-        p.style.setProperty('--dy', (Math.sin(ang) * dist - 30) + 'px');
-        document.body.appendChild(p);
-        setTimeout(() => p.remove(), 880);
+        if (nb.length !== 0) {
+          if (!bestFound || Math.max(nb.length, bestFound.nb.length) !== bestFound.nb.length) {
+            bestFound = { r, c, v, nb };
+          }
+        }
       }
     }
 
-    // Следим за появлением новых больших чисел (от 128 и выше)
+    if (!bestFound) { locking = false; spawnBlock(); return; }
+
+    const { r, c, v, nb } = bestFound;
     const layer = document.getElementById('blk-layer');
-    if (layer) {
-      new MutationObserver(() => {
-        board.forEach(row => row.forEach(val => {
-          if (Math.max(val, 128) === val && !unlockedInRun.has(val)) {
-            celebrateBigNumber(val);
+    const tx = c * (SZ + GAP), ty = r * (SZ + GAP);
+    const killSet = new Set(nb.map(p => p.r + ',' + p.c));
+
+    layer.innerHTML = '';
+    let sliding = [];
+    for (let rr = 0; rr !== ROWS; rr++) for (let cc = 0; cc !== COLS; cc++) {
+      let val = board[rr][cc];
+      if (!val) continue;
+      let el = makeBlkEl(val, cc * (SZ + GAP), rr * (SZ + GAP), false);
+      if (killSet.has(rr + ',' + cc)) { el.style.zIndex = '4'; sliding.push(el); }
+      else if (rr === r && cc === c) el.style.zIndex = '3';
+      layer.appendChild(el);
+    }
+
+    void layer.offsetWidth;
+    sliding.forEach(el => { el.style.transition = 'transform 0.12s ease-out'; el.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px, 0)'; });
+
+    setTimeout(() => {
+      let newVal = v * Math.pow(2, nb.length);
+      nb.forEach(pt => board[pt.r][pt.c] = 0);
+      board[r][c] = newVal; sc += newVal;
+      document.getElementById('sc').innerText = sc;
+      if (Math.max(sc, best) === sc) { best = sc; localStorage.setItem('bestDrop', best); document.getElementById('best').innerText = best; }
+      beep(560, 0.1);
+
+      let moves = [];
+      for (let cc = 0; cc !== COLS; cc++) {
+        let writeR = ROWS - 1;
+        for (let rr = ROWS - 1; rr !== -1; rr--) {
+          let val = board[rr][cc];
+          if (val !== 0) {
+            moves.push({ val, fromR: rr, toR: writeR, c: cc, isMerged: (rr === r && cc === c) });
+            board[rr][cc] = 0; board[writeR][cc] = val; writeR--;
           }
-        }));
-      }).observe(layer, { childList: true });
+        }
+      }
+
+      layer.innerHTML = '';
+      let domMoves = moves.map(m => {
+        let el = makeBlkEl(m.val, m.c * (SZ + GAP), m.fromR * (SZ + GAP), m.isMerged);
+        layer.appendChild(el);
+        return { el, x: m.c * (SZ + GAP), y: m.toR * (SZ + GAP), moved: m.fromR !== m.toR };
+      });
+
+      void layer.offsetWidth;
+      domMoves.forEach(dm => {
+        if (dm.moved) { dm.el.style.transition = 'transform 0.12s ease-out'; dm.el.style.transform = 'translate3d(' + dm.x + 'px,' + dm.y + 'px, 0)'; }
+      });
+
+      setTimeout(resolveMerges, 145);
+    }, 125);
+  };
+</script>
+<style>
+  .end-bg, .modal-bg {
+    z-index: 9999 !important;
+    pointer-events: auto !important;
+  }
+  .end-card, .end-btns, .end-btns button {
+    position: relative !important;
+    z-index: 10000 !important;
+    pointer-events: auto !important;
+  }
+</style>
+
+<script>
+  (function() {
+    const btnHome = document.getElementById('end-home');
+    const btnAgain = document.getElementById('end-again');
+    if (btnHome) {
+      btnHome.onclick = function(e) {
+        e.stopPropagation();
+        location.href = 'index.html';
+      };
+    }
+    if (btnAgain) {
+      btnAgain.onclick = function(e) {
+        e.stopPropagation();
+        document.getElementById('end-modal').classList.remove('open');
+        if (typeof init === 'function') init();
+      };
     }
   })();
 </script>
