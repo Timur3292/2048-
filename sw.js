@@ -1,4 +1,4 @@
-const CACHE_NAME = 'games-portal-v16';
+const CACHE_NAME = 'games-portal-v21';
 const ASSETS = [
   './',
   './index.html',
@@ -15,28 +15,31 @@ const ASSETS = [
   './ballsort.html',
   './reversi.html',
   './dropmerge.html',
-  './simon.html'
+  './simon.html',
+  './mell_head.png',
+  './mell_food.png',
+  './mell_bg.jpg',
+  './mell_win.png'
 ];
 
-
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(FILES)));
+self.addEventListener('install', event => {
   self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+  );
 });
 
-self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(keys =>
+      Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))
+    )
   );
   self.clients.claim();
 });
 
-self.addEventListener('fetch', e => {
-  e.respondWith(
-    fetch(e.request).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(e.request, copy));
-      return res;
-    }).catch(() => caches.match(e.request))
+self.addEventListener('fetch', event => {
+  event.respondWith(
+    caches.match(event.request).then(cached => cached || fetch(event.request))
   );
 });

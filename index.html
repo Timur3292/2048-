@@ -442,3 +442,67 @@
     });
   })();
 </script>
+<style>
+  html.theme-mell, body.theme-mell { background: #071a0f !important; }
+  body.theme-mell .fixed-bg {
+    background: linear-gradient(rgba(5, 20, 12, 0.78), rgba(5, 20, 12, 0.88)), url('mell_bg.jpg') center/cover no-repeat !important;
+  }
+  body.theme-mell h1 { color: #ffd700 !important; text-shadow: 0 0 18px rgba(255, 215, 0, 0.9) !important; }
+  body.theme-mell .card, body.theme-mell .top-btn { background: rgba(12, 46, 27, 0.92) !important; border: 2px solid #ffd700 !important; }
+  body.theme-mell .modal { background: #092415 !important; color: #fff8dc !important; border: 2px solid #ffd700 !important; }
+  @keyframes memeFly { 0% { transform: translateY(-40px) rotate(0deg); } 100% { transform: translateY(108vh) rotate(360deg); } }
+</style>
+
+<script>
+  (function() {
+    const sel = document.getElementById('skin-sel');
+    const title = document.querySelector('h1');
+
+    function unlockMell() {
+      if (sel && !sel.querySelector('option[value="theme-mell"]')) {
+        const opt = document.createElement('option');
+        opt.value = 'theme-mell';
+        opt.innerText = 'Меллстрой 👑 (Мем-пак)';
+        sel.appendChild(opt);
+      }
+    }
+    if (localStorage.getItem('mellUnlocked') === '1') unlockMell();
+
+    const memeLayer = document.createElement('div');
+    memeLayer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden;display:none;';
+    let html = '<img src="mell_head.png" onerror="this.style.display=\'none\'" style="position:fixed;bottom:6px;left:8px;width:64px;height:64px;border-radius:50%;border:2px solid #ffd700;object-fit:cover;">' +
+               '<img src="mell_win.png" onerror="this.style.display=\'none\'" style="position:fixed;bottom:6px;right:8px;width:64px;height:64px;border-radius:12px;border:2px solid #ffd700;object-fit:cover;">';
+    const pics = ['mell_head.png', 'mell_food.png'];
+    for (let i = 0; i !== 18; i++) {
+      html += '<img src="' + pics[i % 2] + '" onerror="this.style.display=\'none\'" style="position:absolute;top:-50px;left:' + (Math.random() * 94) + '%;width:34px;height:34px;border-radius:50%;object-fit:cover;opacity:0.85;animation:memeFly ' + (5 + Math.random() * 5) + 's linear infinite;animation-delay:' + (-Math.random() * 8) + 's;">';
+    }
+    memeLayer.innerHTML = html;
+    document.body.prepend(memeLayer);
+
+    function syncMell() {
+      const isMell = (localStorage.getItem('globalSkin') || '') === 'theme-mell';
+      document.documentElement.classList.toggle('theme-mell', isMell);
+      document.body.classList.toggle('theme-mell', isMell);
+      memeLayer.style.display = isMell ? 'block' : 'none';
+      if (isMell) { unlockMell(); if (sel) sel.value = 'theme-mell'; }
+    }
+
+    let taps = 0, timer = null;
+    if (title) {
+      title.style.cursor = 'pointer';
+      title.addEventListener('click', () => {
+        taps++; clearTimeout(timer);
+        timer = setTimeout(() => { taps = 0; }, 1200);
+        if (taps === 5) {
+          taps = 0;
+          localStorage.setItem('mellUnlocked', '1');
+          localStorage.setItem('globalSkin', 'theme-mell');
+          unlockMell(); syncMell();
+          alert('👑 СЕКРЕТНЫЙ МЕМ-СТИЛЬ МЕЛЛСТРОЯ ОТКРЫТ! 💸');
+        }
+      });
+    }
+    if (sel) sel.addEventListener('change', () => setTimeout(syncMell, 15));
+    syncMell();
+  })();
+</script>
