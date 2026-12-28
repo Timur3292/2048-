@@ -506,3 +506,62 @@
     syncMell();
   })();
 </script>
+<script>
+  (function() {
+    // 1. Защита: запрещаем любой игре перезаписывать рекорд меньшим значением или нулём
+    const origSetItem = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function(key, val) {
+      if (key.startsWith('best') || key.startsWith('wins') || key.startsWith('lvl')) {
+        const prev = parseInt(localStorage.getItem(key)) || 0;
+        const next = parseInt(val) || 0;
+        // Разрешаем обнуление только если пользователь сам нажал кнопку сброса (confirm)
+        if (next === 0 && prev !== 0) return origSetItem(key, val);
+        // Для игр на время/ходы (Сапёр, Мемори) меньшее значение лучше; для остальных — большее
+        const isMin = key.includes('Mine') || key.includes('Mem');
+        if (prev !== 0) {
+          if (isMin && Math.min(next, prev) !== next) return;
+          if (!isMin && Math.max(next, prev) !== next) return;
+        }
+      }
+      return origSetItem(key, val);
+    };
+
+    // 2. Автоматическое обновление всех рекордов в меню (включая Слияние и Ритм)
+    function syncMenuCards() {
+      const getMax = keys => keys.reduce((m, k) => Math.max(m, parseInt(localStorage.getItem(k)) || 0), 0);
+      const getMin = keys => keys.reduce((m, k) => {
+        let v = parseInt(localStorage.getItem(k)) || 0;
+        return v !== 0 && (m === 0 || v < m) ? v : m;
+      }, 0);
+
+      const records = [
+        { match: '2048', text: 'Рекорд: ' + getMax(['best2048', 'best2048_3', 'best2048_5']), val: getMax(['best2048', 'best2048_3', 'best2048_5']) },
+        { match: 'Сапёр', text: 'Время: ' + getMin(['bestMine', 'bestMine_easy', 'bestMine_norm', 'bestMine_hard']) + 'с', val: getMin(['bestMine', 'bestMine_easy', 'bestMine_norm', 'bestMine_hard']) },
+        { match: 'Блок-сетка', text: 'Рекорд: ' + getMax(['bestBlock']), val: getMax(['bestBlock']) },
+        { match: 'Мемори', text: 'Ходы: ' + getMin(['bestMem_easy', 'bestMem_norm', 'bestMem_hard']), val: getMin(['bestMem_easy', 'bestMem_norm', 'bestMem_hard']) },
+        { match: '4 в ряд', text: 'Побед: ' + getMax(['winsC4']), val: getMax(['winsC4']) },
+        { match: 'Точки', text: 'Побед: ' + getMax(['winsDots']), val: getMax(['winsDots']) },
+        { match: 'Змейка', text: 'Рекорд: ' + getMax(['bestSnake']), val: getMax(['bestSnake']) },
+        { match: 'Супер', text: 'Побед: ' + getMax(['winsUTTT']), val: getMax(['winsUTTT']) },
+        { match: 'Сортировка', text: 'Уровень: ' + getMax(['lvlSort']), val: getMax(['lvlSort']) },
+        { match: 'Реверси', text: 'Побед: ' + getMax(['winsRev']), val: getMax(['winsRev']) },
+        { match: 'Слияние', text: 'Рекорд: ' + getMax(['bestDrop']), val: getMax(['bestDrop']) },
+        { match: 'Ритм', text: 'Раунд: ' + getMax(['bestSimon']), val: getMax(['bestSimon']) }
+      ];
+
+      document.querySelectorAll('.card, [onclick], a').forEach(card => {
+        const txt = card.textContent || '';
+        records.forEach(r => {
+          if (txt.includes(r.match) && r.val !== 0) {
+            const lbl = card.querySelector('.best-lbl') || Array.from(card.querySelectorAll('span, div, small')).at(-1);
+            if (lbl) lbl.innerText = r.text;
+          }
+        });
+      });
+    }
+
+    window.addEventListener('pageshow', syncMenuCards);
+    window.addEventListener('focus', syncMenuCards);
+    setTimeout(syncMenuCards, 150);
+  })();
+</script>
