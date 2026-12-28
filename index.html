@@ -9,24 +9,35 @@
   <link rel="apple-touch-icon" href="icon2.png">
   <meta name="theme-color" content="#1e1338">
   <style>
-    html, body { margin: 0; padding: 0; min-height: 100%; font-family: Arial, sans-serif; user-select: none; overflow-x: hidden; }
-    body { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 0 24px; box-sizing: border-box; animation: pageIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      font-family: Arial, sans-serif; user-select: none;
+      overflow-x: hidden; overscroll-behavior: none;
+      background: #f3e9d2;
+    }
+    html.theme-neon, body.theme-neon { background: #090414; }
+    html.theme-space, body.theme-space { background: #090a0f; }
+    html.theme-sunset, body.theme-sunset { background: #120428; }
+    html.theme-xmas, body.theme-xmas { background: #061c15; }
+
+    body { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 14px 0 28px; box-sizing: border-box; animation: pageIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     body.page-out { opacity: 0 !important; transform: scale(0.95) translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; }
     @keyframes pageIn { 0% { opacity: 0; transform: scale(1.04) translateY(-8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
 
-    /* Фиксированный фон на весь экран — больше никогда не обрывается при прокрутке! */
-    .fixed-bg { position: fixed; inset: 0; z-index: 0; background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); pointer-events: none; overflow: hidden; }
+    .fixed-bg { position: fixed; inset: -40px; z-index: 0; background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); pointer-events: none; }
     .bg-floats, .scene-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
     .bg-floats { z-index: 1; } .scene-layer { z-index: 2; } .scene-layer > div { display: none; }
     .bg-float { position: absolute; bottom: -70px; font-weight: bold; opacity: 0.16; animation: floatUp 22s linear infinite; }
     @keyframes floatUp { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(-115vh) rotate(360deg); } }
 
-    .top-bar { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 20; }
-    .top-btn { background: #8f7a66; color: #f9f6f2; border: none; padding: 8px 10px; font-size: 16px; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.18); }
-    .content { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: center; }
-    h1 { font-size: 32px; color: #776e65; margin: 0 0 3px; text-align: center; }
-    p.sub { color: #8f7a66; font-size: 13px; margin: 0 0 14px; }
-    .cards { display: grid; grid-template-columns: repeat(2, 156px); gap: 9px; }
+    .content { position: relative; z-index: 5; display: flex; flex-direction: column; align-items: center; width: 324px; }
+    .top-header { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 4px; }
+    h1 { font-size: 27px; color: #776e65; margin: 0; white-space: nowrap; }
+    .top-btns { display: flex; gap: 6px; }
+    .top-btn { background: #8f7a66; color: #f9f6f2; border: none; padding: 7px 9px; font-size: 15px; border-radius: 8px; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.18); }
+    p.sub { color: #8f7a66; font-size: 13px; margin: 0 0 14px; width: 100%; text-align: left; }
+
+    .cards { display: grid; grid-template-columns: repeat(2, 156px); gap: 10px; }
     .card { background: #bbada0; border-radius: 11px; padding: 9px 8px; text-align: center; text-decoration: none; color: #fff; box-shadow: 0 5px 12px rgba(119, 110, 101, 0.2); transition: transform 0.16s ease; display: flex; flex-direction: column; align-items: center; }
     .card:hover { transform: translateY(-2px); }
     .card:active { transform: scale(0.96); }
@@ -36,7 +47,7 @@
     .c-snake .icon { background: #27ae60; } .c-uttt .icon { background: #d35400; } .c-sort .icon { background: #00a8ff; } .c-rev .icon { background: #2f3640; }
     .title { font-size: 15px; font-weight: bold; margin-bottom: 2px; }
     .best { font-size: 11px; color: #eee4da; }
-    .exit-btn { margin-top: 14px; background: rgba(119, 110, 101, 0.25); color: #776e65; border: 2px solid rgba(119, 110, 101, 0.35); padding: 8px 22px; border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer; }
+    .exit-btn { margin-top: 16px; background: rgba(119, 110, 101, 0.25); color: #776e65; border: 2px solid rgba(119, 110, 101, 0.35); padding: 8px 22px; border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer; }
     .exit-btn:hover { background: #d9534f; color: #fff; border-color: #d9534f; }
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 99; }
     .modal-bg.open { display: flex; }
@@ -58,7 +69,7 @@
     .neon-grid { position: absolute; bottom: -20%; left: -25%; width: 150%; height: 65%; background-image: linear-gradient(rgba(0,243,255,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,0,127,0.22) 1px, transparent 1px); background-size: 40px 40px; transform: perspective(300px) rotateX(60deg); animation: gridScroll 4s linear infinite; }
     @keyframes gridScroll { 0% { background-position: 0 0; } 100% { background-position: 0 40px; } }
 
-    /* Космос (с планетой и кометой!) */
+    /* Космос */
     body.theme-space .fixed-bg { background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%); }
     body.theme-space h1, body.theme-space p.sub { color: #dbeafe; }
     body.theme-space .card, body.theme-space .top-btn { background: #263547; }
@@ -82,7 +93,7 @@
     .palm { position: fixed; bottom: -10px; font-size: 95px; filter: brightness(0) drop-shadow(0 0 8px rgba(255,0,127,0.6)); opacity: 0.85; }
     .palm.l { left: -12px; transform: rotate(12deg); } .palm.r { right: -12px; transform: scaleX(-1) rotate(12deg); }
 
-    /* Новый год */
+    /* Новый год (аккуратные ёлка и подарок по краям, видны полностью) */
     body.theme-xmas .fixed-bg { background: radial-gradient(circle at top, #0f3d2e 0%, #061c15 100%); }
     body.theme-xmas h1 { color: #ffd700; text-shadow: 0 0 14px rgba(255,215,0,0.6); }
     body.theme-xmas p.sub { color: #a7f3d0; }
@@ -103,13 +114,14 @@
   <div class="sc-sunset"><div class="retro-sun"></div><div class="palm l">🌴</div><div class="palm r">🌴</div></div>
   <div class="sc-xmas" id="sc-xmas"></div>
 </div>
-<div class="top-bar">
-  <button class="top-btn" id="sound-btn">🔊</button>
-  <button class="top-btn" id="menu-btn">⚙️</button>
-</div>
-
 <div class="content">
-  <h1>Offline Games</h1>
+  <div class="top-header">
+    <h1>Offline Games</h1>
+    <div class="top-btns">
+      <button class="top-btn" id="sound-btn">🔊</button>
+      <button class="top-btn" id="menu-btn">⚙️</button>
+    </div>
+  </div>
   <p class="sub">10 игр без интернета</p>
   <div class="cards">
     <a href="2048.html" class="card c-2048"><div class="icon">2048</div><div class="title">2048</div><div class="best" id="b-2048">Рекорд: 0</div></a>
@@ -159,7 +171,6 @@
   let memMoves = Array.of('bestMem_easy', 'bestMem_norm', 'bestMem_hard').map(k => parseInt(localStorage.getItem(k))).filter(v => v > 0);
   if (memMoves.length) document.getElementById('b-mem').innerText = 'Лучшее: ' + Math.min.apply(null, memMoves) + ' х.';
 
-  // Генерация живых декораций для всех тем
   const bgFloats = document.getElementById('bg-floats'), bgIcons = Array.of('2048','💣','🟦','🃏','🔴','➕','🐍','❌','🧪','⚫','🏆','🎮');
   for (let i = 0; i < 12; i++) {
     let el = document.createElement('div'); el.className = 'bg-float'; el.innerText = bgIcons.at(i);
@@ -175,15 +186,16 @@
   const xmasBox = document.getElementById('sc-xmas');
   let xHtml = '<div style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-around;padding:4px 0;">';
   const bCols = Array.of('#ff4757','#ffd700','#2ed573','#1e90ff','#ff6b81');
-  for (let i = 0; i < 16; i++) xHtml += '<span style="width:10px;height:14px;border-radius:50%;background:' + bCols.at(i % 5) + ';box-shadow:0 0 12px ' + bCols.at(i % 5) + ';animation:bulbBlink ' + (1 + (i % 3) * 0.4) + 's infinite alternate;"></span>';
+  for (let i = 0; i < 16; i++) xHtml += '<span style="width:9px;height:13px;border-radius:50%;background:' + bCols.at(i % 5) + ';box-shadow:0 0 10px ' + bCols.at(i % 5) + ';animation:bulbBlink ' + (1 + (i % 3) * 0.4) + 's infinite alternate;"></span>';
   xHtml += '</div>';
   for (let i = 0; i < 36; i++) xHtml += '<div style="position:absolute;top:-25px;left:' + (Math.random() * 100) + '%;font-size:' + (10 + (i % 4) * 4) + 'px;opacity:0.8;animation:snowFall ' + (6 + Math.random() * 7) + 's linear infinite;animation-delay:' + (-Math.random() * 10) + 's;">❄️</div>';
-  xmasBox.innerHTML = xHtml + '<div style="position:fixed;bottom:-8px;left:6px;font-size:66px;">🎄</div><div style="position:fixed;bottom:-8px;right:6px;font-size:66px;">🎁</div>';
+  xmasBox.innerHTML = xHtml + '<div style="position:fixed;bottom:6px;left:8px;font-size:44px;">🎄</div><div style="position:fixed;bottom:6px;right:8px;font-size:44px;">🎁</div>';
 
   const skinSel = document.getElementById('skin-sel');
   function applySkin(cls) {
+    document.documentElement.classList.remove('theme-neon', 'theme-space', 'theme-sunset', 'theme-xmas');
     document.body.classList.remove('theme-neon', 'theme-space', 'theme-sunset', 'theme-xmas');
-    if (cls) document.body.classList.add(cls);
+    if (cls) { document.documentElement.classList.add(cls); document.body.classList.add(cls); }
     skinSel.value = cls;
     localStorage.setItem('globalSkin', cls);
   }
@@ -209,10 +221,9 @@
     setTimeout(() => { window.close(); document.body.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;color:#776e65;"><h2>До встречи! 👋</h2></div>'; document.body.classList.remove('page-out'); }, 240);
   };
 
-  // Исправленное обновление без зацикливания плашки
+  // Одноразовое обновление без зацикливания
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').then(reg => {
-      if (reg.waiting) document.getElementById('upd-banner').classList.add('show');
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
         nw.addEventListener('statechange', () => {
@@ -224,15 +235,46 @@
     });
     document.getElementById('upd-now').onclick = () => {
       document.getElementById('upd-banner').classList.remove('show');
-      navigator.serviceWorker.getRegistration().then(reg => {
-        if (reg && reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
-        setTimeout(() => location.reload(), 200);
+      caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))).then(() => {
+        navigator.serviceWorker.getRegistration().then(reg => {
+          if (reg) reg.unregister().then(() => location.reload(true));
+          else location.reload(true);
+        });
       });
     };
   }
 </script>
 </body>
 </html>
+<style>
+  html, body {
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+  }
+  body {
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+</style>
+<script>
+  (function() {
+    // Автоматически подгоняем масштаб главного меню под любую высоту экрана (телефон, приложение PWA, ноутбук)
+    function fitHome() {
+      const box = document.querySelector('.content');
+      if (!box) return;
+      box.style.zoom = 1;
+      const needH = box.offsetHeight + 24;
+      const winH = window.innerHeight;
+      if (needH > winH) {
+        box.style.zoom = (winH / needH).toFixed(3);
+      }
+    }
+    window.addEventListener('resize', fitHome);
+    fitHome();
+  })();
+</script>
 
 
 

@@ -845,4 +845,22 @@
     syncXmas();
   })();
 </script>
+<style>
+  html, body { overscroll-behavior: none !important; overflow: hidden !important; height: 100% !important; }
+  .xmas-corner { position: fixed; bottom: 6px; font-size: 42px; pointer-events: none; z-index: 1; display: none; }
+  body.theme-xmas .xmas-corner { display: block; }
+  .xmas-corner.l { left: 8px; }
+  .xmas-corner.r { right: 8px; }
+</style>
+<script>
+  (function() {
+    // Прячем старые обрезанные 64px иконки ёлки/подарка, если они были, и ставим аккуратные
+    document.querySelectorAll('div').forEach(d => {
+      if ((d.innerText === '🎄' || d.innerText === '🎁') && d.style.fontSize === '64px') d.remove();
+    });
+    const t = document.createElement('div'); t.className = 'xmas-corner l'; t.innerText = '🎄';
+    const g = document.createElement('div'); g.className = 'xmas-corner r'; g.innerText = '🎁';
+    document.body.append(t, g);
+  })();
+</script>
 
