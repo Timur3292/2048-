@@ -1,7 +1,9 @@
-const CACHE_NAME = 'games-portal-v12';
-const FILES = [
+const CACHE_NAME = 'games-portal-v13';
+const ASSETS = [
   './',
   './index.html',
+  './manifest.json',
+  './icon2.png',
   './2048.html',
   './minesweeper.html',
   './blockgrid.html',
@@ -12,9 +14,10 @@ const FILES = [
   './ultimatettt.html',
   './ballsort.html',
   './reversi.html',
-  './manifest.json',
-  './icon2.png'
+  './dropmerge.html',
+  './simon.html'
 ];
+
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(FILES)));

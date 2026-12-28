@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Закрась лабиринт</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; font-family: Arial, sans-serif; user-select: none; }
+    body { background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; animation: pageIn 0.35s ease forwards; }
+    body.page-out { opacity: 0 !important; transform: scale(0.95); transition: 0.25s; pointer-events: none; }
+    @keyframes pageIn { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: scale(1); } }
+    .header, .controls { display: flex; justify-content: space-between; align-items: center; width: 344px; margin-bottom: 10px; position: relative; z-index: 5; }
+    h1 { font-size: 30px; color: #776e65; margin: 0; }
+    .scores, .btns { display: flex; gap: 6px; }
+    .score-box { background: #bbada0; color: #fff; padding: 6px 11px; border-radius: 6px; text-align: center; font-weight: bold; min-width: 52px; }
+    .score-title { font-size: 10px; color: #eee4da; }
+    .score-val { font-size: 18px; }
+    button { background: #8f7a66; color: #f9f6f2; border: none; padding: 8px 11px; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+    .prog-wrap { width: 344px; height: 8px; background: rgba(119,110,101,0.2); border-radius: 6px; margin-bottom: 12px; overflow: hidden; position: relative; z-index: 5; }
+    .prog-bar { height: 100%; width: 0%; background: #10ac84; transition: width 0.15s ease-out; }
+    .maze-wrap { background: #8f7a66; padding: 8px; border-radius: 12px; position: relative; z-index: 5; box-shadow: 0 12px 30px rgba(119,110,101,0.25); }
+    .maze { position: relative; background: #776e65; border-radius: 6px; overflow: hidden; }
+    .m-cell { position: absolute; box-sizing: border-box; }
+    .m-wall { background: #776e65; }
+    .m-path { background: #eee4da; transition: background 0.14s ease-out; }
+    .m-paint { background: #10ac84; }
+    .ball { position: absolute; left: 0; top: 0; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, #f39c12 45%, #d35400 100%); box-shadow: 0 3px 8px rgba(0,0,0,0.35); z-index: 4; pointer-events: none; will-change: transform; }
+
+    .bg-floats, .scene { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+    .bg-float { position: absolute; bottom: -60px; opacity: 0.16; animation: floatUp 20s linear infinite; }
+    @keyframes floatUp { to { transform: translateY(-115vh) rotate(360deg); } }
+    @keyframes fall { to { transform: translateY(108vh) rotate(360deg); } }
+    .modal-bg, .end-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 99; }
+    .modal-bg.open, .end-bg.open { display: flex; }
+    .modal, .end-card { background: #faf8ef; color: #776e65; padding: 20px; border-radius: 12px; width: 280px; }
+    .modal h2 { margin: 0 0 14px; font-size: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .opt-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: bold; }
+    .modal select, .opt-btn { background: #8f7a66; color: #fff; border: none; padding: 7px 10px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+    .danger { background: #d9534f !important; width: 100%; margin-top: 8px; padding: 9px; }
+    .end-card { text-align: center; } .end-btns { display: flex; gap: 10px; margin-top: 15px; } .end-btns button { flex: 1; padding: 10px; }
+    body.theme-sakura { background: radial-gradient(circle at top, #3d1226, #1a0610); }
+    body.theme-sakura h1 { color: #ffb7c5; } body.theme-sakura .score-box, body.theme-sakura button { background: #4a152c; border: 1px solid #ffb7c5; }
+    body.theme-sakura .maze-wrap { background: #2b0b19; border: 2px solid #ffb7c5; } body.theme-sakura .m-wall { background: #2b0b19; }
+    body.theme-sakura .m-path { background: #4a152c; } body.theme-sakura .m-paint, body.theme-sakura .prog-bar { background: #ff758f; }
+    body.theme-sakura .modal, body.theme-sakura .end-card { background: #2e0c1b; color: #ffe4ec; border: 1px solid #ffb7c5; }
+
+    body.theme-xmas { background: radial-gradient(circle at top, #0f3d2e, #061c15); }
+    body.theme-xmas h1 { color: #ffd700; } body.theme-xmas .score-box, body.theme-xmas button { background: #14533e; border: 1px solid #ffd700; }
+    body.theme-xmas .maze-wrap { background: #0b2e22; border: 2px solid #ffd700; } body.theme-xmas .m-wall { background: #0b2e22; }
+    body.theme-xmas .m-path { background: #14533e; } body.theme-xmas .m-paint, body.theme-xmas .prog-bar { background: #2ed573; }
+    body.theme-xmas .modal, body.theme-xmas .end-card { background: #0d3628; color: #ecfdf5; border: 1px solid #ffd700; }
+
+    body.theme-neon { background: radial-gradient(circle at top, #1a0b2e, #090414); }
+    body.theme-neon h1 { color: #00f3ff; } body.theme-neon .score-box, body.theme-neon button { background: #1e1238; border: 1px solid #ff007f; }
+    body.theme-neon .maze-wrap { background: #120924; border: 2px solid #00f3ff; } body.theme-neon .m-wall { background: #120924; }
+    body.theme-neon .m-path { background: #1e1238; } body.theme-neon .m-paint, body.theme-neon .prog-bar { background: #00f3ff; }
+    body.theme-neon .modal, body.theme-neon .end-card { background: #160c2b; color: #e0e6ff; border: 1px solid #00f3ff; }
+
+    body.theme-space { background: radial-gradient(circle at bottom, #1b2735, #090a0f); }
+    body.theme-space h1 { color: #dbeafe; } body.theme-space .score-box, body.theme-space button { background: #263547; }
+    body.theme-space .maze-wrap { background: #16202c; } body.theme-space .m-wall { background: #16202c; }
+    body.theme-space .m-path { background: #263547; } body.theme-space .m-paint, body.theme-space .prog-bar { background: #60a5fa; }
+    body.theme-space .modal, body.theme-space .end-card { background: #1c2836; color: #e2e8f0; }
+
+    body.theme-sunset { background: linear-gradient(180deg, #120428, #3b0d54 45%, #b82958 78%, #ff7b00); }
+    body.theme-sunset h1 { color: #ffe600; } body.theme-sunset .score-box, body.theme-sunset button { background: rgba(34,10,58,0.88); border: 1px solid #ff9e00; }
+    body.theme-sunset .maze-wrap { background: rgba(24,6,44,0.85); border: 2px solid #ff9e00; } body.theme-sunset .m-wall { background: #1f0836; }
+    body.theme-sunset .m-path { background: #3b0d54; } body.theme-sunset .m-paint, body.theme-sunset .prog-bar { background: #ff9e00; }
+    body.theme-sunset .modal, body.theme-sunset .end-card { background: #1f0836; color: #ffe8d6; border: 1px solid #ff9e00; }
+  </style>
+</head>
+<body>
+<div class="bg-floats" id="floats"></div>
+<div class="scene" id="scene"></div>
+<div class="header">
+  <h1>Лабиринт</h1>
+  <div class="scores">
+    <div class="score-box"><div class="score-title">УРОВЕНЬ</div><div class="score-val" id="lvl">1</div></div>
+    <div class="score-box"><div class="score-title">ХОДЫ</div><div class="score-val" id="moves">0</div></div>
+  </div>
+</div>
+<div class="controls">
+  <div class="btns"><button id="home-btn">🏠</button><button id="menu-btn">⚙️</button><button id="sound-btn">🔊</button></div>
+  <button id="restart-btn">Заново</button>
+</div>
+<div class="prog-wrap"><div class="prog-bar" id="prog"></div></div>
+<div class="maze-wrap"><div class="maze" id="maze"></div></div>
+
+<div class="modal-bg" id="menu-modal"><div class="modal">
+  <h2>Настройки <button class="opt-btn" id="close-menu">✕</button></h2>
+  <div class="opt-row"><span>Сложность</span><select id="diff-sel">
+    <option value="7">Лёгкая (7×7)</option>
+    <option value="9" selected>Обычная (9×9)</option>
+    <option value="11">Сложная (11×11)</option>
+  </select></div>
+  <div class="opt-row"><span>Стиль игры</span><select id="skin-sel">
+    <option value="">Классика</option><option value="theme-sakura">Сакура 🌸</option><option value="theme-xmas">Новый год 🎄</option>
+    <option value="theme-neon">Неон</option><option value="theme-space">Космос</option><option value="theme-sunset">Ретро-закат</option>
+  </select></div>
+  <button class="opt-btn danger" id="reset-btn">Сбросить прогресс</button>
+</div></div>
+<div class="end-bg" id="end-modal"><div class="end-card">
+  <div style="font-size:42px;margin-bottom:8px;">🎨</div><h2 style="margin:0 0 8px;">Лабиринт закрашен!</h2>
+  <p style="margin:0;font-size:15px;" id="end-desc"></p>
+  <div class="end-btns"><button style="background:#bbada0;" id="end-home">🏠 В меню</button><button id="end-again">▶️ Дальше</button></div>
+</div></div>
+<script>
+  const THEMES = {
+    '': { icons: ['🎨','🖌️','🟡','🏆'], corner: '' },
+    'theme-sakura': { icons: ['🌸','⛩️','🏮','🍡'], fall: '🌸', corner: '<div style="position:fixed;bottom:6px;left:8px;font-size:40px;">⛩️</div><div style="position:fixed;bottom:6px;right:8px;font-size:40px;">🏮</div>' },
+    'theme-xmas': { icons: ['🎄','🎁','⛄','❄️'], fall: '❄️', corner: '<div style="position:fixed;bottom:6px;left:8px;font-size:40px;">🎄</div><div style="position:fixed;bottom:6px;right:8px;font-size:40px;">🎁</div>' },
+    'theme-neon': { icons: ['⚡','💎','🔮','🕹️'], corner: '' },
+    'theme-space': { icons: ['🪐','🚀','⭐','🛸'], corner: '<div style="position:fixed;top:8%;right:8%;font-size:48px;">🪐</div>' },
+    'theme-sunset': { icons: ['🌴','🌅','🍒','🕶️'], corner: '<div style="position:fixed;bottom:4px;left:8px;font-size:44px;">🌴</div><div style="position:fixed;bottom:4px;right:8px;font-size:44px;">🌴</div>' }
+  };
+
+  let N = parseInt(localStorage.getItem('sizeAmaze')) || 9;
+  let lvl = parseInt(localStorage.getItem('bestAmaze')) || 1;
+  let map = [], painted = [], br = 1, bc = 1, startPos = { r: 1, c: 1 }, moves = 0, busy = false, cellSz = 36;
+  let soundOn = localStorage.getItem('globalSound') !== '0', actx = null;
+  document.getElementById('lvl').innerText = lvl;
+  if (!soundOn) document.getElementById('sound-btn').innerText = '🔇';
+
+  function beep(f, d) {
+    if (!soundOn) return;
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    let o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.1, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  }
+
+  // Генерируем 100% проходимый лабиринт путём прокатывания шарика по чистой сетке
+  function generateMaze() {
+    while (true) {
+      map = Array.from({ length: N }, () => Array(N).fill(0));
+      let r = 1, c = 1, lastD = -1;
+      map[r][c] = 1;
+      const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+      const steps = N * 2 + 4;
+
+      for (let s = 0; s !== steps; s++) {
+        let dIdx = Math.floor(Math.random() * 4);
+        if (dIdx === lastD) dIdx = (dIdx + 1) % 4;
+        lastD = dIdx;
+        let dr = dirs[dIdx][0], dc = dirs[dIdx][1];
+        let len = 2 + Math.floor(Math.random() * (N - 3));
+        for (let k = 0; k !== len; k++) {
+          let nr = r + dr, nc = c + dc;
+          if (nr === 0 || nc === 0 || nr === N - 1 || nc === N - 1) break;
+          r = nr; c = nc; map[r][c] = 1;
+        }
+      }
+      let openCount = 0;
+      map.forEach(row => row.forEach(v => { if (v === 1) openCount++; }));
+      if (Math.max(openCount, Math.floor(N * N * 0.34)) === openCount) {
+        startPos = { r: 1, c: 1 };
+        return;
+      }
+    }
+  }
+
+  function buildBoard() {
+    cellSz = Math.floor(324 / N);
+    const total = cellSz * N;
+    const mEl = document.getElementById('maze');
+    mEl.style.width = total + 'px'; mEl.style.height = total + 'px';
+    mEl.innerHTML = '';
+
+    for (let r = 0; r !== N; r++) for (let c = 0; c !== N; c++) {
+      let d = document.createElement('div');
+      d.id = 'mc-' + r + '-' + c;
+      d.className = 'm-cell ' + (map[r][c] === 1 ? 'm-path' : 'm-wall');
+      d.style.cssText = 'width:' + cellSz + 'px;height:' + cellSz + 'px;left:' + (c * cellSz) + 'px;top:' + (r * cellSz) + 'px;';
+      mEl.appendChild(d);
+    }
+
+    const ball = document.createElement('div');
+    ball.id = 'ball'; ball.className = 'ball';
+    const pad = Math.floor(cellSz * 0.16);
+    ball.style.width = (cellSz - pad * 2) + 'px';
+    ball.style.height = (cellSz - pad * 2) + 'px';
+    mEl.appendChild(ball);
+  }
+
+  function updateBallPos(instant) {
+    const ball = document.getElementById('ball');
+    if (!ball) return;
+    const pad = Math.floor(cellSz * 0.16);
+    ball.style.transition = instant ? 'none' : 'transform 0.13s cubic-bezier(0.2, 0.9, 0.3, 1)';
+    ball.style.transform = 'translate3d(' + (bc * cellSz + pad) + 'px,' + (br * cellSz + pad) + 'px, 0)';
+  }
+
+  function paintCell(r, c) {
+    painted[r][c] = 1;
+    const el = document.getElementById('mc-' + r + '-' + c);
+    if (el) el.classList.add('m-paint');
+  }
+
+  function updateProgress() {
+    let total = 0, done = 0;
+    for (let r = 0; r !== N; r++) for (let c = 0; c !== N; c++) {
+      if (map[r][c] === 1) { total++; if (painted[r][c] === 1) done++; }
+    }
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    document.getElementById('prog').style.width = pct + '%';
+    return done === total;
+  }
+
+  function roll(dr, dc) {
+    if (busy || document.getElementById('menu-modal').classList.contains('open')) return;
+    let nr = br, nc = bc, path = [];
+    while (map[nr + dr] && map[nr + dr][nc + dc] === 1) {
+      nr += dr; nc += dc;
+      path.push({ r: nr, c: nc });
+    }
+    if (path.length === 0) return;
+
+    busy = true; moves++;
+    document.getElementById('moves').innerText = moves;
+    br = nr; bc = nc;
+    updateBallPos(false);
+    beep(420, 0.07);
+
+    path.forEach((pt, idx) => setTimeout(() => paintCell(pt.r, pt.c), idx * 18));
+
+    setTimeout(() => {
+      busy = false;
+      if (updateProgress()) {
+        beep(640, 0.16);
+        document.getElementById('end-desc').innerText = 'Уровень ' + lvl + ' пройден за ' + moves + ' ходов!';
+        document.getElementById('end-modal').classList.add('open');
+      }
+    }, 145);
+  }
+
+  function startLevel(newMap) {
+    busy = false; moves = 0;
+    document.getElementById('moves').innerText = 0;
+    document.getElementById('lvl').innerText = lvl;
+    if (newMap) generateMaze();
+    painted = Array.from({ length: N }, () => Array(N).fill(0));
+    br = startPos.r; bc = startPos.c;
+    buildBoard();
+    paintCell(br, bc);
+    updateBallPos(true);
+    updateProgress();
+  }
+
+  let sx = 0, sy = 0, down = false;
+  document.addEventListener('pointerdown', e => {
+    if (e.target.closest('button, select, .modal')) return;
+    sx = e.clientX; sy = e.clientY; down = true;
+  });
+  document.addEventListener('pointerup', e => {
+    if (!down) return; down = false;
+    let dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) !== Math.min(Math.abs(dx), Math.abs(dy)) && Math.max(Math.abs(dx), Math.abs(dy)) - 22 === Math.abs(Math.max(Math.abs(dx), Math.abs(dy)) - 22)) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) === Math.abs(dx)) roll(0, Math.sign(dx));
+      else roll(Math.sign(dy), 0);
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) e.preventDefault();
+    if ('ArrowLeft a A ф Ф'.split(' ').includes(e.key)) roll(0, -1);
+    if ('ArrowRight d D в В'.split(' ').includes(e.key)) roll(0, 1);
+    if ('ArrowUp w W ц Ц'.split(' ').includes(e.key)) roll(-1, 0);
+    if ('ArrowDown s S ы Ы'.split(' ').includes(e.key)) roll(1, 0);
+  });
+
+  const diffSel = document.getElementById('diff-sel'); diffSel.value = String(N);
+  diffSel.onchange = () => { N = parseInt(diffSel.value); localStorage.setItem('sizeAmaze', N); startLevel(true); };
+
+  const skinSel = document.getElementById('skin-sel');
+  function applySkin(cls) {
+    document.body.className = cls || ''; localStorage.setItem('globalSkin', cls || ''); skinSel.value = cls || '';
+    const cfg = THEMES[cls] || THEMES[''], fl = document.getElementById('floats'), scEl = document.getElementById('scene');
+    fl.innerHTML = ''; scEl.innerHTML = cfg.corner;
+    for (let i = 0; i !== 10; i++) {
+      let d = document.createElement('div'); d.className = 'bg-float'; d.innerText = cfg.icons[i % cfg.icons.length];
+      d.style.left = (i * 9 + 4) + '%'; d.style.fontSize = '24px'; d.style.animationDelay = (-i * 2) + 's'; fl.appendChild(d);
+    }
+    if (cfg.fall) for (let i = 0; i !== 26; i++) {
+      let f = document.createElement('div'); f.innerText = cfg.fall;
+      f.style.cssText = 'position:absolute;top:-25px;left:' + (Math.random()*100) + '%;font-size:14px;animation:fall ' + (6+Math.random()*6) + 's linear infinite;animation-delay:' + (-Math.random()*8) + 's;';
+      scEl.appendChild(f);
+    }
+  }
+  applySkin(localStorage.getItem('globalSkin') || '');
+  skinSel.onchange = () => applySkin(skinSel.value);
+
+  document.getElementById('home-btn').onclick = () => { document.body.classList.add('page-out'); setTimeout(() => location.href = 'index.html', 240); };
+  document.getElementById('end-home').onclick = () => { document.body.classList.add('page-out'); setTimeout(() => location.href = 'index.html', 240); };
+  document.getElementById('end-again').onclick = () => {
+    document.getElementById('end-modal').classList.remove('open');
+    lvl++; localStorage.setItem('bestAmaze', lvl); startLevel(true);
+  };
+  document.getElementById('restart-btn').onclick = () => startLevel(false);
+  document.getElementById('sound-btn').onclick = e => { soundOn = !soundOn; e.target.innerText = soundOn ? '🔊' : '🔇'; localStorage.setItem('globalSound', soundOn ? '1' : '0'); };
+  const modal = document.getElementById('menu-modal');
+  document.getElementById('menu-btn').onclick = () => modal.classList.add('open');
+  document.getElementById('close-menu').onclick = () => modal.classList.remove('open');
+  document.getElementById('reset-btn').onclick = () => { if (confirm('Сбросить уровень на 1?')) { lvl = 1; localStorage.setItem('bestAmaze', 1); startLevel(true); } };
+  startLevel(true);
+</script>
+</body>
+</html>

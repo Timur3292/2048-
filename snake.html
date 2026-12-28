@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Змейка</title>
+  <title>Змейка 60 FPS</title>
   <style>
-    body { margin: 0; height: 100vh; background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; touch-action: none; overflow: hidden; position: relative; animation: pageIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; font-family: Arial, sans-serif; user-select: none; }
+    body { background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; animation: pageIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     body.page-out { opacity: 0 !important; transform: scale(0.95) translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; }
     @keyframes pageIn { 0% { opacity: 0; transform: scale(1.04) translateY(-8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
-    .header, .controls { display: flex; justify-content: space-between; align-items: center; width: 344px; margin-bottom: 10px; position: relative; z-index: 2; }
+    .header, .controls { display: flex; justify-content: space-between; align-items: center; width: 344px; margin-bottom: 10px; position: relative; z-index: 5; }
     h1 { font-size: 34px; color: #776e65; margin: 0; }
     .scores, .btns { display: flex; gap: 6px; }
     .score-box { background: #bbada0; color: #fff; padding: 6px 11px; border-radius: 6px; text-align: center; font-weight: bold; min-width: 52px; }
@@ -16,15 +17,12 @@
     .score-val { font-size: 18px; }
     button { background: #8f7a66; color: #f9f6f2; border: none; padding: 8px 11px; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer; }
     button:hover { background: #7f6a56; }
-    .grid { background: #bbada0; padding: 8px; border-radius: 10px; display: grid; grid-template-columns: repeat(16, 19px); grid-template-rows: repeat(16, 19px); gap: 1px; box-shadow: 0 12px 30px rgba(119, 110, 101, 0.25); position: relative; z-index: 2; }
-    .cell { width: 19px; height: 19px; background: rgba(238, 228, 218, 0.38); border-radius: 4px; }
-    .cell.s1 { background: #10ac84; border-radius: 5px; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.2); }
-    .cell.s1-head { background: #0e8c6b; border-radius: 6px; }
-    .cell.food { background: #f65e3b; border-radius: 50%; animation: pulseFood 0.7s infinite alternate; box-shadow: 0 0 8px rgba(246, 94, 59, 0.6); }
-    @keyframes pulseFood { from { transform: scale(0.8); } to { transform: scale(1.08); } }
-    .dpad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 42px); gap: 6px; margin-top: 12px; position: relative; z-index: 2; }
+    .board-wrap { background: #bbada0; padding: 8px; border-radius: 14px; box-shadow: 0 12px 30px rgba(119, 110, 101, 0.28); position: relative; z-index: 5; }
+    canvas { display: block; border-radius: 10px; background: #eee4da; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(2, 42px); gap: 6px; margin-top: 12px; position: relative; z-index: 5; }
     .dpad button { padding: 0; font-size: 18px; display: flex; align-items: center; justify-content: center; border-radius: 10px; }
-    .modal-bg, .end-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 99; }
+    .start-badge { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #8f7a66; color: #fff; padding: 13px 22px; border-radius: 12px; font-size: 16px; font-weight: bold; box-shadow: 0 8px 20px rgba(0,0,0,0.35); cursor: pointer; z-index: 10; white-space: nowrap; }
+    .modal-bg, .end-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 99; }
     .modal-bg.open, .end-bg.open { display: flex; }
     .modal, .end-card { background: #faf8ef; color: #776e65; padding: 20px; border-radius: 12px; width: 285px; box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
     .modal h2 { margin: 0 0 15px; font-size: 22px; display: flex; justify-content: space-between; align-items: center; }
@@ -34,28 +32,76 @@
     .end-card { text-align: center; }
     .end-btns { display: flex; gap: 10px; margin-top: 16px; }
     .end-btns button { flex: 1; padding: 10px; }
-    /* Темы */
+    .bg-floats, .scene-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+    .bg-floats { z-index: 0; } .scene-layer { z-index: 1; } .scene-layer > div { display: none; }
+    .bg-float { position: absolute; bottom: -70px; font-weight: bold; opacity: 0.16; animation: floatUp 22s linear infinite; }
+    @keyframes floatUp { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(-115vh) rotate(360deg); } }
+
+    /* Неон */
     body.theme-neon { background: radial-gradient(circle at top, #1a0b2e 0%, #090414 100%); }
     body.theme-neon h1 { color: #00f3ff; text-shadow: 0 0 12px rgba(0,243,255,0.6); }
     body.theme-neon .score-box, body.theme-neon button { background: #1e1238; border: 1px solid #ff007f; }
-    body.theme-neon .grid { background: #120924; border: 2px solid #00f3ff; }
-    body.theme-neon .cell { background: rgba(0,243,255,0.06); }
-    body.theme-neon .cell.s1, body.theme-neon .cell.s1-head { background: #00ff88; box-shadow: 0 0 8px #00ff88; }
-    body.theme-neon .cell.food { background: #ff007f; box-shadow: 0 0 10px #ff007f; }
+    body.theme-neon .board-wrap { background: #120924; border: 2px solid #00f3ff; box-shadow: 0 0 22px rgba(0,243,255,0.35); }
     body.theme-neon .modal, body.theme-neon .end-card { background: #160c2b; color: #e0e6ff; border: 1px solid #00f3ff; }
+    body.theme-neon .sc-neon { display: block; width: 100%; height: 100%; position: relative; }
+    .neon-grid { position: absolute; bottom: -20%; left: -25%; width: 150%; height: 65%; background-image: linear-gradient(rgba(0,243,255,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,0,127,0.22) 1px, transparent 1px); background-size: 40px 40px; transform: perspective(300px) rotateX(60deg); animation: gridScroll 4s linear infinite; }
+    @keyframes gridScroll { 0% { background-position: 0 0; } 100% { background-position: 0 40px; } }
+
+    /* Космос */
     body.theme-space { background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%); }
     body.theme-space h1 { color: #dbeafe; }
     body.theme-space .score-box, body.theme-space button { background: #263547; }
-    body.theme-space .grid { background: #16202c; }
+    body.theme-space .board-wrap { background: #16202c; }
     body.theme-space .modal, body.theme-space .end-card { background: #1c2836; color: #e2e8f0; }
+    body.theme-space .sc-space { display: block; width: 100%; height: 100%; position: relative; }
+    .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle 3s infinite ease-in-out; }
+    @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+    .planet { position: absolute; top: 8%; right: 8%; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #60a5fa, #1e3a8a); box-shadow: 0 0 25px rgba(96,165,250,0.4); }
+    .planet::after { content: ''; position: absolute; top: 28px; left: -18px; width: 106px; height: 14px; border: 3px solid rgba(147,197,253,0.5); border-radius: 50%; transform: rotate(-20deg); }
+    .comet { position: absolute; top: 15%; left: -100px; width: 90px; height: 2px; background: linear-gradient(90deg, transparent, #fff); transform: rotate(25deg); animation: flyComet 9s infinite linear; }
+    @keyframes flyComet { 0% { transform: translate(-100px, -50px) rotate(25deg); opacity: 0; } 10% { opacity: 1; } 35% { transform: translate(110vw, 45vh) rotate(25deg); opacity: 0; } 100% { opacity: 0; } }
+
+    /* Ретро-закат */
     body.theme-sunset { background: linear-gradient(180deg, #120428 0%, #3b0d54 45%, #b82958 78%, #ff7b00 100%); }
     body.theme-sunset h1 { color: #ffe600; text-shadow: 0 0 14px rgba(255,123,0,0.8); }
     body.theme-sunset .score-box, body.theme-sunset button { background: rgba(34,10,58,0.88); border: 1px solid #ff9e00; }
-    body.theme-sunset .grid { background: rgba(24,6,44,0.85); border: 2px solid #ff9e00; }
+    body.theme-sunset .board-wrap { background: rgba(24,6,44,0.85); border: 2px solid #ff9e00; }
     body.theme-sunset .modal, body.theme-sunset .end-card { background: #1f0836; color: #ffe8d6; border: 1px solid #ff9e00; }
+    body.theme-sunset .sc-sunset { display: block; width: 100%; height: 100%; position: relative; }
+    .retro-sun { position: absolute; bottom: 14%; left: 50%; transform: translateX(-50%); width: 240px; height: 240px; border-radius: 50%; background: repeating-linear-gradient(180deg, #ffe600 0px, #ff7b00 22px, transparent 22px, transparent 27px); opacity: 0.75; }
+    .palm { position: fixed; bottom: -10px; font-size: 95px; filter: brightness(0) drop-shadow(0 0 8px rgba(255,0,127,0.6)); opacity: 0.85; }
+    .palm.l { left: -12px; transform: rotate(12deg); } .palm.r { right: -12px; transform: scaleX(-1) rotate(12deg); }
+
+    /* Новый год */
+    body.theme-xmas { background: radial-gradient(circle at top, #0f3d2e 0%, #061c15 100%); }
+    body.theme-xmas h1 { color: #ffd700; text-shadow: 0 0 14px rgba(255,215,0,0.6); }
+    body.theme-xmas .score-box, body.theme-xmas button { background: #14533e; border: 1px solid #ffd700; }
+    body.theme-xmas .board-wrap { background: #0b2e22; border: 2px solid #ffd700; }
+    body.theme-xmas .modal, body.theme-xmas .end-card { background: #0d3628; color: #ecfdf5; border: 1px solid #ffd700; }
+    body.theme-xmas .sc-xmas { display: block; width: 100%; height: 100%; position: relative; }
+    @keyframes snowFall { 0% { transform: translateY(-20px) rotate(0deg); } 100% { transform: translateY(105vh) rotate(360deg); } }
+    @keyframes bulbBlink { from { opacity: 0.35; transform: scale(0.9); } to { opacity: 1; transform: scale(1.15); } }
+
+    /* НОВЫЙ 6-Й СТИЛЬ: Сакура / Кибер-Япония */
+    body.theme-sakura { background: radial-gradient(circle at top, #3d1226 0%, #1a0610 100%); }
+    body.theme-sakura h1 { color: #ffb7c5; text-shadow: 0 0 14px rgba(255,183,197,0.7); }
+    body.theme-sakura .score-box, body.theme-sakura button { background: #4a152c; border: 1px solid #ffb7c5; }
+    body.theme-sakura .board-wrap { background: #2b0b19; border: 2px solid #ffb7c5; box-shadow: 0 0 22px rgba(255,183,197,0.3); }
+    body.theme-sakura .modal, body.theme-sakura .end-card { background: #2e0c1b; color: #ffe4ec; border: 1px solid #ffb7c5; }
+    body.theme-sakura .sc-sakura { display: block; width: 100%; height: 100%; position: relative; }
+    @keyframes petalFall { 0% { transform: translate(0, -20px) rotate(0deg); } 50% { transform: translate(25px, 50vh) rotate(180deg); } 100% { transform: translate(-15px, 105vh) rotate(360deg); } }
   </style>
 </head>
 <body>
+<div class="bg-floats" id="bg-floats"></div>
+<div class="scene-layer">
+  <div class="sc-space"><div class="planet"></div><div class="comet"></div></div>
+  <div class="sc-neon"><div class="neon-grid"></div></div>
+  <div class="sc-sunset"><div class="retro-sun"></div><div class="palm l">🌴</div><div class="palm r">🌴</div></div>
+  <div class="sc-xmas" id="sc-xmas"></div>
+  <div class="sc-sakura" id="sc-sakura"></div>
+</div>
+
 <div class="header">
   <h1>Змейка</h1>
   <div class="scores">
@@ -63,6 +109,7 @@
     <div class="score-box"><div class="score-title">РЕКОРД</div><div class="score-val" id="sc-2">0</div></div>
   </div>
 </div>
+
 <div class="controls">
   <div class="btns">
     <button id="home-btn">🏠</button>
@@ -71,19 +118,43 @@
   </div>
   <button id="restart-btn">Заново</button>
 </div>
-<div class="grid" id="grid"></div>
+
+<div class="board-wrap">
+  <canvas id="cv" width="320" height="320"></canvas>
+  <div class="start-badge" id="start-badge">▶️ Нажми, чтобы начать</div>
+</div>
+
 <div class="dpad">
   <div></div><button onclick="setDir(0,-1)">▲</button><div></div>
   <button onclick="setDir(-1,0)">◀</button><button onclick="setDir(0,1)">▼</button><button onclick="setDir(1,0)">▶</button>
 </div>
+
 <div class="modal-bg" id="menu-modal">
   <div class="modal">
     <h2>Настройки <button class="opt-btn" id="close-menu">✕</button></h2>
-    <div class="opt-row"><span>Сложность</span><select id="diff-sel"><option value="185">Лёгкая (медленно)</option><option value="130" selected>Обычная</option><option value="85">Сложная (быстро)</option></select></div>
-    <div class="opt-row"><span>Стиль игры</span><select id="skin-sel"><option value="">Классика</option><option value="theme-neon">Неон</option><option value="theme-space">Космос</option><option value="theme-sunset">Ретро-закат</option></select></div>
+    <div class="opt-row">
+      <span>Сложность</span>
+      <select id="diff-sel">
+        <option value="175">Лёгкая</option>
+        <option value="130" selected>Обычная</option>
+        <option value="90">Сложная</option>
+      </select>
+    </div>
+    <div class="opt-row">
+      <span>Стиль игры</span>
+      <select id="skin-sel">
+        <option value="">Классика</option>
+        <option value="theme-sakura">Сакура 🌸</option>
+        <option value="theme-xmas">Новый год 🎄</option>
+        <option value="theme-neon">Неон</option>
+        <option value="theme-space">Космос</option>
+        <option value="theme-sunset">Ретро-закат</option>
+      </select>
+    </div>
     <button class="opt-btn danger" id="reset-best-btn">Сбросить рекорд</button>
   </div>
 </div>
+
 <div class="end-bg" id="end-modal">
   <div class="end-card">
     <div style="font-size:44px;margin-bottom:8px;">🐍</div>
@@ -93,16 +164,48 @@
   </div>
 </div>
 <script>
-  const N = 16;
-  let speed = parseInt(localStorage.getItem('speedSnake')) || 130;
+  const N = 16, CELL = 20, cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  let stepMs = parseInt(localStorage.getItem('speedSnake')) || 130;
   let best = parseInt(localStorage.getItem('bestSnake')) || 0;
-  let cells = new Array(), s1 = new Array(), d1 = {x:1,y:0}, nd1 = {x:1,y:0};
-  let food = {x:8,y:8}, score = 0, loopId = null, over = false;
+  let snake = new Array(), prevSnake = new Array(), dir = {x:1,y:0}, nextDir = {x:1,y:0};
+  let food = {x:8,y:8}, score = 0, running = false, over = false, lastStepTime = 0, rafId = null;
   let soundOn = localStorage.getItem('globalSound') !== '0', audioCtx = null;
+
   if (!soundOn) document.getElementById('sound-btn').innerText = '🔇';
 
-  const grid = document.getElementById('grid');
-  for (let i = 0; i < N * N; i++) { let c = document.createElement('div'); c.className = 'cell'; grid.appendChild(c); cells.push(c); }
+  const bgFloats = document.getElementById('bg-floats'), bgIcons = Array.of('🐍','🍎','🍏','🏆','🐍','🍎','🍏','🏆','🐍','🍎','🍏','🏆');
+  for (let i = 0; i < 12; i++) {
+    let el = document.createElement('div'); el.className = 'bg-float'; el.innerText = bgIcons.at(i);
+    el.style.left = (i * (92 / 12) + 3) + '%'; el.style.fontSize = (22 + (i % 3) * 8) + 'px'; el.style.animationDelay = (-i * 3.7) + 's';
+    bgFloats.appendChild(el);
+  }
+  const spaceBox = document.querySelector('.sc-space');
+  for (let i = 0; i < 45; i++) {
+    let s = document.createElement('div'); s.className = 'star'; let sz = (1 + (i % 3)) + 'px';
+    s.style.width = sz; s.style.height = sz; s.style.left = (Math.random() * 100) + '%'; s.style.top = (Math.random() * 100) + '%'; s.style.animationDelay = (Math.random() * 3) + 's';
+    spaceBox.appendChild(s);
+  }
+  const xmasBox = document.getElementById('sc-xmas');
+  let xHtml = '<div style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-around;padding:3px 0;">';
+  const bCols = Array.of('#ff4757','#ffd700','#2ed573','#1e90ff','#ff6b81');
+  for (let i = 0; i < 16; i++) xHtml += '<span style="width:9px;height:13px;border-radius:50%;background:' + bCols.at(i % 5) + ';box-shadow:0 0 10px ' + bCols.at(i % 5) + ';animation:bulbBlink ' + (1 + (i % 3) * 0.4) + 's infinite alternate;"></span>';
+  xHtml += '</div>';
+  for (let i = 0; i < 34; i++) xHtml += '<div style="position:absolute;top:-25px;left:' + (Math.random() * 100) + '%;font-size:' + (10 + (i % 4) * 4) + 'px;opacity:0.8;animation:snowFall ' + (6 + Math.random() * 7) + 's linear infinite;animation-delay:' + (-Math.random() * 10) + 's;">❄️</div>';
+  xmasBox.innerHTML = xHtml + '<div style="position:fixed;bottom:6px;left:8px;font-size:40px;">🎄</div><div style="position:fixed;bottom:6px;right:8px;font-size:40px;">🎁</div>';
+
+  const sakBox = document.getElementById('sc-sakura');
+  let sHtml = '<div style="position:fixed;bottom:6px;left:8px;font-size:42px;">⛩️</div><div style="position:fixed;bottom:6px;right:8px;font-size:42px;">🏮</div>';
+  for (let i = 0; i < 32; i++) sHtml += '<div style="position:absolute;top:-25px;left:' + (Math.random() * 100) + '%;font-size:' + (12 + (i % 4) * 4) + 'px;opacity:0.85;animation:petalFall ' + (7 + Math.random() * 7) + 's linear infinite;animation-delay:' + (-Math.random() * 10) + 's;">🌸</div>';
+  sakBox.innerHTML = sHtml;
+
+  const SNAKE_THEMES = {
+    '': { bg1: '#eee4da', bg2: '#e6dacb', body1: '#10ac84', body2: '#0e8c6b', head: '#0b7357', foodEmoji: '🍎', glow: null },
+    'theme-sakura': { bg1: '#210813', bg2: '#290b18', body1: '#ffb7c5', body2: '#ff758f', head: '#ffd700', foodEmoji: '🌸', glow: '#ffb7c5' },
+    'theme-xmas': { bg1: '#0a291f', bg2: '#0e3327', body1: '#ff4757', body2: '#ffffff', head: '#ffd700', foodEmoji: '🍊', glow: '#ffd700' },
+    'theme-neon': { bg1: '#100721', bg2: '#160b2e', body1: '#00f3ff', body2: '#ff007f', head: '#00ff88', foodEmoji: '⚡', glow: '#00f3ff' },
+    'theme-space': { bg1: '#131c26', bg2: '#182430', body1: '#60a5fa', body2: '#3b82f6', head: '#ffe600', foodEmoji: '🪐', glow: '#60a5fa' },
+    'theme-sunset': { bg1: '#1c0633', bg2: '#240842', body1: '#ff9e00', body2: '#ff007f', head: '#ffe600', foodEmoji: '🍒', glow: '#ff9e00' }
+  };
 
   function beep(f, d) {
     if (!soundOn) return;
@@ -116,49 +219,146 @@
   function spawnFood() {
     while (true) {
       let fx = Math.floor(Math.random() * N), fy = Math.floor(Math.random() * N);
-      if (!s1.some(p => p.x === fx && p.y === fy)) { food = {x: fx, y: fy}; break; }
+      if (!snake.some(p => p.x === fx && p.y === fy)) { food = {x: fx, y: fy}; break; }
     }
   }
 
   function setDir(dx, dy) {
-    if (d1.x + dx !== 0 || d1.y + dy !== 0) nd1 = {x: dx, y: dy};
+    if (dir.x + dx !== 0 || dir.y + dy !== 0) nextDir = {x: dx, y: dy};
+    if (!running && !over && !document.getElementById('menu-modal').classList.contains('open')) startGame();
   }
 
   function init() {
-    clearInterval(loopId); over = false; score = 0;
-    s1 = Array.of({x:5,y:8}, {x:4,y:8}, {x:3,y:8}); d1 = {x:1,y:0}; nd1 = {x:1,y:0};
+    cancelAnimationFrame(rafId);
+    over = false; running = false; score = 0;
+    snake = Array.of({x:5,y:8}, {x:4,y:8}, {x:3,y:8});
+    prevSnake = snake.map(p => ({x: p.x, y: p.y}));
+    dir = {x:1,y:0}; nextDir = {x:1,y:0};
     document.getElementById('sc-1').innerText = 0;
     document.getElementById('sc-2').innerText = best;
-    spawnFood(); draw();
-    loopId = setInterval(step, speed);
+    const badge = document.getElementById('start-badge');
+    badge.innerText = '▶️ Нажми, чтобы начать';
+    badge.style.display = 'block';
+    spawnFood();
+    renderFrame(1);
   }
 
-  function step() {
-    if (over) return;
-    d1 = nd1;
-    let h1 = { x: s1.at(0).x + d1.x, y: s1.at(0).y + d1.y };
-    if (h1.x < 0 || h1.x >= N || h1.y < 0 || h1.y >= N || s1.some(p => p.x === h1.x && p.y === h1.y)) {
-      over = true; clearInterval(loopId); beep(160, 0.3);
+  function startGame() {
+    if (over || running) return;
+    running = true;
+    document.getElementById('start-badge').style.display = 'none';
+    lastStepTime = performance.now();
+    rafId = requestAnimationFrame(gameLoop);
+  }
+
+  function logicStep() {
+    prevSnake = snake.map(p => ({x: p.x, y: p.y}));
+    dir = nextDir;
+    let head = { x: snake.at(0).x + dir.x, y: snake.at(0).y + dir.y };
+
+    if (head.x < 0 || head.x >= N || head.y < 0 || head.y >= N || snake.some(p => p.x === head.x && p.y === head.y)) {
+      over = true; running = false; beep(160, 0.3);
       document.getElementById('end-desc').innerText = 'Твой счёт: ' + score;
       document.getElementById('end-modal').classList.add('open');
       return;
     }
 
-    s1.unshift(h1);
-    if (h1.x === food.x && h1.y === food.y) {
+    snake.unshift(head);
+    if (head.x === food.x && head.y === food.y) {
       score += 10; beep(580, 0.08);
       document.getElementById('sc-1').innerText = score;
       if (score > best) { best = score; localStorage.setItem('bestSnake', best); document.getElementById('sc-2').innerText = best; }
+      prevSnake.push({...prevSnake.at(-1)});
       spawnFood();
-    } else s1.pop();
-    draw();
+    } else {
+      snake.pop();
+    }
   }
 
-  function draw() {
-    cells.forEach(c => c.className = 'cell');
-    cells.at(food.y * N + food.x).classList.add('food');
-    s1.forEach((p, i) => cells.at(p.y * N + p.x).classList.add(i === 0 ? 's1-head' : 's1'));
+  function gameLoop(now) {
+    if (!running || over) return;
+    let elapsed = now - lastStepTime;
+    if (elapsed >= stepMs) {
+      logicStep();
+      lastStepTime = now;
+      elapsed = 0;
+    }
+    if (!over) {
+      renderFrame(Math.min(1, elapsed / stepMs));
+      rafId = requestAnimationFrame(gameLoop);
+    }
   }
+  function renderFrame(t) {
+    const curSkin = localStorage.getItem('globalSkin') || '';
+    const st = SNAKE_THEMES[curSkin] || SNAKE_THEMES[''];
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? st.bg1 : st.bg2;
+        ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+      }
+    }
+
+    let pulse = 1 + Math.sin(performance.now() / 180) * 0.12;
+    ctx.save();
+    ctx.translate(food.x * CELL + CELL / 2, food.y * CELL + CELL / 2);
+    ctx.scale(pulse, pulse);
+    ctx.font = '16px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(st.foodEmoji, 0, 1);
+    ctx.restore();
+
+    let pts = snake.map((cur, i) => {
+      let prv = prevSnake.at(i) || cur;
+      return {
+        x: (prv.x + (cur.x - prv.x) * t) * CELL + CELL / 2,
+        y: (prv.y + (cur.y - prv.y) * t) * CELL + CELL / 2
+      };
+    });
+
+    if (st.glow) { ctx.shadowColor = st.glow; ctx.shadowBlur = 10; }
+
+    for (let i = pts.length - 1; i >= 1; i--) {
+      let p = pts.at(i);
+      let radius = Math.max(4.5, (CELL * 0.44) * (1 - (i / (pts.length + 5)) * 0.45));
+      ctx.fillStyle = i % 2 === 0 ? st.body1 : st.body2;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    let h = pts.at(0);
+    let angle = Math.atan2(dir.y, dir.x);
+    ctx.save();
+    ctx.translate(h.x, h.y);
+    ctx.rotate(angle);
+
+    let tongueLen = 5 + Math.sin(performance.now() / 110) * 3;
+    ctx.strokeStyle = '#ff4757';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(8, 0); ctx.lineTo(8 + tongueLen, 0);
+    ctx.moveTo(8 + tongueLen, 0); ctx.lineTo(11 + tongueLen, -2.5);
+    ctx.moveTo(8 + tongueLen, 0); ctx.lineTo(11 + tongueLen, 2.5);
+    ctx.stroke();
+
+    ctx.fillStyle = st.head;
+    ctx.beginPath();
+    ctx.ellipse(1, 0, 10.5, 8.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(3.5, -4, 2.8, 0, Math.PI * 2); ctx.arc(3.5, 4, 2.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#111';
+    ctx.beginPath(); ctx.arc(4.5, -4, 1.4, 0, Math.PI * 2); ctx.arc(4.5, 4, 1.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.shadowBlur = 0;
+  }
+
+  document.getElementById('start-badge').onclick = startGame;
+  document.getElementById('cv').onclick = startGame;
 
   document.addEventListener('keydown', e => {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
@@ -168,7 +368,6 @@
     if ('ArrowRight d D в В'.split(' ').includes(e.key)) setDir(1, 0);
   });
 
-  // Свайпы для телефона
   let sx = 0, sy = 0;
   document.addEventListener('touchstart', e => { sx = e.changedTouches.item(0).screenX; sy = e.changedTouches.item(0).screenY; }, { passive: false });
   document.addEventListener('touchend', e => {
@@ -186,15 +385,29 @@
   document.getElementById('sound-btn').onclick = e => { soundOn = !soundOn; e.target.innerText = soundOn ? '🔊' : '🔇'; localStorage.setItem('globalSound', soundOn ? '1' : '0'); };
 
   const modal = document.getElementById('menu-modal');
-  document.getElementById('menu-btn').onclick = () => modal.classList.add('open');
-  document.getElementById('close-menu').onclick = () => modal.classList.remove('open');
-  modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
+  document.getElementById('menu-btn').onclick = () => {
+    running = false; cancelAnimationFrame(rafId); modal.classList.add('open');
+  };
+  function closeMenu() {
+    modal.classList.remove('open');
+    if (!over && !running) {
+      const b = document.getElementById('start-badge');
+      b.innerText = '▶️ Продолжить игру'; b.style.display = 'block';
+    }
+  }
+  document.getElementById('close-menu').onclick = closeMenu;
+  modal.onclick = e => { if (e.target === modal) closeMenu(); };
 
-  const diffSel = document.getElementById('diff-sel'); diffSel.value = String(speed);
-  diffSel.onchange = () => { speed = parseInt(diffSel.value); localStorage.setItem('speedSnake', speed); init(); };
+  const diffSel = document.getElementById('diff-sel'); diffSel.value = String(stepMs);
+  diffSel.onchange = () => { stepMs = parseInt(diffSel.value); localStorage.setItem('speedSnake', stepMs); init(); };
 
   const skinSel = document.getElementById('skin-sel');
-  function applySkin(cls) { document.body.classList.remove('theme-neon', 'theme-space', 'theme-sunset'); if (cls) document.body.classList.add(cls); skinSel.value = cls; localStorage.setItem('globalSkin', cls); }
+  function applySkin(cls) {
+    document.body.classList.remove('theme-neon', 'theme-space', 'theme-sunset', 'theme-xmas', 'theme-sakura');
+    if (cls) document.body.classList.add(cls);
+    skinSel.value = cls; localStorage.setItem('globalSkin', cls);
+    if (!running) renderFrame(1);
+  }
   applySkin(localStorage.getItem('globalSkin') || '');
   skinSel.onchange = () => applySkin(skinSel.value);
 
@@ -204,221 +417,99 @@
 </script>
 </body>
 </html>
-<style>
-  .start-overlay {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 50;
-    pointer-events: none; /* Не перекрывает верхние кнопки! */
-  }
-  .start-overlay.hidden { display: none; }
-  .start-badge {
-    background: #8f7a66;
-    color: #f9f6f2;
-    padding: 14px 24px;
-    border-radius: 12px;
-    font-size: 18px;
-    font-weight: bold;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-    cursor: pointer;
-    pointer-events: auto; /* Сама кнопка остаётся нажимаемой */
-    animation: pulseBadge 1.2s infinite alternate;
-  }
-  @keyframes pulseBadge { from { transform: scale(0.96); } to { transform: scale(1.04); } }
-</style>
-
-<div class="start-overlay" id="start-overlay">
-  <div class="start-badge" id="start-badge">▶️ Нажми, чтобы начать</div>
-</div>
-
 <script>
   (function() {
-    let paused = true;
-    const overlay = document.getElementById('start-overlay');
+    if (typeof init === 'function') {
+      init();
+    }
     const badge = document.getElementById('start-badge');
-    const modal = document.getElementById('menu-modal');
-
-    const origInit = window.init;
-    window.init = function() {
-      origInit();
-      clearInterval(loopId);
-      paused = true;
-      badge.innerText = '▶️ Нажми, чтобы начать';
-      overlay.classList.remove('hidden');
-    };
-
-    function resumeGame() {
-      if (!paused || over || modal.classList.contains('open')) return;
-      paused = false;
-      overlay.classList.add('hidden');
-      clearInterval(loopId);
-      loopId = setInterval(step, speed);
+    const canvas = document.getElementById('cv');
+    if (badge && typeof startGame === 'function') {
+      badge.onclick = startGame;
+      if (canvas) canvas.onclick = startGame;
+    }
+  })();
+</script>
+</body>
+</html>
+<script>
+  (function() {
+    const sel = document.getElementById('skin-sel');
+    function forceApplySkin(cls) {
+      document.documentElement.className = cls || '';
+      document.body.className = cls || '';
+      localStorage.setItem('globalSkin', cls || '');
+      if (sel) sel.value = cls || '';
+      if (typeof renderFrame === 'function') renderFrame(1);
     }
 
-    // Запуск по клику на плашку, поле или нижние стрелки
-    badge.onclick = resumeGame;
-    document.getElementById('grid').addEventListener('click', resumeGame);
-    document.querySelector('.dpad').addEventListener('click', resumeGame);
+    if (sel) {
+      sel.onchange = function() {
+        forceApplySkin(this.value);
+      };
+    }
+    forceApplySkin(localStorage.getItem('globalSkin') || '');
+  })();
+</script>
+<script>
+  (function() {
+    let ctx = null;
+    function playFX(type) {
+      if (localStorage.getItem('globalSound') === '0') return;
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      const t = ctx.currentTime;
 
-    // Запуск с клавиатуры
+      const tone = (f1, f2, dur, wave, vol, delay) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = wave || 'triangle';
+        o.frequency.setValueAtTime(f1, t + (delay || 0));
+        if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + (delay || 0) + dur);
+        g.gain.setValueAtTime(vol || 0.08, t + (delay || 0));
+        g.gain.exponentialRampToValueAtTime(0.001, t + (delay || 0) + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t + (delay || 0)); o.stop(t + (delay || 0) + dur);
+      };
+
+      if (type === 'btn') tone(520, 680, 0.055, 'sine', 0.07);
+      else if (type === 'open') { tone(360, 540, 0.08, 'triangle', 0.08, 0); tone(540, 720, 0.09, 'triangle', 0.07, 0.06); }
+      else if (type === 'close') tone(520, 320, 0.08, 'triangle', 0.07);
+      else if (type === 'select') { tone(440, 580, 0.07, 'sine', 0.08, 0); tone(660, 880, 0.09, 'sine', 0.07, 0.05); }
+      else if (type === 'step') tone(300 + Math.random() * 140, 420 + Math.random() * 120, 0.05, 'triangle', 0.06);
+      else if (type === 'swipe') tone(220, 380, 0.06, 'sine', 0.05);
+      else if (type === 'win') { [523, 659, 784, 1046].forEach((n, i) => tone(n, n * 1.02, 0.16, 'triangle', 0.09, i * 0.08)); }
+      else if (type === 'lose') { tone(300, 220, 0.18, 'sawtooth', 0.06, 0); tone(210, 140, 0.25, 'sawtooth', 0.06, 0.14); }
+    }
+
+    // 1. Клики по кнопкам, карточкам меню и игровым элементам
+    document.addEventListener('pointerdown', e => {
+      if (e.target.closest('#menu-btn')) return playFX('open');
+      if (e.target.closest('#close-menu')) return playFX('close');
+      if (e.target.closest('button, a.card')) return playFX('btn');
+      if (e.target.closest('.cell, .card, .hline, .vline, .tube, .piece, .sub-cell, .slot')) return playFX('step');
+    });
+
+    // 2. Смена настроек (сложность, режим, стиль)
+    document.addEventListener('change', e => {
+      if (e.target.tagName === 'SELECT') playFX('select');
+    });
+
+    // 3. Звук движения при нажатии клавиш (стрелки / WASD)
     document.addEventListener('keydown', e => {
-      if (paused && !modal.classList.contains('open') && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','W','a','A','s','S','d','D','ц','Ц','ф','Ф','ы','Ы','в','В'].includes(e.key)) {
-        resumeGame();
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','ц','ф','ы','в'].includes(e.key.toLowerCase())) {
+        playFX('swipe');
       }
     });
 
-    // Автопауза при входе в настройки ⚙️
-    document.getElementById('menu-btn').addEventListener('click', () => {
-      if (!over) {
-        clearInterval(loopId);
-        paused = true;
-        overlay.classList.add('hidden');
-      }
-    });
-
-    function onCloseMenu() {
-      if (!over && paused) {
-        badge.innerText = '▶️ Продолжить игру';
-        overlay.classList.remove('hidden');
-      }
+    // 4. Автоматическая озвучка финального окна (Победа / Поражение)
+    const endModal = document.getElementById('end-modal');
+    if (endModal) {
+      new MutationObserver(() => {
+        if (endModal.classList.contains('open')) {
+          const title = (document.getElementById('end-title')?.innerText || '').toLowerCase();
+          playFX(title.includes('пораж') || title.includes('оконч') || title.includes('нет') ? 'lose' : 'win');
+        }
+      }).observe(endModal, { attributes: true, attributeFilter: ['class'] });
     }
-    document.getElementById('close-menu').addEventListener('click', onCloseMenu);
-    modal.addEventListener('click', e => { if (e.target === modal) onCloseMenu(); });
-
-    window.init();
-  })();
-</script>
-<style>
-  .bg-floats, .scene-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-  .bg-floats { z-index: 0; } .scene-layer { z-index: 1; } .scene-layer > div { display: none; }
-  .bg-float { position: absolute; bottom: -70px; font-weight: bold; opacity: 0.16; animation: floatUp 22s linear infinite; }
-  @keyframes floatUp { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(-115vh) rotate(360deg); } }
-
-  body.theme-neon .sc-neon { display: block; width: 100%; height: 100%; position: relative; }
-  .neon-grid { position: absolute; bottom: -20%; left: -25%; width: 150%; height: 65%; background-image: linear-gradient(rgba(0,243,255,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,0,127,0.22) 1px, transparent 1px); background-size: 40px 40px; transform: perspective(300px) rotateX(60deg); animation: gridScroll 4s linear infinite; }
-  @keyframes gridScroll { 0% { background-position: 0 0; } 100% { background-position: 0 40px; } }
-
-  body.theme-space .sc-space { display: block; width: 100%; height: 100%; position: relative; }
-  .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle 3s infinite ease-in-out; }
-  @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
-
-  body.theme-sunset .sc-sunset { display: block; width: 100%; height: 100%; position: relative; }
-  .retro-sun { position: absolute; bottom: 14%; left: 50%; transform: translateX(-50%); width: 240px; height: 240px; border-radius: 50%; background: repeating-linear-gradient(180deg, #ffe600 0px, #ff7b00 22px, transparent 22px, transparent 27px); opacity: 0.75; }
-  .palm-fix { position: fixed; bottom: -10px; font-size: 95px; filter: brightness(0) drop-shadow(0 0 8px rgba(255,0,127,0.6)); opacity: 0.85; pointer-events: none; z-index: 1; display: none; }
-  body.theme-sunset .palm-fix { display: block; }
-  .palm-fix.l { left: -12px; transform: rotate(12deg); } .palm-fix.r { right: -12px; transform: scaleX(-1) rotate(12deg); }
-</style>
-
-<script>
-  (function() {
-    const bg = document.createElement('div'); bg.className = 'bg-floats';
-    const items = Array.of('🐍','🍎','🍏','🏆','🐍','🍎','🍏','🏆','🐍','🍎','🍏','🏆');
-    for (let i = 0; i < 12; i++) {
-      let el = document.createElement('div'); el.className = 'bg-float'; el.innerText = items.at(i);
-      el.style.left = (i * (92 / 12) + 3) + '%'; el.style.fontSize = (22 + (i % 3) * 8) + 'px'; el.style.animationDelay = (-i * 3.7) + 's';
-      bg.appendChild(el);
-    }
-    document.body.prepend(bg);
-
-    const sc = document.createElement('div'); sc.className = 'scene-layer';
-    sc.innerHTML = '<div class="sc-space"></div><div class="sc-neon"><div class="neon-grid"></div></div><div class="sc-sunset"><div class="retro-sun"></div></div>';
-    document.body.prepend(sc);
-
-    const spaceBox = sc.querySelector('.sc-space');
-    for (let i = 0; i < 45; i++) {
-      let s = document.createElement('div'); s.className = 'star'; let sz = (1 + (i % 3)) + 'px';
-      s.style.width = sz; s.style.height = sz; s.style.left = (Math.random() * 100) + '%'; s.style.top = (Math.random() * 100) + '%'; s.style.animationDelay = (Math.random() * 3) + 's';
-      spaceBox.appendChild(s);
-    }
-
-    const pL = document.createElement('div'); pL.className = 'palm-fix l'; pL.innerText = '🌴';
-    const pR = document.createElement('div'); pR.className = 'palm-fix r'; pR.innerText = '🌴';
-    document.body.append(pL, pR);
-  })();
-</script>
-<style>
-  .planet-fix { position: absolute; top: 8%; right: 8%; width: 70px; height: 70px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #60a5fa, #1e3a8a); box-shadow: 0 0 25px rgba(96, 165, 250, 0.4); }
-  .planet-fix::after { content: ''; position: absolute; top: 28px; left: -18px; width: 106px; height: 14px; border: 3px solid rgba(147, 197, 253, 0.5); border-radius: 50%; transform: rotate(-20deg); }
-  .comet-fix { position: absolute; top: 15%; left: -100px; width: 90px; height: 2px; background: linear-gradient(90deg, transparent, #fff); transform: rotate(25deg); animation: flyCometFix 9s infinite linear; }
-  @keyframes flyCometFix { 0% { transform: translate(-100px, -50px) rotate(25deg); opacity: 0; } 10% { opacity: 1; } 35% { transform: translate(110vw, 45vh) rotate(25deg); opacity: 0; } 100% { opacity: 0; } }
-</style>
-<script>
-  (function() {
-    const sp = document.querySelector('.sc-space');
-    if (sp) {
-      sp.insertAdjacentHTML('beforeend', '<div class="planet-fix"></div><div class="comet-fix"></div>');
-    }
-  })();
-</script>
-<style>
-  body.theme-xmas { background: radial-gradient(circle at top, #0f3d2e 0%, #061c15 100%) !important; }
-  body.theme-xmas h1 { color: #ffd700 !important; text-shadow: 0 0 14px rgba(255,215,0,0.6) !important; }
-  body.theme-xmas .score-box, body.theme-xmas button { background: #14533e !important; border: 1px solid #ffd700 !important; color: #fff !important; }
-  body.theme-xmas .grid, body.theme-xmas .board-wrap { background: #0b2e22 !important; border-color: #ffd700 !important; }
-  body.theme-xmas .modal, body.theme-xmas .end-card { background: #0d3628 !important; color: #ecfdf5 !important; border: 1px solid #ffd700 !important; }
-  @keyframes xmasSnow { 0% { transform: translateY(-20px) rotate(0deg); } 100% { transform: translateY(105vh) rotate(360deg); } }
-  @keyframes xmasBlink { from { opacity: 0.35; transform: scale(0.9); } to { opacity: 1; transform: scale(1.15); } }
-</style>
-
-<script>
-  (function() {
-    const skinSel = document.getElementById('skin-sel');
-    if (skinSel && !skinSel.querySelector('option[value="theme-xmas"]')) {
-      const opt = document.createElement('option');
-      opt.value = 'theme-xmas';
-      opt.innerText = 'Новый год 🎄';
-      skinSel.appendChild(opt);
-    }
-
-    const layer = document.createElement('div');
-    layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;display:none;';
-    let html = '<div style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-around;padding:3px 0;">';
-    const cols = Array.of('#ff4757','#ffd700','#2ed573','#1e90ff','#ff6b81');
-    for (let i = 0; i < 16; i++) {
-      let c = cols.at(i % 5);
-      html += '<span style="width:9px;height:13px;border-radius:50%;background:' + c + ';box-shadow:0 0 10px ' + c + ';animation:xmasBlink ' + (1 + (i % 3) * 0.4) + 's infinite alternate;"></span>';
-    }
-    html += '</div>';
-    for (let i = 0; i < 34; i++) {
-      html += '<div style="position:absolute;top:-25px;left:' + (Math.random() * 100) + '%;font-size:' + (10 + (i % 4) * 4) + 'px;opacity:0.8;animation:xmasSnow ' + (6 + Math.random() * 7) + 's linear infinite;animation-delay:' + (-Math.random() * 10) + 's;">❄️</div>';
-    }
-    layer.innerHTML = html + '<div style="position:fixed;bottom:-8px;left:6px;font-size:64px;">🎄</div><div style="position:fixed;bottom:-8px;right:6px;font-size:64px;">🎁</div>';
-    document.body.prepend(layer);
-
-    function syncXmas() {
-      const saved = localStorage.getItem('globalSkin') || '';
-      if (saved === 'theme-xmas') {
-        document.body.classList.add('theme-xmas');
-        layer.style.display = 'block';
-        if (skinSel) skinSel.value = 'theme-xmas';
-      } else {
-        document.body.classList.remove('theme-xmas');
-        layer.style.display = 'none';
-      }
-    }
-
-    if (skinSel) skinSel.addEventListener('change', () => setTimeout(syncXmas, 10));
-    syncXmas();
-  })();
-</script>
-<style>
-  html, body { overscroll-behavior: none !important; overflow: hidden !important; height: 100% !important; }
-  .xmas-corner { position: fixed; bottom: 6px; font-size: 42px; pointer-events: none; z-index: 1; display: none; }
-  body.theme-xmas .xmas-corner { display: block; }
-  .xmas-corner.l { left: 8px; }
-  .xmas-corner.r { right: 8px; }
-</style>
-<script>
-  (function() {
-    // Прячем старые обрезанные 64px иконки ёлки/подарка, если они были, и ставим аккуратные
-    document.querySelectorAll('div').forEach(d => {
-      if ((d.innerText === '🎄' || d.innerText === '🎁') && d.style.fontSize === '64px') d.remove();
-    });
-    const t = document.createElement('div'); t.className = 'xmas-corner l'; t.innerText = '🎄';
-    const g = document.createElement('div'); g.className = 'xmas-corner r'; g.innerText = '🎁';
-    document.body.append(t, g);
   })();
 </script>

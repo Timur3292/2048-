@@ -5,490 +5,387 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Точки и квадраты</title>
   <style>
-    body { margin: 0; height: 100vh; background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); font-family: Arial, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; overflow: hidden; position: relative; animation: pageIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    body.page-out { opacity: 0 !important; transform: scale(0.95) translateY(8px); transition: opacity 0.25s ease, transform 0.25s ease; pointer-events: none; }
-    @keyframes pageIn { 0% { opacity: 0; transform: scale(1.04) translateY(-8px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
-    .header, .controls { display: flex; justify-content: space-between; align-items: center; width: 344px; margin-bottom: 12px; position: relative; z-index: 2; }
-    h1 { font-size: 28px; color: #776e65; margin: 0; }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; font-family: Arial, sans-serif; user-select: none; }
+    body { background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; animation: pageIn 0.35s ease forwards; }
+    body.page-out { opacity: 0 !important; transform: scale(0.95); transition: 0.25s; pointer-events: none; }
+    @keyframes pageIn { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: scale(1); } }
+    .header, .controls { display: flex; justify-content: space-between; align-items: center; width: 344px; margin-bottom: 10px; position: relative; z-index: 5; }
+    h1 { font-size: 32px; color: #776e65; margin: 0; }
     .scores, .btns { display: flex; gap: 6px; }
-    .score-box { background: #bbada0; color: #fff; padding: 6px 11px; border-radius: 6px; text-align: center; font-weight: bold; min-width: 54px; border: 2px solid transparent; transition: transform 0.2s, border-color 0.2s; }
-    .score-box.turn-p1 { border-color: #f65e3b; transform: scale(1.06); }
-    .score-box.turn-p2 { border-color: #2e86de; transform: scale(1.06); }
+    .score-box { background: #bbada0; color: #fff; padding: 6px 11px; border-radius: 6px; text-align: center; font-weight: bold; min-width: 52px; border: 2px solid transparent; }
+    .score-box.active { border-color: #fff; transform: scale(1.05); }
     .score-title { font-size: 10px; color: #eee4da; }
     .score-val { font-size: 18px; }
-    button { background: #8f7a66; color: #f9f6f2; border: none; padding: 9px 11px; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer; }
-    button:hover { background: #7f6a56; }
-    .turn-banner { width: 344px; text-align: center; font-size: 14px; font-weight: bold; color: #776e65; margin-bottom: 10px; position: relative; z-index: 2; }
-    .board-wrap { background: #bbada0; padding: 14px; border-radius: 12px; box-shadow: 0 12px 30px rgba(119, 110, 101, 0.25); position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; }
-    .grid { display: grid; }
-    .dot { background: #776e65; border-radius: 50%; z-index: 3; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
-    .line-h, .line-v { background: rgba(238, 228, 218, 0.45); border-radius: 6px; cursor: pointer; transition: background 0.15s, transform 0.12s; z-index: 2; }
-    .line-h:hover:not(.taken), .line-v:hover:not(.taken) { background: rgba(255, 255, 255, 0.75); }
-    .line-h.p1, .line-v.p1 { background: #f65e3b; box-shadow: 0 0 8px rgba(246, 94, 59, 0.5); cursor: default; }
-    .line-h.p2, .line-v.p2 { background: #2e86de; box-shadow: 0 0 8px rgba(46, 134, 222, 0.5); cursor: default; }
-    .box { border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #fff; font-size: 18px; transition: background 0.2s; }
-    .box.p1 { background: rgba(246, 94, 59, 0.78); animation: popBox 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .box.p2 { background: rgba(46, 134, 222, 0.78); animation: popBox 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    @keyframes popBox { 0% { transform: scale(0.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    button { background: #8f7a66; color: #f9f6f2; border: none; padding: 8px 11px; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+    .turn-banner { font-size: 14px; font-weight: bold; color: #776e65; margin-bottom: 10px; position: relative; z-index: 5; }
+    .board { background: #eee4da; padding: 14px; border-radius: 12px; display: grid; position: relative; z-index: 5; box-shadow: 0 12px 30px rgba(119,110,101,0.25); }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: #776e65; justify-self: center; align-self: center; }
+    .hline { height: 10px; border-radius: 5px; background: rgba(119,110,101,0.18); cursor: pointer; align-self: center; transition: background 0.15s; }
+    .vline { width: 10px; border-radius: 5px; background: rgba(119,110,101,0.18); cursor: pointer; justify-self: center; transition: background 0.15s; }
+    .hline:hover, .vline:hover { background: rgba(119,110,101,0.4); }
+    .line.p1 { background: #2e86de !important; }
+    .line.p2 { background: #f65e3b !important; }
+    .box { border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; color: #fff; transition: background 0.2s; }
+    .box.p1 { background: rgba(46, 134, 222, 0.32); color: #2e86de; }
+    .box.p2 { background: rgba(246, 94, 59, 0.32); color: #f65e3b; }
 
-    .bg-floats, .scene-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-    .bg-floats { z-index: 0; } .scene-layer { z-index: 1; } .scene-layer > div { display: none; }
-    .bg-float { position: absolute; bottom: -70px; font-weight: bold; opacity: 0.16; animation: floatUp 22s linear infinite; }
-    @keyframes floatUp { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(-115vh) rotate(360deg); } }
-    .modal-bg, .end-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 99; }
+    .bg-floats, .scene { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+    .bg-float { position: absolute; bottom: -60px; opacity: 0.16; animation: floatUp 20s linear infinite; }
+    @keyframes floatUp { to { transform: translateY(-115vh) rotate(360deg); } }
+    @keyframes fall { to { transform: translateY(108vh) rotate(360deg); } }
+    .modal-bg, .end-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 99; }
     .modal-bg.open, .end-bg.open { display: flex; }
-    .modal, .end-card { background: #faf8ef; color: #776e65; padding: 20px; border-radius: 12px; width: 285px; box-shadow: 0 12px 30px rgba(0,0,0,0.3); }
-    .modal h2 { margin: 0 0 15px; font-size: 22px; display: flex; justify-content: space-between; align-items: center; }
+    .modal, .end-card { background: #faf8ef; color: #776e65; padding: 20px; border-radius: 12px; width: 280px; }
+    .modal h2 { margin: 0 0 14px; font-size: 20px; display: flex; justify-content: space-between; align-items: center; }
     .opt-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: bold; }
-    .modal select, .modal button.opt-btn { background: #8f7a66; color: #f9f6f2; border: none; padding: 7px 10px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 13px; }
-    .modal button.danger { background: #d9534f; width: 100%; margin-top: 8px; padding: 9px; }
-    .end-card { text-align: center; }
-    .end-btns { display: flex; gap: 10px; margin-top: 16px; }
-    .end-btns button { flex: 1; padding: 10px; }
-    .confetti { position: fixed; width: 9px; height: 9px; border-radius: 2px; pointer-events: none; z-index: 150; animation: confFall 1.1s ease-out forwards; }
-    @keyframes confFall { 0% { transform: translate(0, 0) rotate(0deg); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) rotate(540deg); opacity: 0; } }
+    .modal select, .opt-btn { background: #8f7a66; color: #fff; border: none; padding: 7px 10px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+    .danger { background: #d9534f !important; width: 100%; margin-top: 8px; padding: 9px; }
+    .end-card { text-align: center; } .end-btns { display: flex; gap: 10px; margin-top: 15px; } .end-btns button { flex: 1; padding: 10px; }
 
-    /* Неон */
-    body.theme-neon { background: radial-gradient(circle at top, #1a0b2e 0%, #090414 100%); }
-    body.theme-neon h1 { color: #00f3ff; text-shadow: 0 0 12px rgba(0,243,255,0.6); }
-    body.theme-neon .turn-banner { color: #b8c0ff; }
-    body.theme-neon .score-box, body.theme-neon button { background: #1e1238; border: 1px solid #ff007f; }
-    body.theme-neon .board-wrap { background: #120924; border: 2px solid #00f3ff; box-shadow: 0 0 22px rgba(0,243,255,0.35); }
-    body.theme-neon .dot { background: #fff; box-shadow: 0 0 8px #00f3ff; }
-    body.theme-neon .line-h, body.theme-neon .line-v { background: rgba(0,243,255,0.12); }
-    body.theme-neon .line-h.p1, body.theme-neon .line-v.p1 { background: #ff007f; box-shadow: 0 0 10px #ff007f; }
-    body.theme-neon .line-h.p2, body.theme-neon .line-v.p2 { background: #00f3ff; box-shadow: 0 0 10px #00f3ff; }
-    body.theme-neon .box.p1 { background: rgba(255,0,127,0.55); }
-    body.theme-neon .box.p2 { background: rgba(0,243,255,0.55); }
+    body.theme-sakura { background: radial-gradient(circle at top, #3d1226, #1a0610); }
+    body.theme-sakura h1, body.theme-sakura .turn-banner { color: #ffb7c5; } body.theme-sakura .score-box, body.theme-sakura button { background: #4a152c; border: 1px solid #ffb7c5; }
+    body.theme-sakura .board { background: #2b0b19; border: 2px solid #ffb7c5; } body.theme-sakura .dot { background: #ffb7c5; }
+    body.theme-sakura .modal, body.theme-sakura .end-card { background: #2e0c1b; color: #ffe4ec; border: 1px solid #ffb7c5; }
+    body.theme-xmas { background: radial-gradient(circle at top, #0f3d2e, #061c15); }
+    body.theme-xmas h1, body.theme-xmas .turn-banner { color: #ffd700; } body.theme-xmas .score-box, body.theme-xmas button { background: #14533e; border: 1px solid #ffd700; }
+    body.theme-xmas .board { background: #0b2e22; border: 2px solid #ffd700; } body.theme-xmas .dot { background: #ffd700; }
+    body.theme-xmas .modal, body.theme-xmas .end-card { background: #0d3628; color: #ecfdf5; border: 1px solid #ffd700; }
+    body.theme-neon { background: radial-gradient(circle at top, #1a0b2e, #090414); }
+    body.theme-neon h1, body.theme-neon .turn-banner { color: #00f3ff; } body.theme-neon .score-box, body.theme-neon button { background: #1e1238; border: 1px solid #ff007f; }
+    body.theme-neon .board { background: #120924; border: 2px solid #00f3ff; } body.theme-neon .dot { background: #00f3ff; }
     body.theme-neon .modal, body.theme-neon .end-card { background: #160c2b; color: #e0e6ff; border: 1px solid #00f3ff; }
-    body.theme-neon .sc-neon { display: block; width: 100%; height: 100%; position: relative; }
-    .neon-grid { position: absolute; bottom: -20%; left: -25%; width: 150%; height: 65%; background-image: linear-gradient(rgba(0,243,255,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(255,0,127,0.22) 1px, transparent 1px); background-size: 40px 40px; transform: perspective(300px) rotateX(60deg); animation: gridScroll 4s linear infinite; }
-    @keyframes gridScroll { 0% { background-position: 0 0; } 100% { background-position: 0 40px; } }
-
-    /* Космос */
-    body.theme-space { background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%); }
-    body.theme-space h1, body.theme-space .turn-banner { color: #dbeafe; }
-    body.theme-space .score-box, body.theme-space button { background: #263547; }
-    body.theme-space .board-wrap { background: #16202c; box-shadow: 0 0 25px rgba(96,165,250,0.25); }
-    body.theme-space .dot { background: #93c5fd; }
+    body.theme-space { background: radial-gradient(circle at bottom, #1b2735, #090a0f); }
+    body.theme-space h1, body.theme-space .turn-banner { color: #dbeafe; } body.theme-space .score-box, body.theme-space button { background: #263547; }
+    body.theme-space .board { background: #16202c; } body.theme-space .dot { background: #60a5fa; }
     body.theme-space .modal, body.theme-space .end-card { background: #1c2836; color: #e2e8f0; }
-    body.theme-space .sc-space { display: block; width: 100%; height: 100%; position: relative; }
-    .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle 3s infinite ease-in-out; }
-    @keyframes twinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
-
-    /* Ретро-закат */
-    body.theme-sunset { background: linear-gradient(180deg, #120428 0%, #3b0d54 45%, #b82958 78%, #ff7b00 100%); }
-    body.theme-sunset h1 { color: #ffe600; text-shadow: 0 0 14px rgba(255,123,0,0.8); }
-    body.theme-sunset .turn-banner { color: #ffd6a5; }
-    body.theme-sunset .score-box, body.theme-sunset button { background: rgba(34,10,58,0.88); border: 1px solid #ff9e00; }
-    body.theme-sunset .board-wrap { background: rgba(24,6,44,0.85); border: 2px solid #ff9e00; }
-    body.theme-sunset .dot { background: #ffe600; }
+    body.theme-sunset { background: linear-gradient(180deg, #120428, #3b0d54 45%, #b82958 78%, #ff7b00); }
+    body.theme-sunset h1, body.theme-sunset .turn-banner { color: #ffe600; } body.theme-sunset .score-box, body.theme-sunset button { background: rgba(34,10,58,0.88); border: 1px solid #ff9e00; }
+    body.theme-sunset .board { background: rgba(24,6,44,0.85); border: 2px solid #ff9e00; } body.theme-sunset .dot { background: #ffe600; }
     body.theme-sunset .modal, body.theme-sunset .end-card { background: #1f0836; color: #ffe8d6; border: 1px solid #ff9e00; }
-    body.theme-sunset .sc-sunset { display: block; width: 100%; height: 100%; position: relative; }
-    .retro-sun { position: absolute; bottom: 14%; left: 50%; transform: translateX(-50%); width: 240px; height: 240px; border-radius: 50%; background: repeating-linear-gradient(180deg, #ffe600 0px, #ff7b00 22px, transparent 22px, transparent 27px); opacity: 0.75; }
   </style>
 </head>
-
 <body>
-<div class="bg-floats" id="bg-floats"></div>
-<div class="scene-layer">
-  <div class="sc-space"></div>
-  <div class="sc-neon"><div class="neon-grid"></div></div>
-  <div class="sc-sunset"><div class="retro-sun"></div></div>
-</div>
-
+<div class="bg-floats" id="floats"></div>
+<div class="scene" id="scene"></div>
 <div class="header">
   <h1>Точки</h1>
   <div class="scores">
-    <div class="score-box turn-p1" id="box-p1"><div class="score-title" id="lbl-p1">ИГРОК 1</div><div class="score-val" id="sc-p1">0</div></div>
-    <div class="score-box" id="box-p2"><div class="score-title" id="lbl-p2">БОТ</div><div class="score-val" id="sc-p2">0</div></div>
+    <div class="score-box active" id="box-1"><div class="score-title">ИГРОК 1</div><div class="score-val" id="sc-1">0</div></div>
+    <div class="score-box" id="box-2"><div class="score-title" id="lbl-2">БОТ</div><div class="score-val" id="sc-2">0</div></div>
   </div>
 </div>
-
 <div class="controls">
-  <div class="btns">
-    <button id="home-btn" title="В главное меню">🏠</button>
-    <button id="menu-btn" title="Настройки">⚙️</button>
-    <button id="sound-btn" title="Звук">🔊</button>
-  </div>
+  <div class="btns"><button id="home-btn">🏠</button><button id="menu-btn">⚙️</button><button id="sound-btn">🔊</button></div>
   <button id="restart-btn">Заново</button>
 </div>
-
-<div class="turn-banner" id="turn-text">Ход: Игрок 1 🟥</div>
-<div class="board-wrap">
-  <div class="grid" id="grid"></div>
-</div>
-
-<div class="modal-bg" id="menu-modal">
-  <div class="modal">
-    <h2>Настройки <button class="opt-btn" id="close-menu">✕</button></h2>
-    <div class="opt-row">
-      <span>Режим</span>
-      <select id="mode-sel">
-        <option value="1p">1 игрок (против бота)</option>
-        <option value="2p">2 игрока (на одном экране)</option>
-      </select>
-    </div>
-    <div class="opt-row">
-      <span>Поле</span>
-      <select id="size-sel">
-        <option value="4">Малое (4×4)</option>
-        <option value="5" selected>Среднее (5×5)</option>
-        <option value="6">Большое (6×6)</option>
-      </select>
-    </div>
-    <div class="opt-row">
-      <span>Стиль игры</span>
-      <select id="skin-sel">
-        <option value="">Классика</option>
-        <option value="theme-neon">Неон</option>
-        <option value="theme-space">Космос</option>
-        <option value="theme-sunset">Ретро-закат</option>
-      </select>
-    </div>
-    <button class="opt-btn danger" id="reset-best-btn">Сбросить рекорды</button>
-  </div>
-</div>
-
-<div class="end-bg" id="end-modal">
-  <div class="end-card">
-    <div style="font-size:44px;margin-bottom:8px;" id="end-icon">🏆</div>
-    <h2 style="margin:0 0 8px;" id="end-title">Победа!</h2>
-    <p style="margin:0;font-size:15px;" id="end-desc"></p>
-    <div class="end-btns">
-      <button style="background:#bbada0;" id="end-home">🏠 В меню</button>
-      <button id="end-again">🔄 Заново</button>
-    </div>
-  </div>
-</div>
+<div class="turn-banner" id="turn-text">Ход: Игрок 1</div>
+<div class="board" id="board"></div>
+<div class="modal-bg" id="menu-modal"><div class="modal">
+  <h2>Настройки <button class="opt-btn" id="close-menu">✕</button></h2>
+  <div class="opt-row"><span>Режим</span><select id="mode-sel">
+    <option value="1p">1 игрок (против бота)</option><option value="2p">2 игрока (на одном экране)</option>
+  </select></div>
+  <div class="opt-row"><span>Размер поля</span><select id="size-sel">
+    <option value="4">Малое (4×4)</option><option value="5" selected>Обычное (5×5)</option><option value="6">Большое (6×6)</option>
+  </select></div>
+  <div class="opt-row"><span>Стиль игры</span><select id="skin-sel">
+    <option value="">Классика</option><option value="theme-sakura">Сакура 🌸</option><option value="theme-xmas">Новый год 🎄</option>
+    <option value="theme-neon">Неон</option><option value="theme-space">Космос</option><option value="theme-sunset">Ретро-закат</option>
+  </select></div>
+  <button class="opt-btn danger" id="reset-btn">Сбросить победы</button>
+</div></div>
+<div class="end-bg" id="end-modal"><div class="end-card">
+  <div style="font-size:42px;margin-bottom:8px;" id="end-icon">🏆</div><h2 style="margin:0 0 8px;" id="end-title">Победа!</h2>
+  <p style="margin:0;font-size:15px;" id="end-desc"></p>
+  <div class="end-btns"><button style="background:#bbada0;" id="end-home">🏠 В меню</button><button id="end-again">🔄 Заново</button></div>
+</div></div>
 <script>
-  let mode = localStorage.getItem('modeDots') || '1p';
-  let N = parseInt(localStorage.getItem('sizeDots')) || 5;
-  let hLines = new Array(), vLines = new Array(), boxes = new Array();
-  let turn = 1, p1Score = 0, p2Score = 0, over = false, lock = false;
-  let soundOn = localStorage.getItem('globalSound') !== '0', audioCtx = null;
+  const THEMES = {
+    '': { p1: '1', p2: '2', icons: Array.of('➕','🔵','🔴','🏆'), corner: '' },
+    'theme-sakura': { p1: '🌸', p2: '🏮', icons: Array.of('🌸','⛩️','🏮','🍡'), fall: '🌸', corner: '<div style="position:fixed;bottom:6px;left:8px;font-size:40px;">⛩️</div><div style="position:fixed;bottom:6px;right:8px;font-size:40px;">🏮</div>' },
+    'theme-xmas': { p1: '🎄', p2: '🎁', icons: Array.of('🎄','🎁','⛄','❄️'), fall: '❄️', corner: '<div style="position:fixed;bottom:6px;left:8px;font-size:40px;">🎄</div><div style="position:fixed;bottom:6px;right:8px;font-size:40px;">🎁</div>' },
+    'theme-neon': { p1: '⚡', p2: '💎', icons: Array.of('⚡','💎','🔮','🕹️'), corner: '' },
+    'theme-space': { p1: '🚀', p2: '🪐', icons: Array.of('🪐','🚀','⭐','🛸'), corner: '<div style="position:fixed;top:8%;right:8%;font-size:48px;">🪐</div>' },
+    'theme-sunset': { p1: '🌴', p2: '🍒', icons: Array.of('🌴','🌅','🍒','🕶️'), corner: '<div style="position:fixed;bottom:4px;left:8px;font-size:44px;">🌴</div><div style="position:fixed;bottom:4px;right:8px;font-size:44px;">🌴</div>' }
+  };
 
+  let N = parseInt(localStorage.getItem('sizeDots')) || 5;
+  let mode = localStorage.getItem('modeDots') || '1p';
+  let hLines = new Array(), vLines = new Array(), boxes = new Array(), turn = 1, sc1 = 0, sc2 = 0, lock = false;
+  let soundOn = localStorage.getItem('globalSound') !== '0', actx = null;
   if (!soundOn) document.getElementById('sound-btn').innerText = '🔇';
 
-  const bgFloats = document.getElementById('bg-floats'), bgIcons = Array.of('🟥','🟦','⬜','➕','🟥','🟦','⬜','➕','🟥','🟦','⬜','➕');
-  for (let i = 0; i < 12; i++) {
-    let el = document.createElement('div'); el.className = 'bg-float'; el.innerText = bgIcons.at(i);
-    el.style.left = (i * (92 / 12) + 3) + '%'; el.style.fontSize = (22 + (i % 3) * 8) + 'px'; el.style.animationDelay = (-i * 3.7) + 's';
-    bgFloats.appendChild(el);
-  }
-  const spaceBox = document.querySelector('.sc-space');
-  for (let i = 0; i < 45; i++) {
-    let s = document.createElement('div'); s.className = 'star'; let sz = (1 + (i % 3)) + 'px';
-    s.style.width = sz; s.style.height = sz; s.style.left = (Math.random() * 100) + '%'; s.style.top = (Math.random() * 100) + '%'; s.style.animationDelay = (Math.random() * 3) + 's';
-    spaceBox.appendChild(s);
-  }
-
-  function beep(freq, dur, delay) {
+  function beep(f, d) {
     if (!soundOn) return;
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    let t = audioCtx.currentTime + (delay || 0), o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(freq, t); g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur);
-  }
-
-  function updateUI() {
-    document.getElementById('lbl-p2').innerText = mode === '2p' ? 'ИГРОК 2' : 'БОТ';
-    document.getElementById('sc-p1').innerText = p1Score;
-    document.getElementById('sc-p2').innerText = p2Score;
-    document.getElementById('box-p1').classList.toggle('turn-p1', turn === 1 && !over);
-    document.getElementById('box-p2').classList.toggle('turn-p2', turn === 2 && !over);
-    const name2 = mode === '2p' ? 'Игрок 2 🟦' : 'Бот 🤖';
-    document.getElementById('turn-text').innerText = over ? 'Игра окончена' : 'Ход: ' + (turn === 1 ? 'Игрок 1 🟥' : name2);
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    let o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.1, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
   }
 
   function init() {
-    turn = 1; p1Score = 0; p2Score = 0; over = false; lock = false;
-    const grid = document.getElementById('grid'); grid.innerHTML = '';
+    turn = 1; sc1 = 0; sc2 = 0; lock = false;
+    hLines = Array.from({ length: N + 1 }, () => Array(N).fill(0));
+    vLines = Array.from({ length: N }, () => Array(N + 1).fill(0));
+    boxes = Array.from({ length: N }, () => Array(N).fill(0));
+    document.getElementById('lbl-2').innerText = mode === '2p' ? 'ИГРОК 2' : 'БОТ';
+    render();
+  }
 
-    const dotSz = 12;
-    const cellSz = Math.floor((310 - (N + 1) * dotSz) / N);
-    let colsStr = new Array(), rowsStr = new Array();
-    for (let i = 0; i < N; i++) { colsStr.push(dotSz + 'px', cellSz + 'px'); rowsStr.push(dotSz + 'px', cellSz + 'px'); }
-    colsStr.push(dotSz + 'px'); rowsStr.push(dotSz + 'px');
-    grid.style.gridTemplateColumns = colsStr.join(' ');
-    grid.style.gridTemplateRows = rowsStr.join(' ');
+  function render() {
+    const cls = localStorage.getItem('globalSkin') || '', cfg = THEMES[cls] || THEMES[''];
+    const gap = Math.floor((280 - (N + 1) * 12) / N);
+    let cols = new Array();
+    for (let i = 0; i < N; i++) cols.push('12px', gap + 'px');
+    cols.push('12px');
 
-    hLines = Array.from({ length: N + 1 }, () => Array(N).fill(null));
-    vLines = Array.from({ length: N }, () => Array(N + 1).fill(null));
-    boxes = Array.from({ length: N }, () => Array(N).fill(null));
+    const b = document.getElementById('board');
+    b.style.gridTemplateColumns = cols.join(' ');
+    b.style.gridTemplateRows = cols.join(' ');
+    b.innerHTML = '';
 
     for (let r = 0; r < 2 * N + 1; r++) {
       for (let c = 0; c < 2 * N + 1; c++) {
         let el = document.createElement('div');
         if (r % 2 === 0 && c % 2 === 0) {
           el.className = 'dot';
-        } else if (r % 2 === 0 && c % 2 === 1) {
-          let lr = r / 2, lc = (c - 1) / 2;
-          el.className = 'line-h';
-          el.onclick = () => { if (!lock && !over && (mode === '2p' || turn === 1)) clickLine('h', lr, lc); };
-          hLines[lr][lc] = { taken: 0, el };
-        } else if (r % 2 === 1 && c % 2 === 0) {
-          let lr = (r - 1) / 2, lc = c / 2;
-          el.className = 'line-v';
-          el.onclick = () => { if (!lock && !over && (mode === '2p' || turn === 1)) clickLine('v', lr, lc); };
-          vLines[lr][lc] = { taken: 0, el };
+        } else if (r % 2 === 0) {
+          let lr = r / 2, lc = (c - 1) / 2, owner = hLines.at(lr).at(lc);
+          el.className = 'hline line' + (owner ? ' p' + owner : '');
+          if (!owner) el.onclick = () => { if (!lock && (mode === '2p' || turn === 1)) clickLine('h', lr, lc); };
+        } else if (c % 2 === 0) {
+          let lr = (r - 1) / 2, lc = c / 2, owner = vLines.at(lr).at(lc);
+          el.className = 'vline line' + (owner ? ' p' + owner : '');
+          if (!owner) el.onclick = () => { if (!lock && (mode === '2p' || turn === 1)) clickLine('v', lr, lc); };
         } else {
-          let br = (r - 1) / 2, bc = (c - 1) / 2;
-          el.className = 'box';
-          boxes[br][bc] = { owner: 0, el };
+          let br = (r - 1) / 2, bc = (c - 1) / 2, owner = boxes.at(br).at(bc);
+          el.className = 'box' + (owner ? ' p' + owner : '');
+          if (owner) el.innerText = owner === 1 ? cfg.p1 : cfg.p2;
         }
-        grid.appendChild(el);
+        b.appendChild(el);
       }
     }
-    updateUI();
+
+    document.getElementById('sc-1').innerText = sc1;
+    document.getElementById('sc-2').innerText = sc2;
+    document.getElementById('box-1').classList.toggle('active', turn === 1);
+    document.getElementById('box-2').classList.toggle('active', turn === 2);
+    document.getElementById('turn-text').innerText = 'Ход: ' + (turn === 1 ? 'Игрок 1' : (mode === '2p' ? 'Игрок 2' : 'Бот 🤖'));
   }
+
   function clickLine(type, r, c) {
-    let line = type === 'h' ? hLines.at(r).at(c) : vLines.at(r).at(c);
-    if (!line || line.taken) return false;
-
-    line.taken = turn;
-    line.el.classList.add('taken', 'p' + turn);
-    beep(turn === 1 ? 360 : 440, 0.08);
-
-    let captured = checkBoxes();
-    if (captured > 0) {
-      if (turn === 1) p1Score += captured; else p2Score += captured;
-      beep(580, 0.12, 0); beep(760, 0.18, 0.08);
-      updateUI();
-
-      if (p1Score + p2Score === N * N) { finishGame(); return true; }
-      if (mode === '1p' && turn === 2 && !over) {
-        lock = true; setTimeout(() => { lock = false; botMove(); }, 420);
-      }
-      return true;
-    }
-
-    turn = turn === 1 ? 2 : 1;
-    updateUI();
-
-    if (mode === '1p' && turn === 2 && !over) {
-      lock = true; setTimeout(() => { lock = false; botMove(); }, 420);
-    }
-    return true;
-  }
-
-  function checkBoxes() {
-    let count = 0;
-    for (let r = 0; r < N; r++) {
-      for (let c = 0; c < N; c++) {
-        if (boxes.at(r).at(c).owner === 0) {
-          if (hLines.at(r).at(c).taken && hLines.at(r + 1).at(c).taken && vLines.at(r).at(c).taken && vLines.at(r).at(c + 1).taken) {
-            boxes[r][c].owner = turn;
-            boxes.at(r).at(c).el.classList.add('p' + turn);
-            boxes.at(r).at(c).el.innerText = turn === 1 ? '1' : (mode === '2p' ? '2' : '🤖');
-            count++;
-          }
-        }
+    if (type === 'h') hLines[r][c] = turn; else vLines[r][c] = turn;
+    let gained = 0;
+    for (let br = 0; br < N; br++) for (let bc = 0; bc < N; bc++) {
+      if (!boxes.at(br).at(bc) && hLines.at(br).at(bc) && hLines.at(br+1).at(bc) && vLines.at(br).at(bc) && vLines.at(br).at(bc+1)) {
+        boxes[br][bc] = turn;
+        if (turn === 1) sc1++; else sc2++;
+        gained++;
       }
     }
-    return count;
+
+    beep(gained ? 600 : 380, 0.08);
+    if (sc1 + sc2 === N * N) {
+      render();
+      let win1 = sc1 > sc2 || (mode === '2p' && sc1 !== sc2);
+      if (sc1 > sc2) localStorage.setItem('winsDots', (parseInt(localStorage.getItem('winsDots')) || 0) + 1);
+      document.getElementById('end-icon').innerText = win1 ? '🏆' : (sc2 > sc1 ? '🤖' : '🤝');
+      document.getElementById('end-title').innerText = win1 ? 'Победа!' : (sc2 > sc1 ? 'Поражение!' : 'Ничья!');
+      document.getElementById('end-desc').innerText = 'Счёт ' + sc1 + ' : ' + sc2;
+      document.getElementById('end-modal').classList.add('open');
+      return;
+    }
+
+    if (!gained) turn = turn === 1 ? 2 : 1;
+    render();
+    if (mode === '1p' && turn === 2) { lock = true; setTimeout(() => { lock = false; botStep(); }, 350); }
   }
 
-  function countSides(r, c) {
-    let s = 0;
-    if (hLines.at(r).at(c).taken) s++;
-    if (hLines.at(r + 1).at(c).taken) s++;
-    if (vLines.at(r).at(c).taken) s++;
-    if (vLines.at(r).at(c + 1).taken) s++;
-    return s;
-  }
+  function botStep() {
+    let free = new Array();
+    for (let r = 0; r <= N; r++) for (let c = 0; c < N; c++) if (!hLines.at(r).at(c)) free.push({ t: 'h', r, c });
+    for (let r = 0; r < N; r++) for (let c = 0; c <= N; c++) if (!vLines.at(r).at(c)) free.push({ t: 'v', r, c });
+    if (!free.length) return;
 
-  function botMove() {
-    let allFree = new Array();
-    for (let r = 0; r <= N; r++) for (let c = 0; c < N; c++) if (!hLines.at(r).at(c).taken) allFree.push({ type: 'h', r, c });
-    for (let r = 0; r < N; r++) for (let c = 0; c <= N; c++) if (!vLines.at(r).at(c).taken) allFree.push({ type: 'v', r, c });
-    if (allFree.length === 0) return;
-
-    for (let m of allFree) {
-      let obj = m.type === 'h' ? hLines.at(m.r).at(m.c) : vLines.at(m.r).at(m.c);
-      obj.taken = 2;
+    // Ищем ход, который закроет квадрат
+    for (let m of free) {
+      if (m.t === 'h') hLines[m.r][m.c] = 2; else vLines[m.r][m.c] = 2;
       let closes = false;
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (boxes.at(r).at(c).owner === 0 && countSides(r, c) === 4) closes = true;
-      obj.taken = 0;
-      if (closes) { clickLine(m.type, m.r, m.c); return; }
-    }
-
-    let safe = allFree.filter(m => {
-      let obj = m.type === 'h' ? hLines.at(m.r).at(m.c) : vLines.at(m.r).at(m.c);
-      obj.taken = 2;
-      let givesThird = false;
-      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (boxes.at(r).at(c).owner === 0 && countSides(r, c) === 3) givesThird = true;
-      obj.taken = 0;
-      return !givesThird;
-    });
-
-    let pool = safe.length > 0 ? safe : allFree;
-    let pick = pool.at(Math.floor(Math.random() * pool.length));
-    clickLine(pick.type, pick.r, pick.c);
-  }
-
-  function finishGame() {
-    over = true; updateUI();
-    let isWin = p1Score > p2Score || (mode === '2p' && p1Score !== p2Score);
-    let msg = 'Счёт ' + p1Score + ' : ' + p2Score + '. ';
-    if (p1Score > p2Score) {
-      msg += 'Победил Игрок 1!';
-      let w = (parseInt(localStorage.getItem('winsDots')) || 0) + 1;
-      localStorage.setItem('winsDots', w);
-    } else if (p2Score > p1Score) {
-      msg += mode === '2p' ? 'Победил Игрок 2!' : 'Победил Бот!';
-    } else {
-      msg += 'Боевая ничья!';
-    }
-
-    document.getElementById('end-icon').innerText = isWin ? '🏆' : '🤝';
-    document.getElementById('end-title').innerText = isWin ? 'Отличная партия!' : 'Ничья!';
-    document.getElementById('end-desc').innerText = msg;
-    document.getElementById('end-modal').classList.add('open');
-
-    if (isWin) {
-      beep(540, 0.14, 0); beep(740, 0.25, 0.1);
-      const colors = Array.of('#edc22e', '#f65e3b', '#10ac84', '#2e86de', '#ff007f', '#00f3ff');
-      for (let i = 0; i < 45; i++) {
-        let p = document.createElement('div'); p.className = 'confetti';
-        p.style.left = '50%'; p.style.top = '45%'; p.style.background = colors.at(i % colors.length);
-        let a = Math.random() * Math.PI * 2, dist = 80 + Math.random() * 190;
-        p.style.setProperty('--tx', Math.cos(a) * dist + 'px'); p.style.setProperty('--ty', (Math.sin(a) * dist + 60) + 'px');
-        document.body.appendChild(p); setTimeout(() => p.remove(), 1150);
+      for (let br = 0; br < N; br++) for (let bc = 0; bc < N; bc++) {
+        if (!boxes.at(br).at(bc) && hLines.at(br).at(bc) && hLines.at(br+1).at(bc) && vLines.at(br).at(bc) && vLines.at(br).at(bc+1)) closes = true;
       }
+      if (m.t === 'h') hLines[m.r][m.c] = 0; else vLines[m.r][m.c] = 0;
+      if (closes) { clickLine(m.t, m.r, m.c); return; }
     }
+    let pick = free.at(Math.floor(Math.random() * free.length));
+    clickLine(pick.t, pick.r, pick.c);
   }
+
+  const modeSel = document.getElementById('mode-sel'); modeSel.value = mode;
+  modeSel.onchange = () => { mode = modeSel.value; localStorage.setItem('modeDots', mode); init(); };
+  const sizeSel = document.getElementById('size-sel'); sizeSel.value = String(N);
+  sizeSel.onchange = () => { N = parseInt(sizeSel.value); localStorage.setItem('sizeDots', N); init(); };
+
+  const skinSel = document.getElementById('skin-sel');
+  function applySkin(cls) {
+    document.body.className = cls || ''; localStorage.setItem('globalSkin', cls || ''); skinSel.value = cls || '';
+    const cfg = THEMES[cls] || THEMES[''], fl = document.getElementById('floats'), scEl = document.getElementById('scene');
+    fl.innerHTML = ''; scEl.innerHTML = cfg.corner;
+    for (let i = 0; i < 10; i++) {
+      let d = document.createElement('div'); d.className = 'bg-float'; d.innerText = cfg.icons.at(i % cfg.icons.length);
+      d.style.left = (i * 9 + 4) + '%'; d.style.fontSize = '24px'; d.style.animationDelay = (-i * 2) + 's'; fl.appendChild(d);
+    }
+    if (cfg.fall) for (let i = 0; i < 26; i++) {
+      let f = document.createElement('div'); f.innerText = cfg.fall;
+      f.style.cssText = 'position:absolute;top:-25px;left:' + (Math.random()*100) + '%;font-size:14px;animation:fall ' + (6+Math.random()*6) + 's linear infinite;animation-delay:' + (-Math.random()*8) + 's;';
+      scEl.appendChild(f);
+    }
+    render();
+  }
+  applySkin(localStorage.getItem('globalSkin') || '');
+  skinSel.onchange = () => applySkin(skinSel.value);
 
   document.getElementById('home-btn').onclick = () => { document.body.classList.add('page-out'); setTimeout(() => location.href = 'index.html', 240); };
   document.getElementById('end-home').onclick = () => { document.body.classList.add('page-out'); setTimeout(() => location.href = 'index.html', 240); };
   document.getElementById('end-again').onclick = () => { document.getElementById('end-modal').classList.remove('open'); init(); };
   document.getElementById('restart-btn').onclick = init;
   document.getElementById('sound-btn').onclick = e => { soundOn = !soundOn; e.target.innerText = soundOn ? '🔊' : '🔇'; localStorage.setItem('globalSound', soundOn ? '1' : '0'); };
-
   const modal = document.getElementById('menu-modal');
   document.getElementById('menu-btn').onclick = () => modal.classList.add('open');
   document.getElementById('close-menu').onclick = () => modal.classList.remove('open');
-  modal.onclick = e => { if (e.target === modal) modal.classList.remove('open'); };
-
-  const modeSel = document.getElementById('mode-sel'); modeSel.value = mode;
-  modeSel.onchange = () => { mode = modeSel.value; localStorage.setItem('modeDots', mode); init(); };
-
-  const sizeSel = document.getElementById('size-sel'); sizeSel.value = String(N);
-  sizeSel.onchange = () => { N = parseInt(sizeSel.value); localStorage.setItem('sizeDots', N); init(); };
-
-  const skinSel = document.getElementById('skin-sel');
-  function applySkin(cls) { document.body.classList.remove('theme-neon', 'theme-space', 'theme-sunset'); if (cls) document.body.classList.add(cls); skinSel.value = cls; localStorage.setItem('globalSkin', cls); }
-  applySkin(localStorage.getItem('globalSkin') || '');
-  skinSel.onchange = () => applySkin(skinSel.value);
-
-  document.getElementById('reset-best-btn').onclick = () => { if (confirm('Обнулить счётчик побед в Точках?')) { localStorage.setItem('winsDots', 0); alert('Счётчик побед сброшен!'); } };
-
-  if (window.innerWidth < 375) document.body.style.zoom = (window.innerWidth - 16) / 360;
+  document.getElementById('reset-btn').onclick = () => { if (confirm('Сбросить счёт побед?')) { localStorage.setItem('winsDots', 0); alert('Сброшено!'); } };
+  if (window.innerWidth > 600) document.body.style.zoom = Math.min(window.innerHeight / 600, 1.35);
   init();
 </script>
 </body>
 </html>
 <script>
   (function() {
-    const endModal = document.getElementById('end-modal');
-    if (!endModal) return;
+    window.render = function() {
+      const cls = localStorage.getItem('globalSkin') || '', cfg = THEMES[cls] || THEMES[''];
+      const gap = Math.floor((280 - (N + 1) * 12) / N);
+      let cols = new Array();
+      for (let i = 0; i < N; i++) cols.push('12px', gap + 'px');
+      cols.push('12px');
 
-    const obs = new MutationObserver(() => {
-      if (endModal.classList.contains('open')) {
-        const desc = document.getElementById('end-desc').innerText;
-        const icon = document.getElementById('end-icon');
-        const title = document.getElementById('end-title');
+      const b = document.getElementById('board');
+      b.style.gridTemplateColumns = cols.join(' ');
+      b.style.gridTemplateRows = cols.join(' ');
+      b.innerHTML = '';
 
-        if (desc.includes('Победил Бот')) {
-          icon.innerText = '🤖';
-          title.innerText = 'Поражение!';
-        } else if (desc.includes('Победил Игрок')) {
-          icon.innerText = '🏆';
-          title.innerText = 'Победа!';
+      const totalCells = 2 * N + 1;
+      for (let idx = 0; idx < totalCells * totalCells; idx++) {
+        let r = Math.floor(idx / totalCells);
+        let c = idx % totalCells;
+        let el = document.createElement('div');
+
+        if (r % 2 === 0 && c % 2 === 0) {
+          el.className = 'dot';
+        } else if (r % 2 === 0) {
+          let lr = r / 2, lc = (c - 1) / 2, owner = hLines.at(lr).at(lc);
+          el.className = 'hline line' + (owner ? ' p' + owner : '');
+          if (!owner) el.onclick = () => { if (!lock && (mode === '2p' || turn === 1)) clickLine('h', lr, lc); };
+        } else if (c % 2 === 0) {
+          let lr = (r - 1) / 2, lc = c / 2, owner = vLines.at(lr).at(lc);
+          el.className = 'vline line' + (owner ? ' p' + owner : '');
+          if (!owner) el.onclick = () => { if (!lock && (mode === '2p' || turn === 1)) clickLine('v', lr, lc); };
         } else {
-          icon.innerText = '🤝';
-          title.innerText = 'Ничья!';
+          let br = (r - 1) / 2, bc = (c - 1) / 2, owner = boxes.at(br).at(bc);
+          el.className = 'box' + (owner ? ' p' + owner : '');
+          if (owner) el.innerText = owner === 1 ? cfg.p1 : cfg.p2;
         }
+        b.appendChild(el);
       }
-    });
 
-    obs.observe(endModal, { attributes: true, attributeFilter: ['class'] });
+      document.getElementById('sc-1').innerText = sc1;
+      document.getElementById('sc-2').innerText = sc2;
+      document.getElementById('box-1').classList.toggle('active', turn === 1);
+      document.getElementById('box-2').classList.toggle('active', turn === 2);
+      document.getElementById('turn-text').innerText = 'Ход: ' + (turn === 1 ? 'Игрок 1' : (mode === '2p' ? 'Игрок 2' : 'Бот 🤖'));
+    };
+
+    if (typeof init === 'function') init();
   })();
 </script>
 <style>
-  .palm-fix { position: fixed; bottom: -10px; font-size: 95px; filter: brightness(0) drop-shadow(0 0 8px rgba(255,0,127,0.6)); opacity: 0.85; pointer-events: none; z-index: 1; display: none; }
-  body.theme-sunset .palm-fix { display: block; }
-  .palm-fix.l { left: -12px; transform: rotate(12deg); }
-  .palm-fix.r { right: -12px; transform: scaleX(-1) rotate(12deg); }
+  .board {
+    width: 280px !important;
+    height: 280px !important;
+  }
+  .box {
+    overflow: hidden !important;
+    line-height: 1 !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
 </style>
-<div class="palm-fix l">🌴</div><div class="palm-fix r">🌴</div>
 <style>
-  body.theme-xmas { background: radial-gradient(circle at top, #0f3d2e 0%, #061c15 100%) !important; }
-  body.theme-xmas h1 { color: #ffd700 !important; text-shadow: 0 0 14px rgba(255,215,0,0.6) !important; }
-  body.theme-xmas .score-box, body.theme-xmas button { background: #14533e !important; border: 1px solid #ffd700 !important; color: #fff !important; }
-  body.theme-xmas .grid, body.theme-xmas .board-wrap { background: #0b2e22 !important; border-color: #ffd700 !important; }
-  body.theme-xmas .modal, body.theme-xmas .end-card { background: #0d3628 !important; color: #ecfdf5 !important; border: 1px solid #ffd700 !important; }
-  @keyframes xmasSnow { 0% { transform: translateY(-20px) rotate(0deg); } 100% { transform: translateY(105vh) rotate(360deg); } }
-  @keyframes xmasBlink { from { opacity: 0.35; transform: scale(0.9); } to { opacity: 1; transform: scale(1.15); } }
-</style>
-
-<script>
-  (function() {
-    const skinSel = document.getElementById('skin-sel');
-    if (skinSel && !skinSel.querySelector('option[value="theme-xmas"]')) {
-      const opt = document.createElement('option');
-      opt.value = 'theme-xmas';
-      opt.innerText = 'Новый год 🎄';
-      skinSel.appendChild(opt);
-    }
-
-    const layer = document.createElement('div');
-    layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;display:none;';
-    let html = '<div style="position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-around;padding:3px 0;">';
-    const cols = Array.of('#ff4757','#ffd700','#2ed573','#1e90ff','#ff6b81');
-    for (let i = 0; i < 16; i++) {
-      let c = cols.at(i % 5);
-      html += '<span style="width:9px;height:13px;border-radius:50%;background:' + c + ';box-shadow:0 0 10px ' + c + ';animation:xmasBlink ' + (1 + (i % 3) * 0.4) + 's infinite alternate;"></span>';
-    }
-    html += '</div>';
-    for (let i = 0; i < 34; i++) {
-      html += '<div style="position:absolute;top:-25px;left:' + (Math.random() * 100) + '%;font-size:' + (10 + (i % 4) * 4) + 'px;opacity:0.8;animation:xmasSnow ' + (6 + Math.random() * 7) + 's linear infinite;animation-delay:' + (-Math.random() * 10) + 's;">❄️</div>';
-    }
-    layer.innerHTML = html + '<div style="position:fixed;bottom:-8px;left:6px;font-size:64px;">🎄</div><div style="position:fixed;bottom:-8px;right:6px;font-size:64px;">🎁</div>';
-    document.body.prepend(layer);
-
-    function syncXmas() {
-      const saved = localStorage.getItem('globalSkin') || '';
-      if (saved === 'theme-xmas') {
-        document.body.classList.add('theme-xmas');
-        layer.style.display = 'block';
-        if (skinSel) skinSel.value = 'theme-xmas';
-      } else {
-        document.body.classList.remove('theme-xmas');
-        layer.style.display = 'none';
-      }
-    }
-
-    if (skinSel) skinSel.addEventListener('change', () => setTimeout(syncXmas, 10));
-    syncXmas();
-  })();
-</script>
-<style>
-  html, body { overscroll-behavior: none !important; overflow: hidden !important; height: 100% !important; }
-  .xmas-corner { position: fixed; bottom: 6px; font-size: 42px; pointer-events: none; z-index: 1; display: none; }
-  body.theme-xmas .xmas-corner { display: block; }
-  .xmas-corner.l { left: 8px; }
-  .xmas-corner.r { right: 8px; }
+  .score-box.active {
+    transform: none !important;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5) !important;
+  }
 </style>
 <script>
   (function() {
-    // Прячем старые обрезанные 64px иконки ёлки/подарка, если они были, и ставим аккуратные
-    document.querySelectorAll('div').forEach(d => {
-      if ((d.innerText === '🎄' || d.innerText === '🎁') && d.style.fontSize === '64px') d.remove();
+    let ctx = null;
+    function playFX(type) {
+      if (localStorage.getItem('globalSound') === '0') return;
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      const t = ctx.currentTime;
+
+      const tone = (f1, f2, dur, wave, vol, delay) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = wave || 'triangle';
+        o.frequency.setValueAtTime(f1, t + (delay || 0));
+        if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + (delay || 0) + dur);
+        g.gain.setValueAtTime(vol || 0.08, t + (delay || 0));
+        g.gain.exponentialRampToValueAtTime(0.001, t + (delay || 0) + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t + (delay || 0)); o.stop(t + (delay || 0) + dur);
+      };
+
+      if (type === 'btn') tone(520, 680, 0.055, 'sine', 0.07);
+      else if (type === 'open') { tone(360, 540, 0.08, 'triangle', 0.08, 0); tone(540, 720, 0.09, 'triangle', 0.07, 0.06); }
+      else if (type === 'close') tone(520, 320, 0.08, 'triangle', 0.07);
+      else if (type === 'select') { tone(440, 580, 0.07, 'sine', 0.08, 0); tone(660, 880, 0.09, 'sine', 0.07, 0.05); }
+      else if (type === 'step') tone(300 + Math.random() * 140, 420 + Math.random() * 120, 0.05, 'triangle', 0.06);
+      else if (type === 'swipe') tone(220, 380, 0.06, 'sine', 0.05);
+      else if (type === 'win') { [523, 659, 784, 1046].forEach((n, i) => tone(n, n * 1.02, 0.16, 'triangle', 0.09, i * 0.08)); }
+      else if (type === 'lose') { tone(300, 220, 0.18, 'sawtooth', 0.06, 0); tone(210, 140, 0.25, 'sawtooth', 0.06, 0.14); }
+    }
+
+    // 1. Клики по кнопкам, карточкам меню и игровым элементам
+    document.addEventListener('pointerdown', e => {
+      if (e.target.closest('#menu-btn')) return playFX('open');
+      if (e.target.closest('#close-menu')) return playFX('close');
+      if (e.target.closest('button, a.card')) return playFX('btn');
+      if (e.target.closest('.cell, .card, .hline, .vline, .tube, .piece, .sub-cell, .slot')) return playFX('step');
     });
-    const t = document.createElement('div'); t.className = 'xmas-corner l'; t.innerText = '🎄';
-    const g = document.createElement('div'); g.className = 'xmas-corner r'; g.innerText = '🎁';
-    document.body.append(t, g);
+
+    // 2. Смена настроек (сложность, режим, стиль)
+    document.addEventListener('change', e => {
+      if (e.target.tagName === 'SELECT') playFX('select');
+    });
+
+    // 3. Звук движения при нажатии клавиш (стрелки / WASD)
+    document.addEventListener('keydown', e => {
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','ц','ф','ы','в'].includes(e.key.toLowerCase())) {
+        playFX('swipe');
+      }
+    });
+
+    // 4. Автоматическая озвучка финального окна (Победа / Поражение)
+    const endModal = document.getElementById('end-modal');
+    if (endModal) {
+      new MutationObserver(() => {
+        if (endModal.classList.contains('open')) {
+          const title = (document.getElementById('end-title')?.innerText || '').toLowerCase();
+          playFX(title.includes('пораж') || title.includes('оконч') || title.includes('нет') ? 'lose' : 'win');
+        }
+      }).observe(endModal, { attributes: true, attributeFilter: ['class'] });
+    }
   })();
 </script>
+

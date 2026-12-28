@@ -485,4 +485,255 @@
     document.body.append(t, g);
   })();
 </script>
+<style>
+  html.theme-sakura, body.theme-sakura { background: radial-gradient(circle at top, #3d1226 0%, #1a0610 100%) !important; }
+  body.theme-sakura h1 { color: #ffb7c5 !important; text-shadow: 0 0 14px rgba(255,183,197,0.7) !important; }
+  body.theme-sakura .turn-banner { color: #f4a2b8 !important; }
+  body.theme-sakura .score-box, body.theme-sakura button { background: #4a152c !important; border: 1px solid #ffb7c5 !important; color: #fff !important; }
+  body.theme-sakura .grid, body.theme-sakura .big-grid, body.theme-sakura .board-wrap { background: #2b0b19 !important; border-color: #ffb7c5 !important; }
+  body.theme-sakura .cell, body.theme-sakura .sub-grid { background: rgba(255, 183, 197, 0.08) !important; }
+  body.theme-sakura .modal, body.theme-sakura .end-card { background: #2e0c1b !important; color: #ffe4ec !important; border: 1px solid #ffb7c5 !important; }
+  body.theme-sakura .tube { border-color: #ffb7c5 !important; background: rgba(255, 183, 197, 0.07) !important; }
 
+  /* Преображение фишек и шариков в Реверси, 4 в ряд и Сортировке */
+  body.theme-sakura .disc.p1, body.theme-sakura .slot.p1 { background: radial-gradient(circle at 30% 30%, #ffb7c5, #e056fd) !important; box-shadow: 0 0 10px #ffb7c5 !important; }
+  body.theme-sakura .disc.p2, body.theme-sakura .slot.p2 { background: radial-gradient(circle at 30% 30%, #ffeaa7, #fdcb6e) !important; box-shadow: 0 0 10px #ffd700 !important; }
+  body.theme-xmas .disc.p1, body.theme-xmas .slot.p1 { background: radial-gradient(circle at 30% 30%, #ff6b81, #c0392b) !important; box-shadow: 0 0 8px rgba(255,71,87,0.6) !important; }
+  body.theme-xmas .disc.p2, body.theme-xmas .slot.p2 { background: radial-gradient(circle at 30% 30%, #ffeaa7, #f1c40f) !important; box-shadow: 0 0 8px rgba(255,215,0,0.6) !important; }
+  body.theme-space .disc.p1, body.theme-space .slot.p1 { background: radial-gradient(circle at 30% 30%, #ff7675, #d63031) !important; }
+  body.theme-space .disc.p2, body.theme-space .slot.p2 { background: radial-gradient(circle at 30% 30%, #74b9ff, #0984e3) !important; }
+
+  /* Плитки в 2048 и Блок-сетке в стиле Сакура */
+  body.theme-sakura .tile, body.theme-sakura .cell.filled { box-shadow: inset 0 0 8px rgba(255,183,197,0.45) !important; border: 1px solid rgba(255,183,197,0.4) !important; }
+
+  @keyframes sakuraFall { 0% { transform: translate(0, -20px) rotate(0deg); } 50% { transform: translate(20px, 50vh) rotate(180deg); } 100% { transform: translate(-15px, 105vh) rotate(360deg); } }
+</style>
+
+<script>
+  (function() {
+    const sel = document.getElementById('skin-sel');
+    if (sel && !sel.querySelector('option[value="theme-sakura"]')) {
+      const opt = document.createElement('option');
+      opt.value = 'theme-sakura';
+      opt.innerText = 'Сакура 🌸';
+      sel.insertBefore(opt, sel.children[1]);
+    }
+
+    const sakLayer = document.createElement('div');
+    sakLayer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;display:none;';
+    let html = '<div style="position:fixed;bottom:6px;left:8px;font-size:40px;">⛩️</div><div style="position:fixed;bottom:6px;right:8px;font-size:40px;">🏮</div>';
+    for (let i = 0; i < 30; i++) {
+      html += '<div style="position:absolute;top:-25px;left:' + (Math.random() * 100) + '%;font-size:' + (11 + (i % 4) * 4) + 'px;opacity:0.85;animation:sakuraPetal ' + (7 + Math.random() * 7) + 's linear infinite;animation-delay:' + (-Math.random() * 10) + 's;">🌸</div>';
+    }
+    sakLayer.innerHTML = html.replace(/sakuraPetal/g, 'sakuraFall');
+    document.body.prepend(sakLayer);
+
+    // Тематическая замена значков в Сапёре (бомбы и флажки) и летящих иконок фона
+    const THEME_ICONS = {
+      'theme-sakura': { bomb: '🏮', flag: '🌸', floats: Array.of('🌸','⛩️','🏮','🍡','🌸','⛩️','🏮','🍡','🌸','⛩️','🏮','🍡') },
+      'theme-xmas':   { bomb: '🧨', flag: '🎄', floats: Array.of('❄️','🎄','🎁','⛄','❄️','🎄','🎁','⛄','❄️','🎄','🎁','⛄') },
+      'theme-neon':   { bomb: '💥', flag: '⚡', floats: Array.of('⚡','💎','🔮','🕹️','⚡','💎','🔮','🕹️','⚡','💎','🔮','🕹️') },
+      'theme-space':  { bomb: '☄️', flag: '🚀', floats: Array.of('🪐','🚀','⭐','🛸','🪐','🚀','⭐','🛸','🪐','🚀','⭐','🛸') },
+      'theme-sunset': { bomb: '🌋', flag: '🌴', floats: Array.of('🌴','🌅','🕶️','🍒','🌴','🌅','🕶️','🍒','🌴','🌅','🕶️','🍒') }
+    };
+
+    function applyRichTheme() {
+      const cls = localStorage.getItem('globalSkin') || '';
+      document.documentElement.classList.toggle('theme-sakura', cls === 'theme-sakura');
+      document.body.classList.toggle('theme-sakura', cls === 'theme-sakura');
+      sakLayer.style.display = cls === 'theme-sakura' ? 'block' : 'none';
+      if (sel) sel.value = cls;
+
+      // Обновляем летящие на фоне объекты под выбранную тему!
+      const cfg = THEME_ICONS[cls];
+      const floats = document.querySelectorAll('.bg-float');
+      if (cfg && floats.length) {
+        floats.forEach((f, idx) => { f.innerText = cfg.floats.at(idx % cfg.floats.length); });
+      }
+    }
+
+    // Наблюдаем за клетками Сапёра, чтобы подменять бомбы и флажки на тематические предметы
+    if (location.pathname.includes('minesweeper')) {
+      const gridEl = document.getElementById('grid');
+      if (gridEl) {
+        const obs = new MutationObserver(() => {
+          const cls = localStorage.getItem('globalSkin') || '';
+          const cfg = THEME_ICONS[cls];
+          if (!cfg) return;
+          gridEl.querySelectorAll('.cell').forEach(c => {
+            if (c.innerText === '💣') c.innerText = cfg.bomb;
+            if (c.innerText === '🚩') c.innerText = cfg.flag;
+          });
+        });
+        obs.observe(gridEl, { childList: true, subtree: true, characterData: true });
+      }
+    }
+
+    if (sel) sel.addEventListener('change', () => setTimeout(applyRichTheme, 10));
+    applyRichTheme();
+  })();
+</script>
+<style>
+  .tube {
+    width: 50px !important;
+    height: 184px !important;
+    border: 2px solid rgba(255, 255, 255, 0.7) !important;
+    border-top: none !important;
+    border-radius: 4px 4px 26px 26px !important;
+    background: linear-gradient(90deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.06) 35%, rgba(0,0,0,0.08) 85%, rgba(255,255,255,0.22) 100%) !important;
+    box-shadow: inset 0 -6px 12px rgba(0,0,0,0.16), 0 8px 18px rgba(0,0,0,0.14) !important;
+    position: relative !important;
+    transition: border-color 0.25s, box-shadow 0.25s !important;
+  }
+  /* Верхний стеклянный ободок горлышка */
+  .tube::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: -4px;
+    right: -4px;
+    height: 7px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(200,200,200,0.4));
+    border: 1px solid rgba(255,255,255,0.6);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  }
+  /* Блик стекла и лабораторные деления на стенке колбы */
+  .tube::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    bottom: 20px;
+    left: 6px;
+    width: 6px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.08));
+    border-right: 2px dashed rgba(255, 255, 255, 0.35);
+    pointer-events: none;
+  }
+
+  /* Уникальный дизайн колб для каждого из 6 стилей */
+  body.theme-sakura .tube {
+    border-color: #ffb7c5 !important;
+    background: linear-gradient(90deg, rgba(255,183,197,0.24) 0%, rgba(255,117,143,0.06) 45%, rgba(255,183,197,0.18) 100%) !important;
+    box-shadow: inset 0 -8px 14px rgba(255,117,143,0.22), 0 6px 16px rgba(255,183,197,0.2) !important;
+  }
+  body.theme-sakura .tube::before {
+    background: linear-gradient(180deg, #ffd700, #ffb7c5) !important;
+    border-color: #ffd700 !important;
+  }
+
+  body.theme-xmas .tube {
+    border-color: #a7f3d0 !important;
+    background: linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(167,243,208,0.1) 50%, rgba(255,215,0,0.18) 100%) !important;
+    box-shadow: inset 0 6px 10px rgba(255,255,255,0.35), inset 0 -6px 12px rgba(255,215,0,0.2) !important;
+  }
+  body.theme-xmas .tube::before {
+    background: linear-gradient(180deg, #ffffff, #e2e8f0) !important;
+    border-color: #ffd700 !important;
+    box-shadow: 0 3px 6px rgba(255,255,255,0.4) !important;
+  }
+
+  body.theme-neon .tube {
+    border-color: #00f3ff !important;
+    background: linear-gradient(180deg, rgba(0,243,255,0.14) 0%, rgba(255,0,127,0.12) 100%) !important;
+    box-shadow: 0 0 14px rgba(0,243,255,0.35), inset 0 -8px 14px rgba(255,0,127,0.35) !important;
+  }
+  body.theme-neon .tube::before {
+    background: linear-gradient(90deg, #00f3ff, #ff007f) !important;
+    border-color: #00f3ff !important;
+    box-shadow: 0 0 10px #ff007f !important;
+  }
+
+  body.theme-space .tube {
+    border-color: #60a5fa !important;
+    background: linear-gradient(90deg, rgba(96,165,250,0.22) 0%, rgba(15,23,42,0.4) 50%, rgba(96,165,250,0.22) 100%) !important;
+    box-shadow: inset 0 -8px 14px rgba(59,130,246,0.3), 0 6px 16px rgba(0,0,0,0.4) !important;
+  }
+  body.theme-space .tube::before {
+    background: linear-gradient(180deg, #94a3b8, #475569) !important;
+    border-color: #60a5fa !important;
+  }
+
+  body.theme-sunset .tube {
+    border-color: #ff9e00 !important;
+    background: linear-gradient(180deg, rgba(255,230,0,0.18) 0%, rgba(255,0,127,0.16) 100%) !important;
+    box-shadow: inset 0 -8px 14px rgba(255,123,0,0.3), 0 6px 16px rgba(255,0,127,0.25) !important;
+  }
+  body.theme-sunset .tube::before {
+    background: linear-gradient(90deg, #ffe600, #ff7b00) !important;
+    border-color: #ffe600 !important;
+  }
+
+  /* Подсветка выбранной и собранной колбы поверх любого стиля */
+  .tube.selected {
+    border-color: #ff4757 !important;
+    box-shadow: 0 0 18px rgba(255, 71, 87, 0.65), inset 0 0 10px rgba(255, 71, 87, 0.3) !important;
+  }
+  .tube.done {
+    border-color: #10ac84 !important;
+    box-shadow: 0 0 18px rgba(16, 172, 132, 0.7), inset 0 0 10px rgba(16, 172, 132, 0.3) !important;
+  }
+</style>
+<script>
+  (function() {
+    let ctx = null;
+    function playFX(type) {
+      if (localStorage.getItem('globalSound') === '0') return;
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      const t = ctx.currentTime;
+
+      const tone = (f1, f2, dur, wave, vol, delay) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = wave || 'triangle';
+        o.frequency.setValueAtTime(f1, t + (delay || 0));
+        if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + (delay || 0) + dur);
+        g.gain.setValueAtTime(vol || 0.08, t + (delay || 0));
+        g.gain.exponentialRampToValueAtTime(0.001, t + (delay || 0) + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t + (delay || 0)); o.stop(t + (delay || 0) + dur);
+      };
+
+      if (type === 'btn') tone(520, 680, 0.055, 'sine', 0.07);
+      else if (type === 'open') { tone(360, 540, 0.08, 'triangle', 0.08, 0); tone(540, 720, 0.09, 'triangle', 0.07, 0.06); }
+      else if (type === 'close') tone(520, 320, 0.08, 'triangle', 0.07);
+      else if (type === 'select') { tone(440, 580, 0.07, 'sine', 0.08, 0); tone(660, 880, 0.09, 'sine', 0.07, 0.05); }
+      else if (type === 'step') tone(300 + Math.random() * 140, 420 + Math.random() * 120, 0.05, 'triangle', 0.06);
+      else if (type === 'swipe') tone(220, 380, 0.06, 'sine', 0.05);
+      else if (type === 'win') { [523, 659, 784, 1046].forEach((n, i) => tone(n, n * 1.02, 0.16, 'triangle', 0.09, i * 0.08)); }
+      else if (type === 'lose') { tone(300, 220, 0.18, 'sawtooth', 0.06, 0); tone(210, 140, 0.25, 'sawtooth', 0.06, 0.14); }
+    }
+
+    // 1. Клики по кнопкам, карточкам меню и игровым элементам
+    document.addEventListener('pointerdown', e => {
+      if (e.target.closest('#menu-btn')) return playFX('open');
+      if (e.target.closest('#close-menu')) return playFX('close');
+      if (e.target.closest('button, a.card')) return playFX('btn');
+      if (e.target.closest('.cell, .card, .hline, .vline, .tube, .piece, .sub-cell, .slot')) return playFX('step');
+    });
+
+    // 2. Смена настроек (сложность, режим, стиль)
+    document.addEventListener('change', e => {
+      if (e.target.tagName === 'SELECT') playFX('select');
+    });
+
+    // 3. Звук движения при нажатии клавиш (стрелки / WASD)
+    document.addEventListener('keydown', e => {
+      if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','ц','ф','ы','в'].includes(e.key.toLowerCase())) {
+        playFX('swipe');
+      }
+    });
+
+    // 4. Автоматическая озвучка финального окна (Победа / Поражение)
+    const endModal = document.getElementById('end-modal');
+    if (endModal) {
+      new MutationObserver(() => {
+        if (endModal.classList.contains('open')) {
+          const title = (document.getElementById('end-title')?.innerText || '').toLowerCase();
+          playFX(title.includes('пораж') || title.includes('оконч') || title.includes('нет') ? 'lose' : 'win');
+        }
+      }).observe(endModal, { attributes: true, attributeFilter: ['class'] });
+    }
+  })();
+</script>
