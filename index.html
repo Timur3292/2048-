@@ -395,47 +395,45 @@
     }
   }
 </style>
-
 <script>
   (function() {
-    const grid = document.querySelector('.grid');
-    if (grid && !grid.querySelector('a[href="dropmerge.html"]')) {
-      const newGames = [
-        { href: 'dropmerge.html', icon: '🔢', name: 'Слияние', key: 'bestDrop', label: 'Рекорд' },
-        { href: 'simon.html', icon: '🔔', name: 'Ритм', key: 'bestSimon', label: 'Раунд' }
-      ];
+    const sample = document.querySelector('a[href*="2048"]');
+    if (!sample) return;
+    const container = sample.parentElement;
 
-      newGames.forEach(g => {
-        const val = parseInt(localStorage.getItem(g.key)) || 0;
-        const a = document.createElement('a');
-        a.className = 'card';
-        a.href = g.href;
-        a.innerHTML =
-          '<span class="icon">' + g.icon + '</span>' +
-          '<span class="name">' + g.name + '</span>' +
-          '<span class="best-lbl">' + (val ? g.label + ': ' + val : 'Новая игра') + '</span>';
-
-        a.onclick = e => {
-          e.preventDefault();
-          document.body.classList.add('page-out');
-          setTimeout(() => location.href = g.href, 220);
-        };
-        grid.appendChild(a);
-      });
-
-      // Подгоняем масштаб под высоту экрана, чтобы не было прокрутки
-      const box = document.querySelector('.content');
-      if (box) {
-        box.style.zoom = 1;
-        const needH = box.offsetHeight + 24;
-        const winH = window.innerHeight;
-        if (Math.max(needH, winH) === needH) {
-          box.style.zoom = (winH / needH).toFixed(3);
-        }
-      }
+    // Растягиваем сетку на широком экране (ПК)
+    if (window.innerWidth >= 768) {
+      container.style.gridTemplateColumns = 'repeat(4, 1fr)';
+      container.style.maxWidth = '1300px';
+      container.style.width = '92vw';
     }
+
+    const newGames = [
+      { href: 'dropmerge.html', icon: '🔢', name: 'Слияние', key: 'bestDrop', label: 'Рекорд' },
+      { href: 'simon.html', icon: '🔔', name: 'Ритм', key: 'bestSimon', label: 'Раунд' }
+    ];
+
+    newGames.forEach(g => {
+      if (container.querySelector('a[href="' + g.href + '"]')) return;
+      const card = sample.cloneNode(true);
+      card.href = g.href;
+
+      const val = parseInt(localStorage.getItem(g.key)) || 0;
+      const spans = card.querySelectorAll('span, div');
+      if (spans.length >= 3) {
+        spans[0].innerText = g.icon;
+        spans[1].innerText = g.name;
+        spans[2].innerText = val ? g.label + ': ' + val : 'Новая игра';
+      } else {
+        card.innerHTML = '<span>' + g.icon + '</span><b>' + g.name + '</b><small>' + (val ? g.label + ': ' + val : 'Новая игра') + '</small>';
+      }
+
+      card.onclick = e => {
+        e.preventDefault();
+        document.body.classList.add('page-out');
+        setTimeout(() => location.href = g.href, 220);
+      };
+      container.appendChild(card);
+    });
   })();
 </script>
-
-
-
