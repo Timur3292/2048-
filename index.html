@@ -397,12 +397,19 @@
 </style>
 <script>
   (function() {
-    const sample = document.querySelector('a[href*="2048"]');
+    // Ищем элемент с текстом "2048" и поднимаемся к самой карточке игры
+    let sample = null;
+    document.querySelectorAll('*').forEach(el => {
+      if (el.children.length === 0 && el.textContent.trim() === '2048') {
+        sample = el.closest('[onclick], a, button, .card') || el.parentElement;
+      }
+    });
     if (!sample) return;
+
     const container = sample.parentElement;
 
     // Растягиваем сетку на широком экране (ПК)
-    if (window.innerWidth >= 768) {
+    if (Math.max(window.innerWidth, 768) === window.innerWidth) {
       container.style.gridTemplateColumns = 'repeat(4, 1fr)';
       container.style.maxWidth = '1300px';
       container.style.width = '92vw';
@@ -414,18 +421,16 @@
     ];
 
     newGames.forEach(g => {
-      if (container.querySelector('a[href="' + g.href + '"]')) return;
+      if (container.innerHTML.includes(g.name)) return;
       const card = sample.cloneNode(true);
-      card.href = g.href;
+      card.removeAttribute('href');
 
       const val = parseInt(localStorage.getItem(g.key)) || 0;
-      const spans = card.querySelectorAll('span, div');
-      if (spans.length >= 3) {
-        spans[0].innerText = g.icon;
-        spans[1].innerText = g.name;
-        spans[2].innerText = val ? g.label + ': ' + val : 'Новая игра';
-      } else {
-        card.innerHTML = '<span>' + g.icon + '</span><b>' + g.name + '</b><small>' + (val ? g.label + ': ' + val : 'Новая игра') + '</small>';
+      const parts = Array.from(card.querySelectorAll('*')).filter(el => el.children.length === 0);
+      if (parts.length !== 0) {
+        parts[0].innerText = g.icon;
+        if (parts[1]) parts[1].innerText = g.name;
+        if (parts[2]) parts[2].innerText = val ? g.label + ': ' + val : 'Новая игра';
       }
 
       card.onclick = e => {
