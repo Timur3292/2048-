@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Охота на мишени</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; font-family: 'Segoe UI', Arial, sans-serif; user-select: none; }
+    body { background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; animation: pageIn 0.35s ease forwards; }
+    body.page-out { opacity: 0 !important; transform: scale(0.95); transition: 0.22s; pointer-events: none; }
+    @keyframes pageIn { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: scale(1); } }
+    .header, .controls { display: flex; justify-content: space-between; align-items: center; width: 344px; margin-bottom: 10px; position: relative; z-index: 50; }
+    h1 { font-size: 30px; color: #776e65; margin: 0; }
+    .scores, .btns { display: flex; gap: 6px; }
+    .score-box { background: #bbada0; color: #fff; padding: 6px 10px; border-radius: 10px; text-align: center; font-weight: bold; min-width: 54px; }
+    .score-title { font-size: 10px; color: #eee4da; }
+    .score-val { font-size: 17px; }
+    button { background: #8f7a66; color: #f9f6f2; border: none; padding: 8px 11px; font-size: 14px; font-weight: bold; border-radius: 10px; cursor: pointer; }
+
+    .combo-bar { width: 344px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; font-weight: 800; color: #776e65; position: relative; z-index: 50; }
+    .mult-badge { background: #edc22e; color: #2f3640; padding: 3px 9px; border-radius: 8px; font-weight: 900; }
+
+    .board-wrap { background: #bbada0; padding: 10px; border-radius: 16px; position: relative; z-index: 10; box-shadow: 0 14px 32px rgba(0,0,0,0.28); }
+    .grid { display: grid; grid-template-columns: repeat(4, 72px); grid-template-rows: repeat(4, 72px); gap: 8px; }
+    .hole { background: rgba(45, 52, 54, 0.25); border-radius: 14px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; box-shadow: inset 0 3px 6px rgba(0,0,0,0.25); cursor: crosshair; }
+
+    .target { width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; animation: popTarget 0.16s cubic-bezier(0.22, 1, 0.36, 1) forwards; box-shadow: 0 5px 10px rgba(0,0,0,0.35); position: relative; }
+    @keyframes popTarget { from { transform: scale(0.1); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .target.hit-out { transform: scale(1.35) !important; opacity: 0 !important; transition: 0.14s ease-out; pointer-events: none; }
+
+    .t-norm { background: radial-gradient(circle, #ff4757 22%, #fff 24%, #fff 44%, #ff4757 46%, #ff4757 68%, #fff 70%); border: 2px solid #b33939; }
+    .t-gold { background: radial-gradient(circle, #fff200 25%, #f39c12 65%, #d35400 100%); border: 2px solid #fff; font-size: 24px; box-shadow: 0 0 14px #ffd700; }
+    .t-bomb { background: radial-gradient(circle at 35% 35%, #576574, #1e272e); border: 2px solid #ff4757; font-size: 26px; }
+    .t-mell { border: 2.5px solid #ffd700; overflow: hidden; background: #0f4729; }
+    .t-mell img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+    .float-pts { position: fixed; font-weight: 900; font-size: 18px; pointer-events: none; z-index: 200; text-shadow: 0 2px 4px rgba(0,0,0,0.5); animation: ptsUp 0.65s ease-out forwards; }
+    @keyframes ptsUp { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); } 100% { opacity: 0; transform: translate(-50%, -42px) scale(1.15); } }
+
+    .start-overlay { position: absolute; inset: 0; background: rgba(30, 39, 46, 0.82); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; z-index: 20; text-align: center; padding: 16px; }
+    .start-overlay button { margin-top: 12px; padding: 12px 26px; font-size: 16px; background: #10ac84 !important; }
+
+    .bg-floats, .scene { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+    .bg-float { position: absolute; bottom: -60px; opacity: 0.16; animation: floatUp 20s linear infinite; }
+    @keyframes floatUp { to { transform: translateY(-115vh) rotate(360deg); } }
+    @keyframes fall { to { transform: translateY(108vh) rotate(360deg); } }
+    .modal-bg, .end-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 9999; }
+    .modal-bg.open, .end-bg.open { display: flex; }
+    .modal, .end-card { background: #faf8ef; color: #776e65; padding: 20px; border-radius: 16px; width: 280px; }
+    .modal h2 { margin: 0 0 14px; font-size: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .opt-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: bold; }
+    .modal select, .opt-btn { background: #8f7a66; color: #fff; border: none; padding: 7px 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .danger { background: #d9534f !important; width: 100%; margin-top: 8px; padding: 9px; }
+    .end-card { text-align: center; } .end-btns { display: flex; gap: 10px; margin-top: 15px; } .end-btns button { flex: 1; padding: 10px; }
+  </style>
+</head>
+<body>
+<div class="bg-floats" id="floats"></div>
+<div class="scene" id="scene"></div>
+<div class="header">
+  <h1>Мишени</h1>
+  <div class="scores">
+    <div class="score-box"><div class="score-title">ВРЕМЯ</div><div class="score-val" id="tm">30</div></div>
+    <div class="score-box"><div class="score-title">СЧЁТ</div><div class="score-val" id="sc">0</div></div>
+    <div class="score-box"><div class="score-title">РЕКОРД</div><div class="score-val" id="best">0</div></div>
+  </div>
+</div>
+<div class="controls">
+  <div class="btns"><button id="home-btn">🏠</button><button id="menu-btn">⚙️</button><button id="sound-btn">🔊</button></div>
+  <button id="restart-btn">Заново</button>
+</div>
+<div class="combo-bar">
+  <span>Серия попаданий: <b id="streak">0</b></span>
+  <span class="mult-badge" id="mult">×1</span>
+</div>
+
+<div class="board-wrap">
+  <div class="grid" id="grid"></div>
+  <div class="start-overlay" id="overlay">
+    <div style="font-size:42px;margin-bottom:6px;">🎯</div>
+    <div style="font-size:16px;font-weight:bold;">Бей по мишеням на скорость!<br><span style="font-size:12px;opacity:0.8;">Остерегайся бомб 💣 и лови золотые ⭐</span></div>
+    <button id="start-btn">▶️ Начать раунд</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="menu-modal"><div class="modal">
+  <h2>Настройки <button class="opt-btn" id="close-menu">✕</button></h2>
+  <div class="opt-row"><span>Скорость</span><select id="diff-sel">
+    <option value="easy">Лёгкая</option>
+    <option value="norm" selected>Обычная</option>
+    <option value="hard">Сложная (турбо)</option>
+  </select></div>
+  <div class="opt-row"><span>Стиль игры</span><select id="skin-sel"></select></div>
+  <button class="opt-btn danger" id="reset-btn">Сбросить рекорд</button>
+</div></div>
+
+<div class="end-bg" id="end-modal"><div class="end-card">
+  <div style="font-size:44px;margin-bottom:8px;">🎯</div><h2 style="margin:0 0 8px;">Время вышло!</h2>
+  <p style="margin:0;font-size:15px;" id="end-desc"></p>
+  <div class="end-btns"><button style="background:#bbada0;" id="end-home">🏠 В меню</button><button id="end-again">🔄 Ещё раз</button></div>
+</div></div>
+<script>
+  let diff = localStorage.getItem('diffAim') || 'norm';
+  let best = parseInt(localStorage.getItem('bestAim')) || 0;
+  let sc = 0, timeLeft = 30, streak = 0, running = false;
+  let clockInt = null, spawnInt = null, holes = [];
+  let soundOn = localStorage.getItem('globalSound') !== '0', actx = null;
+  document.getElementById('best').innerText = best;
+  if (!soundOn) document.getElementById('sound-btn').innerText = '🔇';
+
+  function beep(f, d, type = 'triangle') {
+    if (!soundOn) return;
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    let o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.11, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  }
+
+  function showFloatPts(x, y, txt, col) {
+    const d = document.createElement('div');
+    d.className = 'float-pts';
+    d.innerText = txt;
+    d.style.left = x + 'px';
+    d.style.top = y + 'px';
+    d.style.color = col;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 660);
+  }
+
+  function buildHoles() {
+    const g = document.getElementById('grid');
+    g.innerHTML = '';
+    holes = [];
+    for (let i = 0; i !== 16; i++) {
+      const h = document.createElement('div');
+      h.className = 'hole';
+      h.onpointerdown = e => {
+        if (!running || e.target !== h) return;
+        streak = 0;
+        updateComboUI();
+        beep(180, 0.06);
+      };
+      g.appendChild(h);
+      holes.push(h);
+    }
+  }
+
+  function updateComboUI() {
+    const mult = Math.min(5, 1 + Math.floor(streak / 4));
+    document.getElementById('streak').innerText = streak;
+    document.getElementById('mult').innerText = '×' + mult;
+    return mult;
+  }
+
+  function spawnTarget() {
+    if (!running) return;
+    const freeHoles = holes.filter(h => h.children.length === 0);
+    if (freeHoles.length === 0) return;
+    const hole = freeHoles[Math.floor(Math.random() * freeHoles.length)];
+
+    const rnd = Math.random();
+    const kind = rnd < 0.16 ? 'bomb' : (rnd < 0.30 ? 'gold' : 'norm');
+    const isMell = (localStorage.getItem('globalSkin') || '') === 'theme-mell';
+
+    const t = document.createElement('div');
+    if (isMell && kind !== 'bomb') {
+      t.className = 'target t-mell';
+      const pic = kind === 'gold' ? 'mell_win.png' : 'mell_head.png';
+      t.innerHTML = '<img src="' + pic + '" onerror="this.parentElement.innerText=\'👑\'">';
+    } else {
+      t.className = 'target ' + (kind === 'bomb' ? 't-bomb' : (kind === 'gold' ? 't-gold' : 't-norm'));
+      if (kind === 'bomb') t.innerText = '💣';
+      else if (kind === 'gold') t.innerText = '⭐';
+    }
+
+    const lifeMs = diff === 'easy' ? 1250 : (diff === 'norm' ? 920 : 680);
+    const desTimer = setTimeout(() => {
+      if (t.parentElement) t.remove();
+    }, lifeMs);
+
+    t.onpointerdown = e => {
+      e.stopPropagation();
+      if (!running) return;
+      clearTimeout(desTimer);
+      t.classList.add('hit-out');
+      setTimeout(() => t.remove(), 140);
+
+      if (kind === 'bomb') {
+        streak = 0;
+        updateComboUI();
+        sc = Math.max(0, sc - 40);
+        document.getElementById('sc').innerText = sc;
+        beep(130, 0.2, 'sawtooth');
+        showFloatPts(e.clientX, e.clientY, '-40 💣', '#ff4757');
+      } else {
+        streak++;
+        const mult = updateComboUI();
+        const base = kind === 'gold' ? 35 : 15;
+        const pts = base * mult;
+        sc += pts;
+        document.getElementById('sc').innerText = sc;
+        if (Math.max(sc, best) === sc) { best = sc; localStorage.setItem('bestAim', best); document.getElementById('best').innerText = best; }
+
+        if (kind === 'gold') {
+          timeLeft += 2;
+          document.getElementById('tm').innerText = timeLeft;
+          beep(740, 0.14);
+          showFloatPts(e.clientX, e.clientY, '+' + pts + ' (+2с)', '#ffd700');
+        } else {
+          beep(460 + mult * 55, 0.08);
+          showFloatPts(e.clientX, e.clientY, '+' + pts, '#2ed573');
+        }
+      }
+    };
+
+    hole.appendChild(t);
+  }
+
+  function startRound() {
+    clearInterval(clockInt); clearInterval(spawnInt);
+    sc = 0; timeLeft = 30; streak = 0; running = true;
+    document.getElementById('sc').innerText = 0;
+    document.getElementById('tm').innerText = 30;
+    document.getElementById('overlay').style.display = 'none';
+    updateComboUI();
+    buildHoles();
+
+    const rate = diff === 'easy' ? 680 : (diff === 'norm' ? 500 : 370);
+    spawnTarget();
+    spawnInt = setInterval(spawnTarget, rate);
+
+    clockInt = setInterval(() => {
+      timeLeft--;
+      document.getElementById('tm').innerText = timeLeft;
+      if (timeLeft === 0) {
+        running = false;
+        clearInterval(clockInt); clearInterval(spawnInt);
+        beep(320, 0.25);
+        document.getElementById('end-desc').innerText = 'Твой итоговый счёт: ' + sc;
+        document.getElementById('end-modal').classList.add('open');
+      }
+    }, 1000);
+  }
+
+  function init() {
+    clearInterval(clockInt); clearInterval(spawnInt);
+    running = false; sc = 0; timeLeft = 30; streak = 0;
+    document.getElementById('sc').innerText = 0;
+    document.getElementById('tm').innerText = 30;
+    document.getElementById('overlay').style.display = 'flex';
+    updateComboUI();
+    buildHoles();
+  }
+
+  document.getElementById('start-btn').onclick = startRound;
+  const diffSel = document.getElementById('diff-sel'); diffSel.value = diff;
+  diffSel.onchange = () => { diff = diffSel.value; localStorage.setItem('diffAim', diff); init(); };
+  document.getElementById('reset-btn').onclick = () => { if (confirm('Сбросить рекорд?')) { best = 0; localStorage.setItem('bestAim', 0); document.getElementById('best').innerText = 0; } };
+  init();
+</script>
+<script src="themes.js"></script>
+</body>
+</html>

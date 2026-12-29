@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Спаси парковку</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; font-family: 'Segoe UI', Arial, sans-serif; user-select: none; }
+    body { background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; animation: pageIn 0.35s ease forwards; }
+    body.page-out { opacity: 0 !important; transform: scale(0.95); transition: 0.22s; pointer-events: none; }
+    @keyframes pageIn { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: scale(1); } }
+    .header, .controls { display: flex; justify-content: space-between; align-items: center; width: 344px; margin-bottom: 10px; position: relative; z-index: 50; }
+    h1 { font-size: 30px; color: #776e65; margin: 0; }
+    .scores, .btns { display: flex; gap: 6px; }
+    .score-box { background: #bbada0; color: #fff; padding: 6px 11px; border-radius: 10px; text-align: center; font-weight: bold; min-width: 64px; }
+    .score-title { font-size: 10px; color: #eee4da; }
+    .score-val { font-size: 17px; }
+    button { background: #8f7a66; color: #f9f6f2; border: none; padding: 8px 11px; font-size: 14px; font-weight: bold; border-radius: 10px; cursor: pointer; }
+    .hint { font-size: 13px; font-weight: bold; color: #776e65; margin-bottom: 10px; opacity: 0.85; position: relative; z-index: 50; text-align: center; width: 344px; }
+
+    .board-wrap { background: #57606f; padding: 10px; border-radius: 16px; position: relative; z-index: 10; box-shadow: 0 14px 32px rgba(0,0,0,0.3); border: 3px solid #2f3542; }
+    .board { position: relative; width: 312px; height: 312px; background: #2f3542; border-radius: 10px; overflow: hidden; }
+    .slot { position: absolute; width: 48px; height: 48px; background: rgba(255,255,255,0.06); border-radius: 7px; pointer-events: none; }
+    .car { position: absolute; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 5; will-change: transform; }
+    .car:active { filter: brightness(1.1); }
+
+    .bg-floats, .scene { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+    .bg-float { position: absolute; bottom: -60px; opacity: 0.16; animation: floatUp 20s linear infinite; }
+    @keyframes floatUp { to { transform: translateY(-115vh) rotate(360deg); } }
+    @keyframes fall { to { transform: translateY(108vh) rotate(360deg); } }
+    .modal-bg, .end-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 9999; }
+    .modal-bg.open, .end-bg.open { display: flex; }
+    .modal, .end-card { background: #faf8ef; color: #776e65; padding: 20px; border-radius: 16px; width: 280px; }
+    .modal h2 { margin: 0 0 14px; font-size: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .opt-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: bold; }
+    .modal select, .opt-btn { background: #8f7a66; color: #fff; border: none; padding: 7px 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .danger { background: #d9534f !important; width: 100%; margin-top: 8px; padding: 9px; }
+    .end-card { text-align: center; } .end-btns { display: flex; gap: 10px; margin-top: 15px; } .end-btns button { flex: 1; padding: 10px; }
+  </style>
+</head>
+<body>
+<div class="bg-floats" id="floats"></div>
+<div class="scene" id="scene"></div>
+<div class="header">
+  <h1>Парковка</h1>
+  <div class="scores">
+    <div class="score-box"><div class="score-title">УРОВЕНЬ</div><div class="score-val" id="lvl">1</div></div>
+    <div class="score-box"><div class="score-title">ЖИЗНИ</div><div class="score-val" id="lives">❤️❤️❤️</div></div>
+  </div>
+</div>
+<div class="controls">
+  <div class="btns"><button id="home-btn">🏠</button><button id="menu-btn">⚙️</button><button id="sound-btn">🔊</button></div>
+  <button id="restart-btn">Заново</button>
+</div>
+<div class="hint">Нажимай на свободные машины по стрелкам, чтобы очистить парковку!</div>
+<div class="board-wrap"><div class="board" id="board"></div></div>
+
+<div class="modal-bg" id="menu-modal"><div class="modal">
+  <h2>Настройки <button class="opt-btn" id="close-menu">✕</button></h2>
+  <div class="opt-row"><span>Сложность</span><select id="diff-sel">
+    <option value="easy">Лёгкая (9 авто)</option>
+    <option value="norm" selected>Обычная (13 авто)</option>
+    <option value="hard">Сложная (16 авто)</option>
+  </select></div>
+  <div class="opt-row"><span>Стиль игры</span><select id="skin-sel"></select></div>
+  <button class="opt-btn danger" id="reset-btn">Сбросить уровень</button>
+</div></div>
+
+<div class="end-bg" id="end-modal"><div class="end-card">
+  <div style="font-size:44px;margin-bottom:8px;">🚗💨</div><h2 style="margin:0 0 8px;">Парковка пуста!</h2>
+  <p style="margin:0;font-size:15px;" id="end-desc"></p>
+  <div class="end-btns"><button style="background:#bbada0;" id="end-home">🏠 В меню</button><button id="end-again">▶️ Дальше</button></div>
+</div></div>
+<script>
+  const STEP = 52, PAD = 2, SZ = 48;
+  const ARROWS = { U: '⬆️', D: '⬇️', L: '⬅️', R: '➡️' };
+  const DIRS = { U: Array.of(-1, 0), D: Array.of(1, 0), L: Array.of(0, -1), R: Array.of(0, 1) };
+  const PAL = [
+    Array.of('#ff4757', '#b33939', '#ffd700'),
+    Array.of('#3498db', '#1e3799', '#82ccdd'),
+    Array.of('#2ed573', '#006266', '#7bed9f'),
+    Array.of('#ffa502', '#cc8e35', '#ffda79'),
+    Array.of('#a55eea', '#5f27cd', '#d980fa'),
+    Array.of('#00d2d3', '#01a3a4', '#81ecec')
+  ];
+
+  let diff = localStorage.getItem('diffParking') || 'norm';
+  let curLvl = parseInt(localStorage.getItem('lvlParking')) || 1;
+  let cars = [], lives = 3, won = false, busy = false;
+  let soundOn = localStorage.getItem('globalSound') !== '0', actx = null;
+  if (!soundOn) document.getElementById('sound-btn').innerText = '🔇';
+
+  function beep(f, d, type = 'triangle') {
+    if (!soundOn) return;
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    let o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.11, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  }
+
+  function buildCarSVG(m) {
+    const p = PAL[m.col % PAL.length];
+    const c1 = p[0], c2 = p[1], st = p[2];
+    const isH = m.dir === 'L' || m.dir === 'R';
+    const w = isH ? (m.len * STEP - 4) : SZ;
+    const h = !isH ? (m.len * STEP - 4) : SZ;
+    const gid = 'cg_' + m.id + '_' + curLvl;
+    const rot = m.dir === 'R' ? 0 : (m.dir === 'D' ? 90 : (m.dir === 'L' ? 180 : 270));
+    const bw = m.len * STEP - 4, bh = SZ;
+    const cx = w / 2, cy = h / 2;
+
+    return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,0.45))">
+      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+      <g transform="translate(${cx},${cy}) rotate(${rot}) translate(${-bw/2},${-bh/2})">
+        <rect x="12" y="0" width="16" height="4" rx="2" fill="#111"/><rect x="${bw-28}" y="0" width="16" height="4" rx="2" fill="#111"/>
+        <rect x="12" y="${bh-4}" width="16" height="4" rx="2" fill="#111"/><rect x="${bw-28}" y="${bh-4}" width="16" height="4" rx="2" fill="#111"/>
+        <rect x="3" y="3" width="${bw-6}" height="${bh-6}" rx="13" fill="url(#${gid})" stroke="${st}" stroke-width="1.6"/>
+        <rect x="${bw-32}" y="1" width="5" height="3" rx="1" fill="${c1}"/><rect x="${bw-32}" y="${bh-4}" width="5" height="3" rx="1" fill="${c1}"/>
+        <path d="M${bw-33} 8 L${bw-18} 10 L${bw-18} ${bh-10} L${bw-33} ${bh-8} Z" fill="#1e272e" opacity="0.88"/>
+        <path d="M12 10 L22 9 L22 ${bh-9} L12 ${bh-10} Z" fill="#1e272e" opacity="0.75"/>
+        <rect x="24" y="9" width="${bw-58}" height="${bh-18}" rx="5" fill="rgba(255,255,255,0.22)"/>
+        <rect x="${bw-6}" y="8" width="3" height="8" rx="1.5" fill="#fff200"/><rect x="${bw-6}" y="${bh-16}" width="3" height="8" rx="1.5" fill="#fff200"/>
+        <rect x="3" y="9" width="2.5" height="7" rx="1" fill="#ff3838"/><rect x="3" y="${bh-16}" width="2.5" height="7" rx="1" fill="#ff3838"/>
+      </g>
+    </svg>`;
+  }
+
+  function cellsOf(m) {
+    const list = [];
+    const isH = m.dir === 'L' || m.dir === 'R';
+    for (let k = 0; k !== m.len; k++) list.push({ r: isH ? m.r : m.r + k, c: isH ? m.c + k : m.c });
+    return list;
+  }
+
+  function pathClear(m, grid) {
+    const d = DIRS[m.dir], dr = d[0], dc = d[1];
+    const body = cellsOf(m);
+    let head = (m.dir === 'D' || m.dir === 'R') ? body.at(-1) : body[0];
+    let r = head.r + dr, c = head.c + dc;
+    while (r !== -1 && c !== -1 && r !== 6 && c !== 6) {
+      if (grid[r][c] !== -1) return { ok: false, dist: Math.abs(r - head.r) + Math.abs(c - head.c) - 1 };
+      r += dr; c += dc;
+    }
+    return { ok: true, dist: 7 };
+  }
+  function generateTraffic() {
+    const target = diff === 'easy' ? 9 : (diff === 'norm' ? 13 : 16);
+    const dirList = Array.of('U', 'D', 'L', 'R');
+
+    while (true) {
+      const grid = Array.from({ length: 6 }, () => Array(6).fill(-1));
+      cars = [];
+      let blockedCount = 0;
+
+      for (let tries = 0; tries !== 1200 && cars.length !== target; tries++) {
+        const dir = dirList[Math.floor(Math.random() * 4)];
+        const len = Math.random() < 0.35 ? 3 : 2;
+        const isH = dir === 'L' || dir === 'R';
+        const r = Math.floor(Math.random() * (isH ? 6 : 7 - len));
+        const c = Math.floor(Math.random() * (isH ? 7 - len : 6));
+        const cand = { id: cars.length, r, c, len, dir, col: cars.length };
+
+        const cs = cellsOf(cand);
+        if (cs.some(p => grid[p.r][p.c] !== -1)) continue;
+        if (!pathClear(cand, grid).ok) continue;
+
+        let blocksExisting = false;
+        cs.forEach(p => grid[p.r][p.c] = cand.id);
+        for (let i = 0; i !== cars.length; i++) {
+          if (!pathClear(cars[i], grid).ok) { blocksExisting = true; break; }
+        }
+
+        if (cars.length !== 0 && !blocksExisting && Math.random() < (diff === 'hard' ? 0.88 : 0.65)) {
+          cs.forEach(p => grid[p.r][p.c] = -1);
+          continue;
+        }
+
+        if (blocksExisting) blockedCount++;
+        cars.push(cand);
+      }
+
+      const minBlocked = diff === 'easy' ? 4 : (diff === 'norm' ? 7 : 10);
+      if (Math.max(blockedCount, minBlocked) === blockedCount) return;
+    }
+  }
+
+  function renderBoard() {
+    const b = document.getElementById('board');
+    b.innerHTML = '';
+    for (let r = 0; r !== 6; r++) for (let c = 0; c !== 6; c++) {
+      let s = document.createElement('div'); s.className = 'slot';
+      s.style.cssText = 'left:' + (c * STEP + PAD) + 'px;top:' + (r * STEP + PAD) + 'px;';
+      b.appendChild(s);
+    }
+
+    cars.forEach(m => {
+      const isH = m.dir === 'L' || m.dir === 'R';
+      let el = document.createElement('div');
+      el.className = 'car';
+      el.style.cssText = 'width:' + (isH ? m.len * STEP - 4 : SZ) + 'px;height:' + (!isH ? m.len * STEP - 4 : SZ) + 'px;left:' + (m.c * STEP + PAD) + 'px;top:' + (m.r * STEP + PAD) + 'px;';
+      el.innerHTML = buildCarSVG(m) + '<span style="position:absolute;font-size:18px;pointer-events:none;filter:drop-shadow(0 2px 3px #000);">' + ARROWS[m.dir] + '</span>';
+      el.onclick = () => tapCar(m, el);
+      b.appendChild(el);
+    });
+  }
+
+  function tapCar(m, el) {
+    if (won || busy) return;
+    const grid = Array.from({ length: 6 }, () => Array(6).fill(-1));
+    cars.forEach(x => cellsOf(x).forEach(p => grid[p.r][p.c] = x.id));
+
+    const res = pathClear(m, grid);
+    const d = DIRS[m.dir], dr = d[0], dc = d[1];
+
+    if (res.ok) {
+      busy = true;
+      beep(520, 0.12);
+      el.style.transition = 'transform 0.36s cubic-bezier(0.3, 0, 0.2, 1), opacity 0.36s';
+      el.style.transform = 'translate3d(' + (dc * 380) + 'px,' + (dr * 380) + 'px,0)';
+      el.style.opacity = '0';
+      setTimeout(() => {
+        cars = cars.filter(x => x.id !== m.id);
+        busy = false;
+        renderBoard();
+        if (cars.length === 0) {
+          won = true;
+          beep(680, 0.2);
+          const nextL = curLvl + 1;
+          if (Math.max(nextL, parseInt(localStorage.getItem('lvlParking')) || 1) === nextL) localStorage.setItem('lvlParking', nextL);
+          document.getElementById('end-desc').innerText = 'Парковка №' + curLvl + ' полностью освобождена!';
+          document.getElementById('end-modal').classList.add('open');
+        }
+      }, 340);
+    } else {
+      busy = true;
+      lives--;
+      document.getElementById('lives').innerText = '❤️'.repeat(Math.max(0, lives)) || '💔';
+      beep(150, 0.18, 'sawtooth');
+      const bump = res.dist * STEP + 10;
+      el.style.transition = 'transform 0.11s ease-out';
+      el.style.transform = 'translate3d(' + (dc * bump) + 'px,' + (dr * bump) + 'px,0)';
+      setTimeout(() => {
+        el.style.transform = 'translate3d(0,0,0)';
+        setTimeout(() => {
+          busy = false;
+          if (lives === 0) {
+            alert('💥 Авария! Закончились жизни. Пробуем заново!');
+            init();
+          }
+        }, 120);
+      }, 120);
+    }
+  }
+
+  function init() {
+    won = false; busy = false; lives = 3;
+    document.getElementById('lvl').innerText = curLvl;
+    document.getElementById('lives').innerText = '❤️❤️❤️';
+    generateTraffic();
+    renderBoard();
+  }
+
+  const diffSel = document.getElementById('diff-sel');
+  diffSel.value = diff;
+  diffSel.onchange = () => { diff = diffSel.value; localStorage.setItem('diffParking', diff); init(); };
+
+  document.getElementById('end-again').onclick = () => {
+    document.getElementById('end-modal').classList.remove('open');
+    curLvl++; localStorage.setItem('lvlParking', curLvl); init();
+  };
+  document.getElementById('reset-btn').onclick = () => {
+    if (confirm('Сбросить уровень на 1?')) { curLvl = 1; localStorage.setItem('lvlParking', 1); init(); }
+  };
+  init();
+</script>
+<script src="themes.js"></script>
+</body>
+</html>
+
+

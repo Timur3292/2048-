@@ -419,4 +419,22 @@
     }
   })();
 </script>
+<script src="themes.js"></script>
+<script>
+  (function() {
+    document.addEventListener('pointerdown', function(e) {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.id === 'home-btn') { location.href = 'index.html'; }
+      else if (btn.id === 'restart-btn') { if (typeof init === 'function') init(); }
+      else if (btn.id === 'menu-btn') { document.getElementById('menu-modal')?.classList.add('open'); }
+      else if (btn.id === 'close-menu') { document.getElementById('menu-modal')?.classList.remove('open'); }
+      else if (btn.id === 'sound-btn') {
+        const cur = localStorage.getItem('globalSound') !== '0';
+        localStorage.setItem('globalSound', cur ? '0' : '1');
+        btn.innerText = cur ? '🔇' : '🔊';
+      }
+    }, true);
+  })();
+</script>
 

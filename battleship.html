@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Морской бой</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; font-family: 'Segoe UI', Arial, sans-serif; user-select: none; }
+    body { background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; animation: pageIn 0.35s ease forwards; }
+    body.page-out { opacity: 0 !important; transform: scale(0.95); transition: 0.22s; pointer-events: none; }
+    @keyframes pageIn { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: scale(1); } }
+    .header, .controls { display: flex; justify-content: space-between; align-items: center; width: 344px; margin-bottom: 7px; position: relative; z-index: 50; }
+    h1 { font-size: 27px; color: #776e65; margin: 0; }
+    .scores, .btns { display: flex; gap: 6px; }
+    .score-box { background: #bbada0; color: #fff; padding: 5px 10px; border-radius: 10px; text-align: center; font-weight: bold; min-width: 58px; }
+    .score-title { font-size: 10px; color: #eee4da; }
+    .score-val { font-size: 16px; }
+    button { background: #8f7a66; color: #f9f6f2; border: none; padding: 7px 10px; font-size: 13px; font-weight: bold; border-radius: 10px; cursor: pointer; }
+
+    /* Яркий баннер текущего хода */
+    .turn-pill { width: 344px; padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 800; text-align: center; margin-bottom: 6px; position: relative; z-index: 50; background: #10ac84; color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.2); transition: background 0.25s; }
+    .turn-pill.wait { background: #e67e22; }
+    .turn-pill.prep { background: #576574; }
+
+    .arenas { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; z-index: 10; }
+    .sea-label { font-size: 11px; font-weight: 800; opacity: 0.85; text-transform: uppercase; margin-bottom: 2px; text-align: center; }
+    .board { display: grid; grid-template-columns: repeat(8, 34px); grid-template-rows: repeat(8, 34px); gap: 2px; background: #1e3799; padding: 6px; border-radius: 14px; border: 2px solid #4a69bd; box-shadow: 0 10px 24px rgba(0,0,0,0.28); position: relative; transition: box-shadow 0.25s, border-color 0.25s; }
+    .board.active-target { border-color: #2ed573 !important; box-shadow: 0 0 18px rgba(46, 213, 115, 0.55) !important; }
+    .board.mini { grid-template-columns: repeat(8, 22px); grid-template-rows: repeat(8, 22px); padding: 4px; border-radius: 10px; }
+
+    .cell { background: rgba(74, 105, 189, 0.35); border-radius: 5px; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+    .board.mini .cell { border-radius: 4px; cursor: default; }
+    .cell.ship { background: rgba(74, 105, 189, 0.22); }
+    .cell.ship-sel { background: rgba(243, 156, 18, 0.25) !important; border: 1px dashed #ffd700; }
+    .cell.ghost-ok { background: rgba(46, 213, 115, 0.75) !important; border: 2px solid #fff !important; }
+    .cell.ghost-bad { background: rgba(255, 71, 87, 0.75) !important; border: 2px solid #fff !important; }
+
+    /* Анимация всплеска при промахе и взрыва при попадании */
+    .splash-ring { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid #82ccdd; background: rgba(130, 204, 221, 0.25); animation: splashAnim 0.45s ease-out forwards; pointer-events: none; }
+    .board.mini .splash-ring { width: 10px; height: 10px; border-width: 1.8px; }
+    @keyframes splashAnim { 0% { transform: scale(0.3); opacity: 1; } 60% { transform: scale(1.35); opacity: 0.9; } 100% { transform: scale(1); opacity: 0.75; } }
+
+    .blast-mark { width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle, #fff200 10%, #ff4757 60%, #b33939 100%); box-shadow: 0 0 10px #ff4757; z-index: 8; pointer-events: none; animation: blastAnim 0.32s cubic-bezier(0.22,1,0.36,1) forwards; }
+    .board.mini .blast-mark { width: 15px; height: 15px; }
+    .blast-mark.sunk-mark { background: radial-gradient(circle, #ff6b81 10%, #1e272e 85%); box-shadow: 0 0 6px #000; }
+    @keyframes blastAnim { 0% { transform: scale(0.2); } 65% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+    /* Летающий огненный снаряд */
+    .shell-fly { position: fixed; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle, #fff, #ff9f1c 55%, #ff4757); box-shadow: 0 0 14px #ff9f1c, 0 0 24px #ff4757; pointer-events: none; z-index: 12000; transition: left 0.26s cubic-bezier(0.2, 0.8, 0.3, 1), top 0.26s cubic-bezier(0.2, 0.8, 0.3, 1); }
+
+    .ship-graphic { position: absolute; pointer-events: none; z-index: 4; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.45)); }
+    .ship-graphic.selected { filter: drop-shadow(0 0 8px #f39c12) drop-shadow(0 0 3px #fff); z-index: 6; }
+    .ship-graphic.sunk-ship { opacity: 0.65; filter: grayscale(0.75) drop-shadow(0 2px 3px #000); }
+    .prep-bar { display: flex; gap: 6px; margin-top: 8px; position: relative; z-index: 50; flex-wrap: wrap; justify-content: center; }
+    .prep-bar button { padding: 8px 11px; font-size: 13px; }
+    .btn-go { background: #10ac84 !important; }
+
+    .pass-screen { position: fixed; inset: 0; background: #1e272e; color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; z-index: 15000; }
+    .pass-screen.open { display: flex; }
+    .pass-screen button { margin-top: 18px; padding: 12px 24px; font-size: 16px; background: #10ac84; color: #fff; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; }
+
+    .bg-floats, .scene { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+    .bg-float { position: absolute; bottom: -60px; opacity: 0.16; animation: floatUp 20s linear infinite; }
+    @keyframes floatUp { to { transform: translateY(-115vh) rotate(360deg); } }
+    @keyframes fall { to { transform: translateY(108vh) rotate(360deg); } }
+    .modal-bg, .end-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 9999; }
+    .modal-bg.open, .end-bg.open { display: flex; }
+    .modal, .end-card { background: #faf8ef; color: #776e65; padding: 20px; border-radius: 16px; width: 280px; }
+    .modal h2 { margin: 0 0 14px; font-size: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .opt-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: bold; }
+    .modal select, .opt-btn { background: #8f7a66; color: #fff; border: none; padding: 7px 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .danger { background: #d9534f !important; width: 100%; margin-top: 8px; padding: 9px; }
+    .end-card { text-align: center; } .end-btns { display: flex; gap: 10px; margin-top: 15px; } .end-btns button { flex: 1; padding: 10px; }
+  </style>
+</head>
+<body>
+<div class="bg-floats" id="floats"></div>
+<div class="scene" id="scene"></div>
+
+<div class="pass-screen" id="pass-screen">
+  <div style="font-size:48px;margin-bottom:10px;">🔄📱</div>
+  <h2 id="pass-title" style="margin:0 0 8px;">Передай ход Игроку 2</h2>
+  <p id="pass-desc" style="margin:0;opacity:0.85;font-size:15px;">Соперник не должен видеть экран!</p>
+  <button id="pass-ok">Я готов!</button>
+</div>
+
+<div class="header">
+  <h1>Морской бой</h1>
+  <div class="scores">
+    <div class="score-box"><div class="score-title">КОРАБЛЕЙ</div><div class="score-val" id="e-left">6</div></div>
+    <div class="score-box"><div class="score-title">ПОБЕД</div><div class="score-val" id="wins">0</div></div>
+  </div>
+</div>
+<div class="controls">
+  <div class="btns"><button id="home-btn">🏠</button><button id="menu-btn">⚙️</button><button id="sound-btn">🔊</button></div>
+  <button id="restart-btn">Заново</button>
+</div>
+<div class="turn-pill prep" id="turn-pill">Расставь флот перетаскиванием и жми «В бой!»</div>
+
+<div class="arenas">
+  <div id="enemy-wrap">
+    <div class="sea-label" id="enemy-lbl">🎯 Акватория противника</div>
+    <div class="board" id="enemy-board"></div>
+  </div>
+  <div>
+    <div class="sea-label" id="my-lbl">🛡️ Твоя эскадра</div>
+    <div class="board" id="my-board"></div>
+  </div>
+</div>
+
+<div class="prep-bar" id="prep-bar">
+  <button id="rot-btn">🔄 Повернуть</button>
+  <button id="rand-btn">🎲 Перемешать</button>
+  <button class="btn-go" id="fight-btn">⚔️ В бой!</button>
+</div>
+
+<div class="modal-bg" id="menu-modal"><div class="modal">
+  <h2>Настройки <button class="opt-btn" id="close-menu">✕</button></h2>
+  <div class="opt-row"><span>Режим игры</span><select id="mode-sel">
+    <option value="bot" selected>Против бота 🤖</option>
+    <option value="pvp">На двоих 👥</option>
+  </select></div>
+  <div class="opt-row"><span>Сложность бота</span><select id="diff-sel">
+    <option value="easy">Лёгкая</option>
+    <option value="norm" selected>Обычная</option>
+    <option value="hard">Сложная</option>
+  </select></div>
+  <div class="opt-row"><span>Стиль игры</span><select id="skin-sel"></select></div>
+  <button class="opt-btn danger" id="reset-btn">Сбросить победы</button>
+</div></div>
+
+<div class="end-bg" id="end-modal"><div class="end-card">
+  <div style="font-size:44px;margin-bottom:8px;" id="end-ico">🏆</div><h2 style="margin:0 0 8px;" id="end-title">Победа!</h2>
+  <p style="margin:0;font-size:15px;" id="end-desc"></p>
+  <div class="end-btns"><button style="background:#bbada0;" id="end-home">🏠 В меню</button><button id="end-again">🔄 Заново</button></div>
+</div></div>
+<script>
+  const N = 8;
+  const FLEET_SIZES = Array.of(3, 2, 2, 1, 1, 1);
+
+  let mode = localStorage.getItem('modeBattle') || 'bot';
+  let diff = localStorage.getItem('diffBattle') || 'norm';
+  let wins = parseInt(localStorage.getItem('winsBattle')) || 0;
+
+  let ships1 = [], ships2 = [], shots1 = [], shots2 = [];
+  let phase = 'prep1', turn = 1, over = false, busyShot = false;
+  let selShipIdx = -1, dragIdx = -1, dragOffset = 0, hoverR = -1, hoverC = -1;
+  let soundOn = localStorage.getItem('globalSound') !== '0', actx = null;
+  document.getElementById('wins').innerText = wins;
+  if (!soundOn) document.getElementById('sound-btn').innerText = '🔇';
+
+  function beep(f, d, type = 'triangle') {
+    if (!soundOn) return;
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    let o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.11, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  }
+
+  function setBanner(txt, cls) {
+    const p = document.getElementById('turn-pill');
+    p.innerText = txt;
+    p.className = 'turn-pill ' + (cls || '');
+  }
+
+  function canPlace(r, c, len, horiz, list, skipIdx) {
+    for (let k = 0; k !== len; k++) {
+      let rr = horiz ? r : r + k, cc = horiz ? c + k : c;
+      if (rr === -1 || cc === -1 || rr === N || cc === N) return false;
+      for (let i = 0; i !== list.length; i++) {
+        if (i === skipIdx) continue;
+        if (list[i].cells.some(p => Math.abs(p.r - rr) <= 1 && Math.abs(p.c - cc) <= 1)) return false;
+      }
+    }
+    return true;
+  }
+
+  function buildCells(r, c, len, horiz) {
+    const arr = [];
+    for (let k = 0; k !== len; k++) arr.push({ r: horiz ? r : r + k, c: horiz ? c + k : c });
+    return arr;
+  }
+
+  function placeFleetRandom() {
+    while (true) {
+      const list = [];
+      let okAll = true;
+      for (let sIdx = 0; sIdx !== FLEET_SIZES.length; sIdx++) {
+        const len = FLEET_SIZES[sIdx];
+        let placed = false;
+        for (let tries = 0; tries !== 200; tries++) {
+          const horiz = Math.random() < 0.5;
+          const r = Math.floor(Math.random() * N), c = Math.floor(Math.random() * N);
+          if (canPlace(r, c, len, horiz, list, -1)) {
+            list.push({ cells: buildCells(r, c, len, horiz), len, horiz, sunk: false });
+            placed = true; break;
+          }
+        }
+        if (!placed) { okAll = false; break; }
+      }
+      if (okAll) return list;
+    }
+  }
+
+  function buildShipSVG(len, horiz, isSel, isSunk) {
+    const cMain = isSel ? '#e67e22' : (isSunk ? '#2f3542' : '#576574');
+    const cDark = isSel ? '#d35400' : (isSunk ? '#1e272e' : '#2f3640');
+    const cRim  = isSel ? '#ffd700' : (isSunk ? '#ff4757' : '#a4b0be');
+    const bw = len * 40, bh = 40;
+    const w = horiz ? bw : bh, h = horiz ? bh : bw;
+    const rot = horiz ? 0 : 90, cx = w / 2, cy = h / 2;
+
+    let turrets = '';
+    if (len === 1) {
+      turrets = `<rect x="11" y="12" width="12" height="16" rx="4" fill="${cDark}" stroke="${cRim}" stroke-width="1"/>
+                 <circle cx="26" cy="20" r="3.5" fill="${cRim}"/><line x1="26" y1="20" x2="34" y2="20" stroke="${cRim}" stroke-width="2" stroke-linecap="round"/>`;
+    } else if (len === 2) {
+      turrets = `<rect x="28" y="11" width="22" height="18" rx="4" fill="${cDark}" stroke="${cRim}" stroke-width="1"/>
+                 <circle cx="18" cy="20" r="4.5" fill="${cDark}" stroke="${cRim}" stroke-width="1.2"/><line x1="18" y1="20" x2="9" y2="20" stroke="${cRim}" stroke-width="2.2" stroke-linecap="round"/>
+                 <circle cx="58" cy="20" r="4.5" fill="${cDark}" stroke="${cRim}" stroke-width="1.2"/><line x1="58" y1="20" x2="69" y2="20" stroke="${cRim}" stroke-width="2.2" stroke-linecap="round"/>`;
+    } else {
+      turrets = `<rect x="42" y="10" width="32" height="20" rx="5" fill="${cDark}" stroke="${cRim}" stroke-width="1.2"/>
+                 <circle cx="24" cy="20" r="5" fill="${cDark}" stroke="${cRim}" stroke-width="1.2"/><line x1="24" y1="20" x2="12" y2="20" stroke="${cRim}" stroke-width="2.5" stroke-linecap="round"/>
+                 <circle cx="86" cy="20" r="5" fill="${cDark}" stroke="${cRim}" stroke-width="1.2"/><line x1="86" y1="20" x2="98" y2="20" stroke="${cRim}" stroke-width="2.5" stroke-linecap="round"/>
+                 <circle cx="102" cy="20" r="4" fill="${cDark}" stroke="${cRim}" stroke-width="1"/><line x1="102" y1="20" x2="112" y2="20" stroke="${cRim}" stroke-width="2" stroke-linecap="round"/>`;
+    }
+
+    return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:100%;display:block;">
+      <g transform="translate(${cx},${cy}) rotate(${rot}) translate(${-bw/2},${-bh/2})">
+        <path d="M 14 5 L ${bw - 22} 5 Q ${bw - 8} 6 ${bw - 3} 20 Q ${bw - 8} 34 ${bw - 22} 35 L 14 35 Q 4 35 4 20 Q 4 5 14 5 Z" fill="${cMain}" stroke="${cRim}" stroke-width="2"/>
+        <path d="M 16 9 L ${bw - 23} 9 Q ${bw - 12} 10 ${bw - 9} 20 Q ${bw - 12} 30 ${bw - 23} 31 L 16 31 Q 9 31 9 20 Q 9 9 16 9 Z" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+        ${turrets}
+      </g>
+    </svg>`;
+  }
+
+  function rotateSelected() {
+    const fleet = phase === 'prep2' ? ships2 : ships1;
+    if (selShipIdx === -1) selShipIdx = fleet.findIndex(s => s.len !== 1);
+    if (selShipIdx === -1) return;
+    const sh = fleet[selShipIdx];
+    if (sh.len === 1) { beep(340, 0.05); renderBoards(); return; }
+
+    const head = sh.cells[0], nextH = !sh.horiz;
+    for (let shift = 0; shift !== sh.len; shift++) {
+      let tr = nextH ? head.r : head.r - shift;
+      let tc = nextH ? head.c - shift : head.c;
+      if (canPlace(tr, tc, sh.len, nextH, fleet, selShipIdx)) {
+        sh.horiz = nextH; sh.cells = buildCells(tr, tc, sh.len, nextH);
+        beep(480, 0.08); renderBoards(); return;
+      }
+    }
+    beep(180, 0.1, 'sawtooth'); renderBoards();
+  }
+  function drawFleet(boardEl, fleet, cellSz, gap, pad, isPrep) {
+    const step = cellSz + gap;
+    fleet.forEach((sh, idx) => {
+      const head = sh.cells[0];
+      const w = sh.horiz ? (sh.len * step - gap) : cellSz;
+      const h = !sh.horiz ? (sh.len * step - gap) : cellSz;
+      const div = document.createElement('div');
+      div.className = 'ship-graphic' + (isPrep && idx === selShipIdx ? ' selected' : '') + (sh.sunk ? ' sunk-ship' : '');
+      div.style.cssText = 'left:' + (pad + head.c * step) + 'px;top:' + (pad + head.r * step) + 'px;width:' + w + 'px;height:' + h + 'px;';
+      div.innerHTML = buildShipSVG(sh.len, sh.horiz, isPrep && idx === selShipIdx, sh.sunk);
+      boardEl.appendChild(div);
+    });
+  }
+
+  function renderBoards() {
+    const isPrep = phase === 'prep1' || phase === 'prep2';
+    document.getElementById('enemy-wrap').style.display = isPrep ? 'none' : 'block';
+    const mb = document.getElementById('my-board'), eb = document.getElementById('enemy-board');
+    mb.className = isPrep ? 'board' : 'board mini';
+    eb.className = (!isPrep && !busyShot && (mode === 'pvp' || turn === 1)) ? 'board active-target' : 'board';
+    mb.innerHTML = ''; eb.innerHTML = '';
+
+    const myFleet = (phase === 'prep2' || (phase === 'fight' && turn === 2 && mode === 'pvp')) ? ships2 : ships1;
+    const shotsAtMe = (phase === 'fight' && turn === 2 && mode === 'pvp') ? shots1 : shots2;
+
+    for (let r = 0; r !== N; r++) for (let c = 0; c !== N; c++) {
+      let mc = document.createElement('div'); mc.className = 'cell';
+      const sIdx = myFleet.findIndex(sh => sh.cells.some(p => p.r === r && p.c === c));
+      if (sIdx !== -1) { mc.classList.add('ship'); if (isPrep && sIdx === selShipIdx) mc.classList.add('ship-sel'); }
+      if (!isPrep) {
+        const est = shotsAtMe[r][c];
+        if (est === 1) mc.innerHTML = '<div class="splash-ring"></div>';
+        else if (est === 2) {
+          const isSunk = myFleet.some(sh => sh.sunk && sh.cells.some(p => p.r === r && p.c === c));
+          mc.innerHTML = '<div class="blast-mark' + (isSunk ? ' sunk-mark' : '') + '"></div>';
+        }
+      }
+      mb.appendChild(mc);
+    }
+
+    if (isPrep) {
+      drawFleet(mb, myFleet, 34, 2, 6, true);
+      setupPrepDrag(mb, myFleet);
+      return;
+    }
+
+    drawFleet(mb, myFleet, 22, 2, 4, false);
+    const targetFleet = (turn === 1) ? ships2 : ships1;
+    const myShots = (turn === 1) ? shots1 : shots2;
+
+    for (let r = 0; r !== N; r++) for (let c = 0; c !== N; c++) {
+      let ec = document.createElement('div'); ec.className = 'cell';
+      const st = myShots[r][c];
+      if (st === 1) ec.innerHTML = '<div class="splash-ring"></div>';
+      else if (st === 2) {
+        const isSunk = targetFleet.some(sh => sh.sunk && sh.cells.some(p => p.r === r && p.c === c));
+        ec.innerHTML = '<div class="blast-mark' + (isSunk ? ' sunk-mark' : '') + '"></div>';
+      }
+      ec.onclick = () => fireAtEnemy(r, c, ec);
+      eb.appendChild(ec);
+    }
+    drawFleet(eb, targetFleet.filter(sh => sh.sunk), 34, 2, 6, false);
+    document.getElementById('e-left').innerText = targetFleet.filter(sh => !sh.sunk).length;
+  }
+
+  function setupPrepDrag(mb, fleet) {
+    const domCells = mb.querySelectorAll('.cell');
+    const clearG = () => domCells.forEach(x => x.classList.remove('ghost-ok', 'ghost-bad'));
+    const showG = (r, c, sh) => {
+      clearG();
+      const hr = sh.horiz ? r : r - dragOffset, hc = sh.horiz ? c - dragOffset : c;
+      const ok = canPlace(hr, hc, sh.len, sh.horiz, fleet, dragIdx);
+      for (let k = 0; k !== sh.len; k++) {
+        let rr = sh.horiz ? hr : hr + k, cc = sh.horiz ? hc + k : hc;
+        if (rr >= 0 && cc >= 0 && rr < N && cc < N) domCells[rr * N + cc].classList.add(ok ? 'ghost-ok' : 'ghost-bad');
+      }
+      hoverR = hr; hoverC = hc;
+    };
+
+    domCells.forEach((cell, idx) => {
+      const r = Math.floor(idx / N), c = idx % N;
+      cell.onpointerdown = e => {
+        e.preventDefault();
+        const hit = fleet.findIndex(sh => sh.cells.some(p => p.r === r && p.c === c));
+        if (hit === -1) { selShipIdx = -1; renderBoards(); return; }
+        selShipIdx = hit; dragIdx = hit;
+        dragOffset = fleet[hit].cells.findIndex(p => p.r === r && p.c === c);
+        mb.setPointerCapture(e.pointerId); beep(340, 0.05); renderBoards(); showG(r, c, fleet[hit]);
+      };
+    });
+    mb.onpointermove = e => {
+      if (dragIdx === -1) return;
+      const rect = mb.getBoundingClientRect(), step = (rect.width - 12) / N;
+      const c = Math.max(0, Math.min(N - 1, Math.floor((e.clientX - rect.left - 6) / step)));
+      const r = Math.max(0, Math.min(N - 1, Math.floor((e.clientY - rect.top - 6) / step)));
+      showG(r, c, fleet[dragIdx]);
+    };
+    mb.onpointerup = () => {
+      if (dragIdx === -1) return;
+      const sh = fleet[dragIdx];
+      if (hoverR !== -1 && canPlace(hoverR, hoverC, sh.len, sh.horiz, fleet, dragIdx)) {
+        sh.cells = buildCells(hoverR, hoverC, sh.len, sh.horiz); beep(480, 0.07);
+      }
+      dragIdx = -1; hoverR = -1; hoverC = -1; clearG(); renderBoards();
+    };
+  }
+
+  function animateShell(fromBoard, toCell, cb) {
+    const r1 = fromBoard.getBoundingClientRect(), r2 = toCell.getBoundingClientRect();
+    const sh = document.createElement('div'); sh.className = 'shell-fly';
+    sh.style.left = (r1.left + r1.width / 2 - 6) + 'px';
+    sh.style.top = (r1.top + r1.height / 2 - 6) + 'px';
+    document.body.appendChild(sh);
+    void sh.offsetWidth;
+    sh.style.left = (r2.left + r2.width / 2 - 6) + 'px';
+    sh.style.top = (r2.top + r2.height / 2 - 6) + 'px';
+    setTimeout(() => { sh.remove(); cb(); }, 260);
+  }
+  function evaluateShot(r, c, ships, shotsGrid) {
+    for (let i = 0; i !== ships.length; i++) {
+      const sh = ships[i];
+      if (sh.cells.some(p => p.r === r && p.c === c)) {
+        shotsGrid[r][c] = 2;
+        if (sh.cells.every(p => shotsGrid[p.r][p.c] === 2)) {
+          sh.sunk = true;
+          sh.cells.forEach(p => { for (let dr = -1; dr !== 2; dr++) for (let dc = -1; dc !== 2; dc++) { let nr = p.r + dr, nc = p.c + dc; if (shotsGrid[nr] && shotsGrid[nr][nc] === 0) shotsGrid[nr][nc] = 1; } });
+          return 'sunk';
+        }
+        return 'hit';
+      }
+    }
+    shotsGrid[r][c] = 1; return 'miss';
+  }
+
+  function fireAtEnemy(r, c, targetCell) {
+    if (phase !== 'fight' || over || busyShot) return;
+    if (mode === 'bot' && turn !== 1) return;
+    const targetFleet = (turn === 1) ? ships2 : ships1;
+    const myShots = (turn === 1) ? shots1 : shots2;
+    if (myShots[r][c] !== 0) return;
+
+    busyShot = true; beep(320, 0.08);
+    animateShell(document.getElementById('my-board'), targetCell, () => {
+      const res = evaluateShot(r, c, targetFleet, myShots);
+      busyShot = false; renderBoards();
+
+      if (res === 'miss') {
+        beep(210, 0.09);
+        if (mode === 'bot') {
+          turn = 2; setBanner('⏳ ХОД БОТА — жди выстрела...', 'wait');
+          setTimeout(botFire, 480);
+        } else {
+          const nextP = turn === 1 ? 2 : 1;
+          setBanner('💦 Промах! Передача хода...', 'wait');
+          setTimeout(() => showPass('Промах! Передай ход Игроку ' + nextP, 'Нажми «Я готов!», чтобы открыть свой радар.', () => {
+            turn = nextP; setBanner('🎯 ХОД ИГРОКА ' + turn + ' — стреляй!', ''); renderBoards();
+          }), 550);
+        }
+      } else {
+        beep(res === 'sunk' ? 680 : 520, 0.15);
+        setBanner(res === 'sunk' ? '💥 КОРАБЛЬ ПОТОПЛЕН! Стреляй ещё!' : '🔥 ПОПАДАНИЕ! Бонусный выстрел!', '');
+        if (targetFleet.every(sh => sh.sunk)) finishBattle(turn);
+      }
+    });
+  }
+
+  function botFire() {
+    if (over || turn !== 2 || mode !== 'bot') return;
+    let target = null;
+    if (diff !== 'easy') {
+      let wnd = [];
+      for (let r = 0; r !== N; r++) for (let c = 0; c !== N; c++) if (shots2[r][c] === 2 && !ships1.some(sh => sh.sunk && sh.cells.some(p => p.r === r && p.c === c))) wnd.push({ r, c });
+      if (wnd.length !== 0) {
+        let cand = [];
+        wnd.forEach(w => Array.of([-1,0],[1,0],[0,-1],[0,1]).forEach(d => { let nr = w.r + d[0], nc = w.c + d[1]; if (shots2[nr] && shots2[nr][nc] === 0) cand.push({ r: nr, c: nc }); }));
+        if (cand.length !== 0) target = cand[Math.floor(Math.random() * cand.length)];
+      }
+    }
+    if (!target) {
+      let free = [];
+      for (let r = 0; r !== N; r++) for (let c = 0; c !== N; c++) if (shots2[r][c] === 0) { free.push({ r, c }); if (diff === 'hard' && (r + c) % 2 === 0) free.push({ r, c }); }
+      target = free[Math.floor(Math.random() * free.length)];
+    }
+
+    busyShot = true; beep(290, 0.08);
+    const mbCells = document.getElementById('my-board').querySelectorAll('.cell');
+    animateShell(document.getElementById('enemy-board'), mbCells[target.r * N + target.c], () => {
+      const res = evaluateShot(target.r, target.c, ships1, shots2);
+      busyShot = false; renderBoards();
+      if (res === 'miss') {
+        beep(200, 0.08); turn = 1; setBanner('🎯 ТВОЙ ХОД — стреляй по верхнему полю!', ''); renderBoards();
+      } else {
+        beep(160, 0.16, 'sawtooth');
+        setBanner(res === 'sunk' ? '💀 Бот потопил твой корабль! Снова его ход...' : '💥 Бот попал! Он стреляет снова...', 'wait');
+        if (ships1.every(sh => sh.sunk)) finishBattle(2);
+        else setTimeout(botFire, 550);
+      }
+    });
+  }
+
+  function showPass(t, d, cb) {
+    document.getElementById('pass-title').innerText = t; document.getElementById('pass-desc').innerText = d;
+    const ps = document.getElementById('pass-screen'); ps.classList.add('open');
+    document.getElementById('pass-ok').onclick = () => { ps.classList.remove('open'); cb(); };
+  }
+
+  function finishBattle(winner) {
+    over = true;
+    if (mode === 'bot') {
+      if (winner === 1) {
+        wins++; localStorage.setItem('winsBattle', wins); document.getElementById('wins').innerText = wins;
+        document.getElementById('end-ico').innerText = '🏆'; document.getElementById('end-title').innerText = 'Победа в бою!'; document.getElementById('end-desc').innerText = 'Эскадра противника разгромлена!';
+      } else {
+        document.getElementById('end-ico').innerText = '🌊'; document.getElementById('end-title').innerText = 'Флот потоплен'; document.getElementById('end-desc').innerText = 'Бот оказался точнее в этот раз.';
+      }
+    } else {
+      document.getElementById('end-ico').innerText = '🏆'; document.getElementById('end-title').innerText = 'Победил Игрок ' + winner + '!'; document.getElementById('end-desc').innerText = 'Отличная морская дуэль на двоих!';
+    }
+    document.getElementById('end-modal').classList.add('open');
+  }
+
+  function init() {
+    over = false; phase = 'prep1'; turn = 1; selShipIdx = -1; busyShot = false;
+    ships1 = placeFleetRandom(); ships2 = placeFleetRandom();
+    shots1 = Array.from({ length: N }, () => Array(N).fill(0));
+    shots2 = Array.from({ length: N }, () => Array(N).fill(0));
+    document.getElementById('prep-bar').style.display = 'flex';
+    document.getElementById('my-lbl').innerText = mode === 'pvp' ? '🛡️ Флот Игрока 1 (тащи корабли)' : '🛡️ Твоя эскадра (тащи корабли)';
+    setBanner('Перетащи корабли как хочешь и жми «В бой!»', 'prep');
+    renderBoards();
+  }
+
+  document.getElementById('rot-btn').onclick = rotateSelected;
+  document.getElementById('rand-btn').onclick = () => { selShipIdx = -1; if (phase === 'prep1') ships1 = placeFleetRandom(); else ships2 = placeFleetRandom(); beep(360, 0.06); renderBoards(); };
+  document.getElementById('fight-btn').onclick = () => {
+    selShipIdx = -1;
+    if (mode === 'pvp' && phase === 'prep1') {
+      showPass('Игрок 2: расстановка флота', 'Игрок 1 отворачивается, Игрок 2 расставляет корабли!', () => {
+        phase = 'prep2'; document.getElementById('my-lbl').innerText = '🛡️ Флот Игрока 2 (тащи корабли)'; renderBoards();
+      });
+      return;
+    }
+    phase = 'fight'; turn = 1; document.getElementById('prep-bar').style.display = 'none'; document.getElementById('my-lbl').innerText = '🛡️ Твоя эскадра';
+    if (mode === 'pvp') {
+      showPass('Бой начинается! Ход Игрока 1', 'Передай устройство Игроку 1.', () => { setBanner('🎯 ХОД ИГРОКА 1 — стреляй!', ''); renderBoards(); });
+    } else {
+      setBanner('🎯 ТВОЙ ХОД — стреляй по верхнему полю!', ''); renderBoards();
+    }
+  };
+
+  const modeSel = document.getElementById('mode-sel'); modeSel.value = mode; modeSel.onchange = () => { mode = modeSel.value; localStorage.setItem('modeBattle', mode); init(); };
+  const diffSel = document.getElementById('diff-sel'); diffSel.value = diff; diffSel.onchange = () => { diff = diffSel.value; localStorage.setItem('diffBattle', diff); init(); };
+  document.getElementById('reset-btn').onclick = () => { if (confirm('Сбросить победы?')) { wins = 0; localStorage.setItem('winsBattle', 0); document.getElementById('wins').innerText = 0; } };
+  init();
+</script>
+<script src="themes.js"></script>
+</body>
+</html>

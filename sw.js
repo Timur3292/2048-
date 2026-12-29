@@ -1,9 +1,10 @@
-const CACHE_NAME = 'games-portal-v22';
+const CACHE_NAME = 'games-portal-v40';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon2.png',
+  './themes.js',
   './2048.html',
   './minesweeper.html',
   './blockgrid.html',
@@ -16,6 +17,10 @@ const ASSETS = [
   './reversi.html',
   './dropmerge.html',
   './simon.html',
+  './parking.html',
+  './match3.html',
+  './battleship.html',
+  './aim.html',
   './mell_head.png',
   './mell_food.png',
   './mell_bg.jpg',
@@ -25,7 +30,15 @@ const ASSETS = [
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(cache =>
+      Promise.allSettled(
+        ASSETS.map(url =>
+          fetch(url).then(res => {
+            if (res.ok) return cache.put(url, res);
+          }).catch(() => {})
+        )
+      )
+    )
   );
 });
 
@@ -43,3 +56,4 @@ self.addEventListener('fetch', event => {
     caches.match(event.request).then(cached => cached || fetch(event.request))
   );
 });
+
