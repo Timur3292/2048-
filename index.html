@@ -466,74 +466,183 @@
       <path d="M32 8v8M32 48v8M8 32h8M48 32h8" stroke="#feca57" stroke-width="2.5" stroke-linecap="round"/>
     </svg>`;
 
-    GAMES.push(
-      { f: 'parking.html', n: 'Спаси парковку', v: () => gMax(['lvlParking']), t: v => v !== 0 ? 'Уровень: ' + v : 'Разбери пробку' },
-      { f: 'match3.html', n: 'Кристальный каскад', v: () => gMax(['bestMatch3']), t: v => v !== 0 ? 'Рекорд: ' + v : 'Собери 3 в ряд' },
-      { f: 'battleship.html', n: 'Морской бой', v: () => gMax(['winsBattle']), t: v => v !== 0 ? 'Побед: ' + v : 'Бот и на двоих' },
-      { f: 'aim.html', n: 'Охота на мишени', v: () => gMax(['bestAim']), t: v => v !== 0 ? 'Рекорд: ' + v : 'Тир на реакцию' }
-    );
-
-    // Обновляем описание и условие ачивки "Абсолют" под 16 игр
-    const absAch = ACHS.find(a => a.id === 'g5');
-    if (absAch) {
-      absAch.d = 'Рекорды во всех 16 играх';
-      absAch.c = 1000;
-      absAch.x = 400;
+    if (GAMES.length === 12) {
+      GAMES.push(
+        { f: 'parking.html', n: 'Спаси парковку', v: () => gMax(['lvlParking']), t: v => v !== 0 ? 'Уровень: ' + v : 'Разбери пробку' },
+        { f: 'match3.html', n: 'Кристальный каскад', v: () => gMax(['bestMatch3']), t: v => v !== 0 ? 'Рекорд: ' + v : 'Собери 3 в ряд' },
+        { f: 'battleship.html', n: 'Морской бой', v: () => gMax(['winsBattle']), t: v => v !== 0 ? 'Побед: ' + v : 'Бот и на двоих' },
+        { f: 'aim.html', n: 'Охота на мишени', v: () => gMax(['bestAim']), t: v => v !== 0 ? 'Рекорд: ' + v : 'Тир на реакцию' }
+      );
     }
 
-    // Добавляем 16 достижений по новым играм
-    const NEW_RULES = [
-      [12, 'Парковка', [2, 5, 10, 20], 'ур.'],
-      [13, 'Кристаллы', [300, 900, 2000, 4000], 'очков'],
-      [14, 'Морской бой', [1, 3, 8, 15], 'побед'],
-      [15, 'Мишени', [200, 600, 1200, 2200], 'очков']
+    // 1. Полностью пересобираем 61 хардкорную ачивку (чтобы хватало на несколько недель игры!)
+    ACHS.length = 0;
+    ACHS.push(
+      { id: 'g1', t: 'Первый шаг', d: 'Поставь рекорд в любой игре', c: 80, x: 60, ok: () => GAMES.some(g => g.v() !== 0) },
+      { id: 'g2', t: 'Любопытный', d: 'Рекорды в 5 разных играх', c: 150, x: 120, ok: () => GAMES.filter(g => g.v() !== 0).length >= 5 },
+      { id: 'g3', t: 'Универсал', d: 'Рекорды в 10 разных играх', c: 300, x: 240, ok: () => GAMES.filter(g => g.v() !== 0).length >= 10 },
+      { id: 'g4', t: 'Коллекционер', d: 'Рекорды в 14 разных играх', c: 550, x: 400, ok: () => GAMES.filter(g => g.v() !== 0).length >= 14 },
+      { id: 'g5', t: 'Абсолют портала', d: 'Рекорды во всех 16 играх!', c: 1200, x: 800, ok: () => GAMES.every(g => g.v() !== 0) },
+      { id: 'g6', t: 'Копилка', d: 'Накопи 1500 монет на балансе', c: 200, x: 150, ok: () => getC() >= 1500 },
+      { id: 'g7', t: 'Магнат портала', d: 'Накопи 5000 монет на балансе', c: 600, x: 450, ok: () => getC() >= 5000 }
+    );
+
+    const HARD_RULES = [
+      [0, '2048', Array.of(1024, 2048, 4096, 8192), 'очков', 0],
+      [1, 'Сапёр', Array.of(90, 45, 22), 'сек.', 1],
+      [2, 'Тетра-блоки', Array.of(500, 1200, 2500, 5000), 'очков', 0],
+      [3, 'Найди пару', Array.of(26, 18, 12), 'ходов', 1],
+      [4, '4 в ряд', Array.of(3, 10, 25), 'побед', 0],
+      [5, 'Захват клеток', Array.of(3, 10, 25), 'побед', 0],
+      [6, 'Змейка', Array.of(20, 45, 80, 150), 'очков', 0],
+      [7, 'Мега-крестики', Array.of(3, 10, 25), 'побед', 0],
+      [8, 'Цветные колбы', Array.of(5, 15, 30, 50), 'ур.', 0],
+      [9, 'Реверси', Array.of(3, 10, 25), 'побед', 0],
+      [10, 'Падающие числа', Array.of(1000, 3000, 7000, 15000), 'очков', 0],
+      [11, 'Звуковая память', Array.of(6, 11, 16, 22), 'раунд', 0],
+      [12, 'Парковка', Array.of(5, 15, 30, 50), 'ур.', 0],
+      [13, 'Кристаллы', Array.of(800, 2000, 4000, 7500), 'очков', 0],
+      [14, 'Морской бой', Array.of(3, 10, 20, 35), 'побед', 0],
+      [15, 'Мишени', Array.of(500, 1100, 1800, 2800), 'очков', 0]
     ];
-    NEW_RULES.forEach(([gi, nm, arr, unit]) => arr.forEach((val, idx) => {
+
+    HARD_RULES.forEach(([gi, nm, arr, unit, isMin]) => arr.forEach((val, idx) => {
       ACHS.push({
-        id: 'nr_' + gi + '_' + idx,
+        id: 'hr_' + gi + '_' + idx,
         t: nm + ' • Ранг ' + (idx + 1),
-        d: 'Набери ' + val + ' ' + unit,
-        c: 100 + idx * 75,
-        x: 50 + idx * 25,
-        ok: () => { let cur = GAMES[gi].v(); return cur !== 0 && Math.max(cur, val) === cur; }
+        d: (isMin ? 'Пройди за ≤ ' : 'Набери ') + val + ' ' + unit,
+        c: 120 + idx * 90,
+        x: 90 + idx * 65,
+        ok: () => {
+          let cur = GAMES[gi].v();
+          return cur !== 0 && (isMin ? Math.min(cur, val) === cur : Math.max(cur, val) === cur);
+        }
       });
     }));
 
-    // Балансируем цены стилей так, чтобы все 14 платных стилей стоили ~12 200 монет (3/4 от всех наград за 16 игр)
     const BALANCED_PRICES = Array.of(0, 0, 300, 400, 450, 550, 650, 750, 800, 850, 950, 1050, 1200, 1400, 1600, 1800);
     SKINS.forEach((s, i) => { if (BALANCED_PRICES[i] !== undefined) s.p = BALANCED_PRICES[i]; });
+    // 2. Единый точный расчёт опыта и уровня (шаг 220 XP за уровень, максимум 40 уровней)
+    const STEP_XP = 220;
 
-    // Балансируем шаг опыта: 95 XP за уровень (вместо 60 XP) под 16 игр
-    const STEP_XP = 95;
+    function calcHardXP() {
+      let xp = parseInt(localStorage.getItem('portalBonusXP')) || 0;
+      GAMES.forEach((g, idx) => {
+        let v = g.v();
+        if (v !== 0) {
+          // Для игр на время/ходы (Сапёр и Найди пару) даём фиксированный бонус за рекорд, для остальных — пропорционально рекорду
+          if (idx === 1 || idx === 3) xp += 110;
+          else xp += 30 + Math.min(240, Math.floor(v / 12));
+        }
+      });
+      return xp;
+    }
+
+    function getCurrentBPLevel() {
+      const xp = calcHardXP();
+      return Math.min(40, Math.floor(xp / STEP_XP) + 1);
+    }
+
     window.updateUI = function() {
       document.getElementById('coins').innerText = getC();
       document.getElementById('badge').innerText = localStorage.getItem('portalTitle') || 'Новичок';
-      const xp = getXP(), lvl = Math.min(40, Math.floor(xp / STEP_XP) + 1), cur = xp % STEP_XP;
+
+      const xp = calcHardXP();
+      const lvl = getCurrentBPLevel();
+      const cur = xp % STEP_XP;
+
       document.getElementById('bp-lvl').innerText = 'УР. ' + lvl;
-      document.getElementById('bp-fill').style.width = (lvl === 40 ? 100 : Math.round(cur / STEP_XP * 100)) + '%';
+      document.getElementById('bp-fill').style.width = (lvl === 40 ? 100 : Math.round((cur / STEP_XP) * 100)) + '%';
       document.getElementById('bp-xp').innerText = lvl === 40 ? 'MAX' : (cur + ' / ' + STEP_XP + ' XP');
 
       const cA = JSON.parse(localStorage.getItem('claimedAch') || '[]');
       document.getElementById('ach-dot').classList.toggle('show', ACHS.some(a => a.ok() && !cA.includes(a.id)));
+
       const cB = JSON.parse(localStorage.getItem('claimedBP') || '[]');
-      document.getElementById('bp-dot').classList.toggle('show', BP.some(r => Math.max(lvl, r.l) === lvl && !cB.includes(r.l)));
+      document.getElementById('bp-dot').classList.toggle('show', BP.some(r => lvl >= r.l && !cB.includes(r.l)));
     };
 
     window.openBP = function() {
-      const l = document.getElementById('l-bp'), lvl = Math.min(40, Math.floor(getXP() / STEP_XP) + 1), cl = JSON.parse(localStorage.getItem('claimedBP') || '[]');
+      const l = document.getElementById('l-bp');
+      const lvl = getCurrentBPLevel();
+      const cl = JSON.parse(localStorage.getItem('claimedBP') || '[]');
       l.innerHTML = '';
+
       BP.forEach(r => {
-        const ok = Math.max(lvl, r.l) === lvl, dn = cl.includes(r.l);
-        const row = document.createElement('div'); row.className = 'item';
+        const canClaim = (lvl >= r.l) && !cl.includes(r.l);
+        const alreadyDone = cl.includes(r.l);
+
+        const row = document.createElement('div');
+        row.className = 'item';
         row.innerHTML = '<div><div class="i-t">Ур. ' + r.l + ' • ' + r.t + '</div><div class="i-d">' + r.d + '</div></div>';
-        const b = document.createElement('button'); b.className = 'act-btn' + (dn ? ' eq' : '');
-        b.innerText = dn ? 'Получено ✓' : (ok ? 'Забрать' : 'Ур. ' + r.l); b.disabled = !ok || dn;
-        b.onclick = () => { cl.push(r.l); localStorage.setItem('claimedBP', JSON.stringify(cl)); if (r.c) addC(r.c); if (r.b) localStorage.setItem('portalTitle', r.b); updateUI(); openBP(); };
-        row.appendChild(b); l.appendChild(row);
+
+        const b = document.createElement('button');
+        b.className = 'act-btn' + (alreadyDone ? ' eq' : '');
+        b.innerText = alreadyDone ? 'Получено ✓' : (canClaim ? 'Забрать' : 'Ур. ' + r.l);
+        b.disabled = !canClaim;
+
+        b.onclick = () => {
+          if (b.disabled) return;
+          b.disabled = true; // Защита от двойного клика
+          const freshClaimed = JSON.parse(localStorage.getItem('claimedBP') || '[]');
+          if (!freshClaimed.includes(r.l)) {
+            freshClaimed.push(r.l);
+            localStorage.setItem('claimedBP', JSON.stringify(freshClaimed));
+            if (r.c) addC(r.c);
+            if (r.b) localStorage.setItem('portalTitle', r.b);
+          }
+          updateUI();
+          openBP();
+        };
+        row.appendChild(b);
+        l.appendChild(row);
       });
-      guide(l, 'g_bp', '🎟️ Боевой пропуск', 'Играй во все 16 игр и ставь рекорды — за это капает опыт (XP). Открывай уровни и забирай монеты и статусы!');
+
+      guide(l, 'g_bp', '🎟️ Боевой пропуск', 'Ставь высокие рекорды в играх и выполняй сложные достижения — за это начисляется опыт (XP). Открывай 40 уровней и забирай награды!');
       document.getElementById('m-bp').classList.add('open');
     };
+
+    window.openAch = function() {
+      const l = document.getElementById('l-ach');
+      const cl = JSON.parse(localStorage.getItem('claimedAch') || '[]');
+      l.innerHTML = '';
+
+      ACHS.forEach(a => {
+        const canClaim = a.ok() && !cl.includes(a.id);
+        const alreadyDone = cl.includes(a.id);
+
+        const row = document.createElement('div');
+        row.className = 'item';
+        row.innerHTML = '<div><div class="i-t">' + a.t + '</div><div class="i-d">' + a.d + ' (+' + a.c + ' 🪙)</div></div>';
+
+        const b = document.createElement('button');
+        b.className = 'act-btn' + (alreadyDone ? ' eq' : '');
+        b.innerText = alreadyDone ? 'Готово ✓' : (canClaim ? 'Забрать!' : 'В пути');
+        b.disabled = !canClaim;
+
+        b.onclick = () => {
+          if (b.disabled) return;
+          b.disabled = true;
+          const freshClaimed = JSON.parse(localStorage.getItem('claimedAch') || '[]');
+          if (!freshClaimed.includes(a.id)) {
+            freshClaimed.push(a.id);
+            localStorage.setItem('claimedAch', JSON.stringify(freshClaimed));
+            localStorage.setItem('portalBonusXP', (parseInt(localStorage.getItem('portalBonusXP')) || 0) + a.x);
+            addC(a.c);
+          }
+          openAch();
+        };
+        row.appendChild(b);
+        l.appendChild(row);
+      });
+
+      guide(l, 'g_ach', '🏆 Достижения', 'Выполняй испытания в играх и забирай монеты и опыт!');
+      document.getElementById('m-ach').classList.add('open');
+    };
+
+    document.getElementById('bp-btn').onclick = window.openBP;
+    document.getElementById('bp-bar').onclick = window.openBP;
+    document.getElementById('ach-btn').onclick = window.openAch;
 
     const achH2 = document.querySelector('#m-ach h2');
     if (achH2) achH2.innerText = '🏆 Достижения (' + ACHS.length + ')';
