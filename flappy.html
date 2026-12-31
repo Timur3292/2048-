@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Flappy Bird</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; font-family: 'Segoe UI', Arial, sans-serif; user-select: none; }
+    body { background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; animation: pageIn 0.35s ease forwards; }
+    body.page-out { opacity: 0 !important; transform: scale(0.95); transition: 0.22s; pointer-events: none; }
+    @keyframes pageIn { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: scale(1); } }
+    .header, .controls { display: flex; justify-content: space-between; align-items: center; width: 344px; margin-bottom: 10px; position: relative; z-index: 50; }
+    h1 { font-size: 28px; color: #776e65; margin: 0; }
+    .scores, .btns { display: flex; gap: 6px; }
+    .score-box { background: #bbada0; color: #fff; padding: 6px 10px; border-radius: 10px; text-align: center; font-weight: bold; min-width: 56px; }
+    .score-title { font-size: 10px; color: #eee4da; }
+    .score-val { font-size: 17px; }
+    button { background: #8f7a66; color: #f9f6f2; border: none; padding: 8px 11px; font-size: 14px; font-weight: bold; border-radius: 10px; cursor: pointer; }
+
+    .board-wrap { background: #2f3542; padding: 8px; border-radius: 18px; position: relative; z-index: 10; box-shadow: 0 14px 32px rgba(0,0,0,0.35); border: 2px solid #57606f; }
+    canvas { display: block; border-radius: 12px; cursor: pointer; }
+
+    .bg-floats, .scene { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+    .bg-float { position: absolute; bottom: -60px; opacity: 0.16; animation: floatUp 20s linear infinite; }
+    @keyframes floatUp { to { transform: translateY(-115vh) rotate(360deg); } }
+    @keyframes fall { to { transform: translateY(108vh) rotate(360deg); } }
+    .modal-bg, .end-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 9999; }
+    .modal-bg.open, .end-bg.open { display: flex; }
+    .modal, .end-card { background: #faf8ef; color: #776e65; padding: 20px; border-radius: 16px; width: 280px; }
+    .modal h2 { margin: 0 0 14px; font-size: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .opt-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: bold; }
+    .modal select, .opt-btn { background: #8f7a66; color: #fff; border: none; padding: 7px 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .danger { background: #d9534f !important; width: 100%; margin-top: 8px; padding: 9px; }
+    .end-card { text-align: center; } .end-btns { display: flex; gap: 10px; margin-top: 15px; } .end-btns button { flex: 1; padding: 10px; }
+  </style>
+</head>
+<body>
+<div class="bg-floats" id="floats"></div>
+<div class="scene" id="scene"></div>
+<div class="header">
+  <h1>Flappy Bird</h1>
+  <div class="scores">
+    <div class="score-box"><div class="score-title">СЧЁТ</div><div class="score-val" id="sc">0</div></div>
+    <div class="score-box"><div class="score-title">РЕКОРД</div><div class="score-val" id="best">0</div></div>
+  </div>
+</div>
+<div class="controls">
+  <div class="btns"><button id="home-btn">🏠</button><button id="menu-btn">⚙️</button><button id="sound-btn">🔊</button></div>
+  <button id="restart-btn">Заново</button>
+</div>
+<div class="board-wrap"><canvas id="cv" width="324" height="430"></canvas></div>
+
+<div class="modal-bg" id="menu-modal"><div class="modal">
+  <h2>Настройки <button class="opt-btn" id="close-menu">✕</button></h2>
+  <div class="opt-row"><span>Сложность</span><select id="diff-sel">
+    <option value="easy">Лёгкая</option>
+    <option value="norm" selected>Обычная</option>
+    <option value="hard">Сложная</option>
+  </select></div>
+  <div class="opt-row"><span>Стиль игры</span><select id="skin-sel"></select></div>
+  <button class="opt-btn danger" id="reset-btn">Сбросить рекорд</button>
+</div></div>
+
+<div class="end-bg" id="end-modal"><div class="end-card">
+  <div style="font-size:44px;margin-bottom:8px;">🐦</div><h2 style="margin:0 0 8px;">Столкновение!</h2>
+  <p style="margin:0;font-size:15px;" id="end-desc"></p>
+  <div class="end-btns"><button style="background:#bbada0;" id="end-home">🏠 В меню</button><button id="end-again">🔄 Ещё раз</button></div>
+</div></div>
+<script>
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, GND = 46, PIPE_W = 52, BIRD_R = 14;
+
+  let diff = localStorage.getItem('diffFlappy') || 'norm';
+  let best = parseInt(localStorage.getItem('bestFlappy')) || 0;
+  let soundOn = localStorage.getItem('globalSound') !== '0', actx = null;
+  document.getElementById('best').innerText = best;
+  if (!soundOn) document.getElementById('sound-btn').innerText = '🔇';
+
+  const mellImg = new Image(); mellImg.src = 'mell_head.png';
+  let bird = {}, pipes = new Array(), clouds = new Array(), parts = new Array();
+  let sc = 0, groundX = 0, shake = 0, state = 'ready', rafId = null, lastTime = 0, wingTick = 0;
+
+  function getFlappyTheme() {
+    const cs = getComputedStyle(document.body);
+    if (!document.body.classList.contains('custom-theme')) {
+      return { skyTop: '#38bdf8', skyBot: '#bae6fd', pipe: '#22c55e', pipeDark: '#15803d', pipeRim: '#86efac', bird: '#facc15', gnd: '#eab308', grass: '#16a34a' };
+    }
+    const panel = cs.getPropertyValue('--t-panel').trim() || '#1e293b';
+    const btn = cs.getPropertyValue('--t-btn').trim() || '#334155';
+    const brd = cs.getPropertyValue('--t-brd').trim();
+    const txt = cs.getPropertyValue('--t-txt').trim() || '#38bdf8';
+    const acc = (brd && brd !== 'transparent') ? brd : txt;
+    return { skyTop: panel, skyBot: '#0f172a', pipe: btn, pipeDark: panel, pipeRim: acc, bird: acc, gnd: panel, grass: acc };
+  }
+
+  function beep(f, d, type = 'triangle') {
+    if (!soundOn) return;
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    let o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.11, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  }
+
+  function addBurst(x, y, col, n) {
+    for (let i = 0; i !== n; i++) {
+      let a = Math.random() * Math.PI * 2, sp = 1.2 + Math.random() * 3.2;
+      parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, col, sz: 2.5 + Math.random() * 2.5 });
+    }
+  }
+
+  function spawnPipe(x) {
+    const gapH = diff === 'easy' ? 128 : (diff === 'norm' ? 110 : 96);
+    const minTop = 48;
+    const maxTop = H - GND - gapH - 48;
+    const topH = Math.floor(minTop + Math.random() * (maxTop - minTop));
+    pipes.push({ x, topH, gapH, passed: false });
+  }
+
+  function flap() {
+    if (state === 'over') return;
+    if (state === 'ready') {
+      state = 'play';
+      spawnPipe(W + 60);
+      spawnPipe(W + 250);
+    }
+    bird.vy = diff === 'easy' ? -6.1 : (diff === 'norm' ? -6.4 : -6.7);
+    wingTick = 1;
+    beep(460, 0.08);
+    addBurst(bird.x - 8, bird.y + 4, '#ffffff', 5);
+  }
+
+  function crash() {
+    if (state === 'over') return;
+    state = 'over';
+    shake = 12;
+    beep(140, 0.28, 'sawtooth');
+    addBurst(bird.x, bird.y, '#ff4757', 24);
+    document.getElementById('end-desc').innerText = 'Пройдено труб: ' + sc;
+    setTimeout(() => document.getElementById('end-modal').classList.add('open'), 380);
+  }
+
+  function update(dt) {
+    if (shake > 0) shake *= Math.pow(0.85, dt);
+    if (wingTick > 0) wingTick = Math.max(0, wingTick - 0.12 * dt);
+
+    const spd = diff === 'easy' ? 2.1 : (diff === 'norm' ? 2.5 : 3.0);
+    const grav = diff === 'easy' ? 0.30 : (diff === 'norm' ? 0.34 : 0.38);
+
+    clouds.forEach(c => {
+      c.x -= c.spd * dt;
+      if (c.x < -60) c.x = W + 60;
+    });
+
+    if (state === 'ready') {
+      bird.y = (H - GND) * 0.46 + Math.sin(performance.now() * 0.006) * 6;
+      groundX = (groundX - spd * dt) % 24;
+    } else if (state === 'play') {
+      groundX = (groundX - spd * dt) % 24;
+      bird.vy += grav * dt;
+      bird.y += bird.vy * dt;
+      bird.rot = Math.max(-0.45, Math.min(1.25, bird.vy * 0.085));
+
+      if (bird.y - BIRD_R < 0) { bird.y = BIRD_R; bird.vy = 0; }
+      if (bird.y + BIRD_R >= H - GND) { bird.y = H - GND - BIRD_R; crash(); }
+
+      pipes.forEach(p => {
+        p.x -= spd * dt;
+        if (!p.passed && p.x + PIPE_W / 2 < bird.x) {
+          p.passed = true;
+          sc++;
+          document.getElementById('sc').innerText = sc;
+          if (sc > best) { best = sc; localStorage.setItem('bestFlappy', best); document.getElementById('best').innerText = best; }
+          beep(680, 0.09);
+          addBurst(bird.x, bird.y - 16, '#ffd700', 8);
+        }
+
+        const hitX = (bird.x + BIRD_R - 3 > p.x) && (bird.x - BIRD_R + 3 < p.x + PIPE_W);
+        const hitY = (bird.y - BIRD_R + 3 < p.topH) || (bird.y + BIRD_R - 3 > p.topH + p.gapH);
+        if (hitX && hitY) crash();
+      });
+
+      if (pipes.length !== 0 && pipes[pipes.length - 1].x < W - 190) spawnPipe(W + 20);
+      pipes = pipes.filter(p => p.x + PIPE_W > -20);
+    }
+
+    parts.forEach(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= 0.04 * dt; });
+    parts = parts.filter(pt => pt.life > 0);
+  }
+  function draw() {
+    ctx.globalAlpha = 1;
+    const ft = getFlappyTheme();
+    const sky = ctx.createLinearGradient(0, 0, 0, H - GND);
+    sky.addColorStop(0, ft.skyTop);
+    sky.addColorStop(1, ft.skyBot);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H - GND);
+
+    ctx.save();
+    if (shake > 0.3) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+    clouds.forEach(c => {
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+      ctx.arc(c.x + c.r * 0.8, c.y - 4, c.r * 0.75, 0, Math.PI * 2);
+      ctx.arc(c.x + c.r * 1.5, c.y, c.r * 0.8, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    pipes.forEach(p => {
+      const botY = p.topH + p.gapH;
+      const botH = H - GND - botY;
+
+      ctx.fillStyle = ft.pipe;
+      ctx.fillRect(p.x, 0, PIPE_W, p.topH);
+      ctx.fillStyle = ft.pipeRim;
+      ctx.fillRect(p.x + 5, 0, 6, p.topH);
+      ctx.strokeStyle = ft.pipeDark; ctx.lineWidth = 2;
+      ctx.strokeRect(p.x, -2, PIPE_W, p.topH + 2);
+      ctx.fillStyle = ft.pipe;
+      ctx.fillRect(p.x - 4, p.topH - 20, PIPE_W + 8, 20);
+      ctx.strokeRect(p.x - 4, p.topH - 20, PIPE_W + 8, 20);
+
+      ctx.fillStyle = ft.pipe;
+      ctx.fillRect(p.x, botY, PIPE_W, botH);
+      ctx.fillStyle = ft.pipeRim;
+      ctx.fillRect(p.x + 5, botY, 6, botH);
+      ctx.strokeRect(p.x, botY, PIPE_W, botH + 2);
+      ctx.fillStyle = ft.pipe;
+      ctx.fillRect(p.x - 4, botY, PIPE_W + 8, 20);
+      ctx.strokeRect(p.x - 4, botY, PIPE_W + 8, 20);
+    });
+
+    ctx.fillStyle = ft.gnd;
+    ctx.fillRect(0, H - GND, W, GND);
+    ctx.fillStyle = ft.grass;
+    ctx.fillRect(0, H - GND, W, 12);
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    for (let gx = groundX; gx < W + 24; gx += 24) {
+      ctx.beginPath();
+      ctx.moveTo(gx, H - GND); ctx.lineTo(gx + 12, H - GND); ctx.lineTo(gx + 6, H - GND + 12); ctx.lineTo(gx - 6, H - GND + 12);
+      ctx.fill();
+    }
+
+    ctx.save();
+    ctx.translate(bird.x, bird.y);
+    ctx.rotate(bird.rot);
+
+    const isMell = (localStorage.getItem('globalSkin') || '') === 'theme-mell';
+    if (isMell && mellImg.complete && mellImg.naturalWidth !== 0) {
+      ctx.beginPath(); ctx.arc(0, 0, BIRD_R + 2, 0, Math.PI * 2);
+      ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffd700'; ctx.stroke(); ctx.clip();
+      ctx.drawImage(mellImg, -BIRD_R - 2, -BIRD_R - 2, (BIRD_R + 2) * 2, (BIRD_R + 2) * 2);
+    } else {
+      ctx.fillStyle = '#ea580c';
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-12, -2); ctx.lineTo(-21, -7); ctx.lineTo(-18, 0);
+      ctx.lineTo(-22, 5); ctx.lineTo(-12, 4); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      const bodyGrad = ctx.createRadialGradient(-3, -5, 2, 0, 0, BIRD_R + 3);
+      bodyGrad.addColorStop(0, '#fffbeb');
+      bodyGrad.addColorStop(0.35, ft.bird);
+      bodyGrad.addColorStop(1, '#d97706');
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath(); ctx.ellipse(0, 0, BIRD_R + 2, BIRD_R - 1, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath(); ctx.ellipse(2, 6, 9, 4.5, -0.1, 0, Math.PI); ctx.fill();
+
+      ctx.fillStyle = ft.bird;
+      ctx.beginPath();
+      ctx.moveTo(-2, -12); ctx.quadraticCurveTo(-6, -20, 2, -17);
+      ctx.quadraticCurveTo(5, -21, 6, -12); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(6, -4, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(7.5, -4, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(8.3, -5, 0.9, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.45)';
+      ctx.beginPath(); ctx.ellipse(5, 3, 3.2, 2, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.moveTo(11, -2); ctx.lineTo(21, 1.5); ctx.lineTo(11, 2.5); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath(); ctx.moveTo(11, 2.5); ctx.lineTo(19, 3); ctx.lineTo(11, 6.5); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      ctx.save();
+      ctx.translate(-3, 1);
+      ctx.rotate(-wingTick * 0.65);
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath(); ctx.ellipse(0, 1, 7.5, 4.8, -0.15, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+    parts.forEach(pt => {
+      ctx.globalAlpha = Math.max(0, pt.life);
+      ctx.fillStyle = pt.col;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.sz, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    if (state === 'ready') {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 18px Segoe UI, Arial'; ctx.textAlign = 'center';
+      ctx.fillText('Нажми, чтобы взлететь! 🐦', W / 2, H / 2 - 36);
+    }
+  }
+
+  function loop(ts) {
+    if (!lastTime) lastTime = ts;
+    const dt = Math.min(2.2, (ts - lastTime) / 16.67);
+    lastTime = ts;
+    update(dt); draw();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function init() {
+    cancelAnimationFrame(rafId);
+    lastTime = 0; sc = 0; groundX = 0; shake = 0; wingTick = 0; state = 'ready';
+    pipes = new Array(); parts = new Array();
+    clouds = Array.from({ length: 4 }, (_, i) => ({ x: i * 95 + 30, y: 45 + (i % 2) * 45, r: 16 + (i % 3) * 4, spd: 0.35 + (i % 2) * 0.2 }));
+    bird = { x: 86, y: (H - GND) * 0.46, vy: 0, rot: 0 };
+    document.getElementById('sc').innerText = 0;
+    rafId = requestAnimationFrame(loop);
+  }
+
+  cv.onpointerdown = e => { e.preventDefault(); flap(); };
+  window.onkeydown = e => { if ((e.code === 'Space' || e.code === 'ArrowUp') && !e.repeat) { e.preventDefault(); flap(); } };
+
+  const diffSel = document.getElementById('diff-sel'); diffSel.value = diff;
+  diffSel.onchange = () => { diff = diffSel.value; localStorage.setItem('diffFlappy', diff); init(); };
+  document.getElementById('reset-btn').onclick = () => { if (confirm('Сбросить рекорд?')) { best = 0; localStorage.setItem('bestFlappy', 0); document.getElementById('best').innerText = 0; } };
+
+  document.getElementById('home-btn').onclick = () => location.href = 'index.html';
+  document.getElementById('end-home').onclick = () => location.href = 'index.html';
+  document.getElementById('menu-btn').onclick = () => document.getElementById('menu-modal').classList.add('open');
+  document.getElementById('close-menu').onclick = () => document.getElementById('menu-modal').classList.remove('open');
+  document.getElementById('restart-btn').onclick = () => init();
+  document.getElementById('end-again').onclick = () => { document.getElementById('end-modal').classList.remove('open'); init(); };
+  document.getElementById('sound-btn').onclick = function() {
+    soundOn = !soundOn; localStorage.setItem('globalSound', soundOn ? '1' : '0'); this.innerText = soundOn ? '🔊' : '🔇';
+  };
+
+  init();
+</script>
+<script src="themes.js"></script>
+</body>
+</html>

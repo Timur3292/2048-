@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Уголки</title>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; font-family: 'Segoe UI', Arial, sans-serif; user-select: none; }
+    body { background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; animation: pageIn 0.35s ease forwards; }
+    body.page-out { opacity: 0 !important; transform: scale(0.95); transition: 0.22s; pointer-events: none; }
+    @keyframes pageIn { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: scale(1); } }
+    .header, .controls { display: flex; justify-content: space-between; align-items: center; width: 344px; margin-bottom: 10px; position: relative; z-index: 50; }
+    h1 { font-size: 30px; color: #776e65; margin: 0; }
+    .scores, .btns { display: flex; gap: 6px; }
+    .score-box { background: #bbada0; color: #fff; padding: 6px 10px; border-radius: 10px; text-align: center; font-weight: bold; min-width: 56px; }
+    .score-title { font-size: 10px; color: #eee4da; }
+    .score-val { font-size: 17px; }
+    button { background: #8f7a66; color: #f9f6f2; border: none; padding: 8px 11px; font-size: 14px; font-weight: bold; border-radius: 10px; cursor: pointer; }
+    .turn-banner { font-size: 14px; font-weight: 800; color: #776e65; margin-bottom: 8px; text-align: center; width: 344px; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 28px; }
+    .end-turn-btn { background: #10ac84 !important; padding: 5px 10px !important; font-size: 12px !important; display: none; }
+
+    .board-wrap { background: #5d4037; padding: 10px; border-radius: 16px; position: relative; z-index: 10; box-shadow: 0 14px 32px rgba(0,0,0,0.32); border: 2px solid #3e2723; }
+    .board { display: grid; grid-template-columns: repeat(8, 39px); grid-template-rows: repeat(8, 39px); border-radius: 8px; overflow: hidden; }
+    .sq { width: 39px; height: 39px; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; }
+    .sq.light { background: #f0d9b5; }
+    .sq.dark { background: #b58863; }
+    .sq.home1 { box-shadow: inset 0 0 0 2.5px rgba(46, 213, 115, 0.55); }
+    .sq.home2 { box-shadow: inset 0 0 0 2.5px rgba(255, 71, 87, 0.55); }
+    .sq.hint::after { content: ''; width: 13px; height: 13px; border-radius: 50%; background: rgba(46, 213, 115, 0.9); box-shadow: 0 0 8px #2ed573; pointer-events: none; }
+    .sq.jump-hint::after { content: ''; width: 15px; height: 15px; border-radius: 50%; background: rgba(255, 215, 0, 0.95); box-shadow: 0 0 10px #ffd700; pointer-events: none; }
+
+    .piece { width: 30px; height: 30px; border-radius: 50%; transition: transform 0.14s ease; pointer-events: none; }
+    .piece.p1 { background: radial-gradient(circle at 35% 35%, #2ed573, #10ac84); border: 2px solid #fff; box-shadow: 0 4px 0 #0a6b52, 0 6px 8px rgba(0,0,0,0.35); }
+    .piece.p2 { background: radial-gradient(circle at 35% 35%, #ff6b81, #ff4757); border: 2px solid #fff; box-shadow: 0 4px 0 #b33939, 0 6px 8px rgba(0,0,0,0.4); }
+    .piece.sel { transform: scale(1.18) translateY(-2px); box-shadow: 0 0 14px #ffd700, 0 5px 0 rgba(0,0,0,0.4) !important; }
+    .slide-ghost { position: fixed; width: 30px; height: 30px; border-radius: 50%; pointer-events: none; z-index: 11000; transition: left 0.22s cubic-bezier(0.22,1,0.36,1), top 0.22s cubic-bezier(0.22,1,0.36,1), transform 0.22s ease; }
+
+    .bg-floats, .scene { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+    .bg-float { position: absolute; bottom: -60px; opacity: 0.16; animation: floatUp 20s linear infinite; }
+    @keyframes floatUp { to { transform: translateY(-115vh) rotate(360deg); } }
+    @keyframes fall { to { transform: translateY(108vh) rotate(360deg); } }
+    .modal-bg, .end-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 9999; }
+    .modal-bg.open, .end-bg.open { display: flex; }
+    .modal, .end-card { background: #faf8ef; color: #776e65; padding: 20px; border-radius: 16px; width: 280px; }
+    .modal h2 { margin: 0 0 14px; font-size: 20px; display: flex; justify-content: space-between; align-items: center; }
+    .opt-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 14px; font-weight: bold; }
+    .modal select, .opt-btn { background: #8f7a66; color: #fff; border: none; padding: 7px 10px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .danger { background: #d9534f !important; width: 100%; margin-top: 8px; padding: 9px; }
+    .end-card { text-align: center; } .end-btns { display: flex; gap: 10px; margin-top: 15px; } .end-btns button { flex: 1; padding: 10px; }
+  </style>
+</head>
+<body>
+<div class="bg-floats" id="floats"></div>
+<div class="scene" id="scene"></div>
+<div class="header">
+  <h1>Уголки</h1>
+  <div class="scores">
+    <div class="score-box"><div class="score-title">В ДОМЕ</div><div class="score-val" id="home-cnt">0 / 9</div></div>
+    <div class="score-box"><div class="score-title">ПОБЕД</div><div class="score-val" id="wins">0</div></div>
+  </div>
+</div>
+<div class="controls">
+  <div class="btns"><button id="home-btn">🏠</button><button id="menu-btn">⚙️</button><button id="sound-btn">🔊</button></div>
+  <button id="restart-btn">Заново</button>
+</div>
+<div class="turn-banner"><span id="turn-txt">Твой ход (зелёные)</span><button class="end-turn-btn" id="done-btn">✅ Завершить</button></div>
+<div class="board-wrap"><div class="board" id="board"></div></div>
+
+<div class="modal-bg" id="menu-modal"><div class="modal">
+  <h2>Настройки <button class="opt-btn" id="close-menu">✕</button></h2>
+  <div class="opt-row"><span>Режим игры</span><select id="mode-sel">
+    <option value="bot" selected>Против бота 🤖</option>
+    <option value="pvp">На двоих 👥</option>
+  </select></div>
+  <div class="opt-row"><span>Сложность бота</span><select id="diff-sel">
+    <option value="easy">Лёгкая</option>
+    <option value="norm" selected>Обычная</option>
+    <option value="hard">Сложная</option>
+  </select></div>
+  <div class="opt-row"><span>Стиль игры</span><select id="skin-sel"></select></div>
+  <button class="opt-btn danger" id="reset-btn">Сбросить победы</button>
+</div></div>
+
+<div class="end-bg" id="end-modal"><div class="end-card">
+  <div style="font-size:44px;margin-bottom:8px;" id="end-ico">🏆</div><h2 style="margin:0 0 8px;" id="end-title">Победа!</h2>
+  <p style="margin:0;font-size:15px;" id="end-desc"></p>
+  <div class="end-btns"><button style="background:#bbada0;" id="end-home">🏠 В меню</button><button id="end-again">🔄 Заново</button></div>
+</div></div>
+<script>
+  const N = 8;
+  // 0 - пусто, 1 - Игрок 1 (старт снизу справа, цель сверху слева), -1 - Игрок 2 / Бот (старт сверху слева, цель снизу справа)
+  let mode = localStorage.getItem('modeCorners') || 'bot';
+  let diff = localStorage.getItem('diffCorners') || 'norm';
+  let wins = parseInt(localStorage.getItem('winsCorners')) || 0;
+
+  let bd = new Array(), turn = 1, sel = null, jumping = false, visited = new Array(), over = false, animLock = false;
+  let soundOn = localStorage.getItem('globalSound') !== '0', actx = null;
+  document.getElementById('wins').innerText = wins;
+  if (!soundOn) document.getElementById('sound-btn').innerText = '🔇';
+
+  function beep(f, d) {
+    if (!soundOn) return;
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    let o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.11, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  }
+
+  function inBounds(r, c) { return r >= 0 && c >= 0 && r < N && c < N; }
+  function isTargetHome(side, r, c) { return side === 1 ? (r < 3 && c < 3) : (r > 4 && c > 4); }
+  function isStartHome(side, r, c) { return side === 1 ? (r > 4 && c > 4) : (r < 3 && c < 3); }
+
+  function getMovesFor(state, r, c, onlyJumps, skipList) {
+    const res = new Array();
+    const dirs = Array.of([-1, 0], [1, 0], [0, -1], [0, 1]);
+    dirs.forEach(([dr, dc]) => {
+      let nr = r + dr, nc = c + dc;
+      if (!onlyJumps && inBounds(nr, nc) && state[nr][nc] === 0) {
+        res.push({ r: nr, c: nc, jump: false });
+      }
+      let jr = r + dr * 2, jc = c + dc * 2;
+      if (inBounds(jr, jc) && state[nr][nc] !== 0 && state[jr][jc] === 0) {
+        if (!skipList || !skipList.some(p => p.r === jr && p.c === jc)) {
+          res.push({ r: jr, c: jc, jump: true });
+        }
+      }
+    });
+    return res;
+  }
+
+  function countInGoal(state, side) {
+    let cnt = 0;
+    for (let r = 0; r !== N; r++) for (let c = 0; c !== N; c++) {
+      if (state[r][c] === side && isTargetHome(side, r, c)) cnt++;
+    }
+    return cnt;
+  }
+
+  function render() {
+    const b = document.getElementById('board');
+    b.innerHTML = '';
+    const legal = (sel && !over && !animLock) ? getMovesFor(bd, sel.r, sel.c, jumping, visited) : new Array();
+
+    for (let r = 0; r !== N; r++) for (let c = 0; c !== N; c++) {
+      const sq = document.createElement('div');
+      sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+      if (isTargetHome(1, r, c)) sq.classList.add('home1');
+      if (isTargetHome(-1, r, c)) sq.classList.add('home2');
+
+      const mv = legal.find(m => m.r === r && m.c === c);
+      if (mv) sq.classList.add(mv.jump ? 'jump-hint' : 'hint');
+
+      const val = bd[r][c];
+      if (val !== 0) {
+        const p = document.createElement('div');
+        p.className = 'piece ' + (val === 1 ? 'p1' : 'p2');
+        if (sel && sel.r === r && sel.c === c) p.classList.add('sel');
+        sq.appendChild(p);
+      }
+
+      sq.onclick = () => onSquareClick(r, c);
+      b.appendChild(sq);
+    }
+
+    document.getElementById('home-cnt').innerText = countInGoal(bd, 1) + ' / 9';
+    document.getElementById('done-btn').style.display = (jumping && !over) ? 'inline-block' : 'none';
+  }
+  function animateStep(fr, fc, tr, tc, side, cb) {
+    const b = document.getElementById('board');
+    const sqs = b.querySelectorAll('.sq');
+    const pEl = sqs[fr * N + fc]?.querySelector('.piece');
+    const toSq = sqs[tr * N + tc];
+    if (!pEl || !toSq) { cb(); return; }
+
+    animLock = true;
+    const r1 = pEl.getBoundingClientRect();
+    const r2 = toSq.getBoundingClientRect();
+    const flyer = pEl.cloneNode(true);
+    flyer.className = 'piece ' + (side === 1 ? 'p1' : 'p2') + ' slide-ghost';
+    flyer.style.left = r1.left + 'px';
+    flyer.style.top = r1.top + 'px';
+    pEl.style.opacity = '0';
+    document.body.appendChild(flyer);
+
+    void flyer.offsetWidth;
+    flyer.style.left = (r2.left + (r2.width - r1.width) / 2) + 'px';
+    flyer.style.top = (r2.top + (r2.height - r1.height) / 2) + 'px';
+    flyer.style.transform = 'scale(1.16)';
+
+    setTimeout(() => {
+      flyer.remove();
+      animLock = false;
+      cb();
+    }, 220);
+  }
+
+  function onSquareClick(r, c) {
+    if (over || animLock || (mode === 'bot' && turn === -1)) return;
+
+    if (sel) {
+      const legal = getMovesFor(bd, sel.r, sel.c, jumping, visited);
+      const chosen = legal.find(m => m.r === r && m.c === c);
+      if (chosen) {
+        const fr = sel.r, fc = sel.c;
+        beep(chosen.jump ? 540 : 380, 0.08);
+        animateStep(fr, fc, r, c, turn, () => {
+          bd[r][c] = turn;
+          bd[fr][fc] = 0;
+
+          if (chosen.jump) {
+            jumping = true;
+            visited.push({ r, c });
+            sel = { r, c };
+            const more = getMovesFor(bd, r, c, true, visited);
+            if (more.length !== 0) {
+              document.getElementById('turn-txt').innerText = 'Прыгай дальше или жми ✅';
+              render();
+              return;
+            }
+          }
+          finishTurn();
+        });
+        return;
+      }
+    }
+
+    if (!jumping && bd[r][c] === turn) {
+      sel = { r, c };
+      visited = Array.of({ r, c });
+      beep(320, 0.05);
+      render();
+    }
+  }
+
+  function finishTurn() {
+    jumping = false;
+    sel = null;
+    visited = new Array();
+
+    if (countInGoal(bd, turn) === 9) {
+      render();
+      endGame(turn);
+      return;
+    }
+
+    turn = -turn;
+    render();
+
+    if (mode === 'bot' && turn === -1) {
+      document.getElementById('turn-txt').innerText = 'Ход бота (красные)...';
+      setTimeout(botPlay, 380);
+    } else {
+      document.getElementById('turn-txt').innerText = turn === 1 ? 'Твой ход (зелёные)' : 'Ход красных 🔴';
+    }
+  }
+
+  // Находит все достижимые клетки для фишки (включая многоходовые цепочки прыжков)
+  function collectPaths(r, c) {
+    const paths = new Array();
+    const stepMoves = getMovesFor(bd, r, c, false, null).filter(m => !m.jump);
+    stepMoves.forEach(m => paths.push(Array.of({ r, c }, { r: m.r, c: m.c })));
+
+    function dfs(cr, cc, chain) {
+      const jumps = getMovesFor(bd, cr, cc, true, chain);
+      jumps.forEach(j => {
+        const nextChain = chain.concat({ r: j.r, c: j.c });
+        paths.push(nextChain);
+        dfs(j.r, j.c, nextChain);
+      });
+    }
+    dfs(r, c, Array.of({ r, c }));
+    return paths;
+  }
+
+  function botPlay() {
+    if (over || turn !== -1) return;
+    let allPaths = new Array();
+    for (let r = 0; r !== N; r++) for (let c = 0; c !== N; c++) {
+      if (bd[r][c] === -1) {
+        collectPaths(r, c).forEach(pth => allPaths.push(pth));
+      }
+    }
+    if (allPaths.length === 0) { finishTurn(); return; }
+
+    let bestPath = allPaths[0];
+    if (diff === 'easy') {
+      bestPath = allPaths[Math.floor(Math.random() * allPaths.length)];
+    } else {
+      let bestScore = -9999;
+      allPaths.forEach(pth => {
+        const st = pth[0], en = pth[pth.length - 1];
+        const distBefore = (N - 1 - st.r) + (N - 1 - st.c);
+        const distAfter = (N - 1 - en.r) + (N - 1 - en.c);
+        let sc = (distBefore - distAfter) * 14 + (pth.length - 1) * 4;
+        if (isTargetHome(-1, en.r, en.c) && !isTargetHome(-1, st.r, st.c)) sc += 25;
+        if (isStartHome(-1, st.r, st.c) && !isStartHome(-1, en.r, en.c)) sc += 15;
+        if (diff === 'hard') sc -= Math.abs(en.r - en.c) * 1.5;
+        sc += Math.random() * (diff === 'hard' ? 1.5 : 6);
+        if (sc > bestScore) { bestScore = sc; bestPath = pth; }
+      });
+    }
+
+    // Проигрываем всю цепочку прыжков бота по шагам
+    let stepIdx = 0;
+    function runBotStep() {
+      if (stepIdx >= bestPath.length - 1) {
+        finishTurn();
+        return;
+      }
+      const a = bestPath[stepIdx], b = bestPath[stepIdx + 1];
+      stepIdx++;
+      beep(stepIdx > 1 ? 520 : 360, 0.07);
+      animateStep(a.r, a.c, b.r, b.c, -1, () => {
+        bd[b.r][b.c] = -1;
+        bd[a.r][a.c] = 0;
+        render();
+        setTimeout(runBotStep, 120);
+      });
+    }
+    runBotStep();
+  }
+  function endGame(winner) {
+    over = true;
+    if (mode === 'bot') {
+      if (winner === 1) {
+        wins++; localStorage.setItem('winsCorners', wins);
+        document.getElementById('wins').innerText = wins;
+        document.getElementById('end-ico').innerText = '🏆';
+        document.getElementById('end-title').innerText = 'Победа!';
+        document.getElementById('end-desc').innerText = 'Ты первым занял угол соперника!';
+      } else {
+        document.getElementById('end-ico').innerText = '🤖';
+        document.getElementById('end-title').innerText = 'Бот победил';
+        document.getElementById('end-desc').innerText = 'Бот быстрее перевёл все фишки в твой угол.';
+      }
+    } else {
+      document.getElementById('end-ico').innerText = '🏆';
+      document.getElementById('end-title').innerText = winner === 1 ? 'Победили зелёные 🟢!' : 'Победили красные 🔴!';
+      document.getElementById('end-desc').innerText = 'Отличная тактическая партия!';
+    }
+    document.getElementById('end-modal').classList.add('open');
+  }
+
+  function init() {
+    over = false; turn = 1; sel = null; jumping = false; visited = new Array(); animLock = false;
+    bd = Array.from({ length: N }, (_, r) => Array.from({ length: N }, (__, c) => {
+      if (r < 3 && c < 3) return -1;
+      if (r > 4 && c > 4) return 1;
+      return 0;
+    }));
+    document.getElementById('turn-txt').innerText = 'Твой ход (зелёные)';
+    render();
+  }
+
+  document.getElementById('done-btn').onclick = () => { if (jumping && !over) finishTurn(); };
+  const modeSel = document.getElementById('mode-sel'); modeSel.value = mode;
+  modeSel.onchange = () => { mode = modeSel.value; localStorage.setItem('modeCorners', mode); init(); };
+  const diffSel = document.getElementById('diff-sel'); diffSel.value = diff;
+  diffSel.onchange = () => { diff = diffSel.value; localStorage.setItem('diffCorners', diff); init(); };
+  document.getElementById('reset-btn').onclick = () => { if (confirm('Сбросить победы?')) { wins = 0; localStorage.setItem('winsCorners', 0); document.getElementById('wins').innerText = 0; } };
+
+  document.getElementById('home-btn').onclick = () => location.href = 'index.html';
+  document.getElementById('end-home').onclick = () => location.href = 'index.html';
+  document.getElementById('menu-btn').onclick = () => document.getElementById('menu-modal').classList.add('open');
+  document.getElementById('close-menu').onclick = () => document.getElementById('menu-modal').classList.remove('open');
+  document.getElementById('restart-btn').onclick = () => init();
+  document.getElementById('end-again').onclick = () => { document.getElementById('end-modal').classList.remove('open'); init(); };
+  document.getElementById('sound-btn').onclick = function() {
+    soundOn = !soundOn; localStorage.setItem('globalSound', soundOn ? '1' : '0'); this.innerText = soundOn ? '🔊' : '🔇';
+  };
+
+  init();
+</script>
+<style>
+  .drag-ghost {
+    position: fixed;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 12000;
+    transform: translate(-50%, -50%) scale(1.2);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5) !important;
+  }
+</style>
+
+<script>
+  (function() {
+    let dragFrom = null, ghostEl = null, movedFar = false, sx = 0, sy = 0;
+
+    function clearDrag() {
+      if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+      document.querySelectorAll('.piece').forEach(p => p.style.opacity = '');
+      dragFrom = null;
+    }
+
+    const origRender = window.render;
+    window.render = function() {
+      origRender();
+      const b = document.getElementById('board');
+      const sqs = b.querySelectorAll('.sq');
+
+      sqs.forEach((sq, idx) => {
+        const r = Math.floor(idx / N), c = idx % N;
+
+        sq.onpointerdown = e => {
+          if (over || animLock || (mode === 'bot' && turn === -1)) return;
+          // Можно захватить либо любую свою фишку (до начала прыжка), либо ту фишку, которой сейчас прыгаем по цепочке
+          const canGrab = (!jumping && bd[r][c] === turn) || (jumping && sel && sel.r === r && sel.c === c);
+          if (!canGrab) return;
+
+          if (!jumping) {
+            sel = { r, c };
+            visited = Array.of({ r, c });
+            beep(320, 0.05);
+            render();
+          }
+
+          dragFrom = { r, c };
+          sx = e.clientX; sy = e.clientY;
+          movedFar = false;
+
+          const pieceEl = b.querySelectorAll('.sq')[idx].querySelector('.piece');
+          if (pieceEl) {
+            ghostEl = pieceEl.cloneNode(true);
+            pieceEl.style.opacity = '0';
+            ghostEl.classList.add('drag-ghost');
+            ghostEl.style.left = e.clientX + 'px';
+            ghostEl.style.top = e.clientY + 'px';
+            document.body.appendChild(ghostEl);
+          }
+        };
+      });
+    };
+
+    window.addEventListener('pointermove', e => {
+      if (!dragFrom || !ghostEl) return;
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) > 8) movedFar = true;
+      ghostEl.style.left = e.clientX + 'px';
+      ghostEl.style.top = e.clientY + 'px';
+    });
+
+    window.addEventListener('pointerup', e => {
+      if (!dragFrom) return;
+      const from = dragFrom;
+      const wasDragged = movedFar;
+      clearDrag();
+
+      if (!wasDragged) return;
+
+      const b = document.getElementById('board');
+      const rect = b.getBoundingClientRect();
+      const cellSz = rect.width / N;
+      const c = Math.floor((e.clientX - rect.left) / cellSz);
+      const r = Math.floor((e.clientY - rect.top) / cellSz);
+
+      if (inBounds(r, c)) {
+        const legal = getMovesFor(bd, from.r, from.c, jumping, visited);
+        const chosen = legal.find(m => m.r === r && m.c === c);
+        if (chosen) {
+          beep(chosen.jump ? 540 : 380, 0.08);
+          bd[r][c] = turn;
+          bd[from.r][from.c] = 0;
+
+          if (chosen.jump) {
+            jumping = true;
+            visited.push({ r, c });
+            sel = { r, c };
+            const more = getMovesFor(bd, r, c, true, visited);
+            if (more.length !== 0) {
+              document.getElementById('turn-txt').innerText = 'Прыгай дальше или жми ✅';
+              render();
+              return;
+            }
+          }
+          finishTurn();
+        }
+      }
+    });
+
+    window.addEventListener('pointercancel', clearDrag);
+    render();
+  })();
+</script>
+<script src="themes.js"></script>
+</body>
+</html>

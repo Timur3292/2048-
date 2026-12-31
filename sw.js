@@ -1,10 +1,11 @@
-const CACHE_NAME = 'games-portal-v41';
+const CACHE_NAME = 'games-portal-v60';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon2.png',
   './themes.js',
+  './season-profile.js',
   './2048.html',
   './minesweeper.html',
   './blockgrid.html',
@@ -21,6 +22,10 @@ const ASSETS = [
   './match3.html',
   './battleship.html',
   './aim.html',
+  './checkers.html',
+  './wallkickers.html',
+  './flappy.html',
+  './corners.html',
   './mell_head.png',
   './mell_food.png',
   './mell_bg.jpg',
