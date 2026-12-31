@@ -499,6 +499,32 @@
   setTimeout(applyRussianNames, 300);
   new MutationObserver(applyRussianNames).observe(document.body, { childList: true, subtree: true });
 })();
+(function() {
+  function forceModalButtons() {
+    const endHome = document.getElementById('end-home');
+    if (endHome) {
+      endHome.onclick = e => {
+        e.preventDefault();
+        location.href = 'index.html';
+      };
+    }
+
+    const endAgain = document.getElementById('end-again');
+    if (endAgain && !endAgain.dataset.fixed) {
+      endAgain.dataset.fixed = '1';
+      const origOnclick = endAgain.onclick;
+      endAgain.onclick = e => {
+        e.preventDefault();
+        document.getElementById('end-modal')?.classList.remove('open');
+        if (typeof origOnclick === 'function') origOnclick.call(endAgain, e);
+        else if (typeof init === 'function') init();
+      };
+    }
+  }
+
+  forceModalButtons();
+  setTimeout(forceModalButtons, 400);
+})();
 
 
 
