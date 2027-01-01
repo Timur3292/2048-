@@ -330,6 +330,14 @@
     if (b && (b.id === 'restart-btn' || b.id === 'end-again')) recordGameSession();
   }, true);
 })();
+(function() {
+  if ((parseInt(localStorage.getItem('portalBoostUntil')) || 0) > Date.now()) {
+    const pf = location.pathname.split('/').pop();
+    if (pf && pf.endsWith('.html') && pf !== 'index.html') {
+      localStorage.setItem('seasonPlaysCount', String((parseInt(localStorage.getItem('seasonPlaysCount')) || 0) + 1));
+    }
+  }
+})();
 
 
 
