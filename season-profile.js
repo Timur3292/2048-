@@ -210,7 +210,7 @@
 
     cards.forEach((card, idx) => {
       if (!card.classList.contains('g-card') && card.tagName !== 'A') return;
-      const g = GAMES[idx];
+      const g = GAMES[card.dataset.idx !== undefined ? Number(card.dataset.idx) : idx];
       if (!g) return;
       const isFav = favs.includes(g.f);
       card.dataset.fav = isFav ? '1' : '0'; card.dataset.idx = String(idx);
@@ -456,4 +456,85 @@
   syncRewards(); renderCatBar(); refreshChips(); window.renderGrid(); updateUI();
   if (!getStreak().claimed) setTimeout(openDaily, 600);
 })();
+(function() {
+  const cleanCss = document.createElement('style');
+  cleanCss.innerHTML = [
+    '.top-bar { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: center !important; gap: 8px !important; width: 100% !important; max-width: 820px !important; margin: 0 auto 12px !important; }',
+    '.top-bar .fav-star, .top-bar .g-medal, button .fav-star, button .g-medal { display: none !important; }',
+    '.top-bar > div { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: center !important; gap: 6px !important; }',
+    '.top-chip { padding: 6px 11px !important; font-size: 12px !important; white-space: nowrap !important; }',
+    '.g-card { padding-top: 26px !important; }'
+  ].join('\n');
+  document.head.appendChild(cleanCss);
 
+  document.querySelectorAll('.top-bar .fav-star, .top-bar .g-medal, button .fav-star, button .g-medal').forEach(el => el.remove());
+})();
+(function() {
+  const prevRender = window.renderGrid;
+  window.renderGrid = function() {
+    prevRender();
+    const grid = document.getElementById('games-grid') || document.querySelector('.games-grid, .grid');
+    if (!grid) return;
+
+    const favs = JSON.parse(localStorage.getItem('portalFavGames') || '[]');
+    const favTab = Array.from(document.querySelectorAll('.cat-btn')).find(b => b.innerText.includes('Избранное'));
+    if (favTab) favTab.innerText = '⭐ Избранное (' + favs.length + ')';
+
+    const oldEmpty = grid.querySelector('.fav-empty');
+    if (oldEmpty) oldEmpty.remove();
+
+    let visibleCount = 0;
+    Array.from(grid.children).forEach(card => {
+      if (card.style.display !== 'none') visibleCount++;
+      card.querySelectorAll('.fav-star, .g-medal, .fav-btn').forEach(el => el.remove());
+
+      const link = card.getAttribute('href') || card.querySelector('a')?.getAttribute('href') || '';
+      const file = link.split('/').pop();
+      const g = GAMES.find(item => item.f === file);
+      if (!g) return;
+
+      const isFav = favs.includes(g.f);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fav-btn' + (isFav ? ' on' : '');
+      btn.innerText = isFav ? '⭐ В избранном' : '☆ В избранное';
+      btn.onclick = e => {
+        e.preventDefault();
+        e.stopPropagation();
+        const cur = JSON.parse(localStorage.getItem('portalFavGames') || '[]');
+        const pos = cur.indexOf(g.f);
+        if (pos === -1) cur.push(g.f); else cur.splice(pos, 1);
+        localStorage.setItem('portalFavGames', JSON.stringify(cur));
+        window.renderGrid();
+      };
+      card.appendChild(btn);
+    });
+
+    if (visibleCount === 0) {
+      const msg = document.createElement('div');
+      msg.className = 'fav-empty';
+      msg.innerText = 'Пока нет избранных игр. Нажми «☆ В избранное» на любой карточке, чтобы закрепить её здесь!';
+      grid.appendChild(msg);
+    }
+  };
+
+  window.renderGrid();
+})();
+(function() {
+  const s = document.createElement('style');
+  s.innerHTML = [
+    '.fav-btn { margin-top: 8px !important; padding: 5px 10px !important; border-radius: 9px !important; border: 1px solid rgba(255,255,255,0.22) !important; background: rgba(255,255,255,0.08) !important; color: inherit !important; font-size: 11px !important; font-weight: 800 !important; cursor: pointer !important; width: 88% !important; transition: 0.15s !important; box-shadow: none !important; }',
+    '.fav-btn:hover { background: rgba(255,255,255,0.16) !important; }',
+    '.fav-btn.on { background: rgba(255,215,0,0.22) !important; border-color: #ffd700 !important; color: #ffd700 !important; box-shadow: 0 0 10px rgba(255,215,0,0.25) !important; }'
+  ].join('\n');
+  document.head.appendChild(s);
+})();
+(function() {
+  const profModal = document.getElementById('m-prof');
+  if (!profModal) return;
+  new MutationObserver(() => {
+    profModal.querySelectorAll('#p-frames .chip').forEach(chip => {
+      if (chip.innerText.includes('🔒')) chip.remove();
+    });
+  }).observe(profModal, { childList: true, subtree: true });
+})();

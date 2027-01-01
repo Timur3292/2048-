@@ -338,6 +338,11 @@
     }
   }
 })();
+(function() {
+  const tapFix = document.createElement('style');
+  tapFix.innerHTML = '* { -webkit-tap-highlight-color: transparent !important; touch-action: manipulation; } canvas, .grid, .board { touch-action: none !important; }';
+  document.head.appendChild(tapFix);
+})();
 
 
 

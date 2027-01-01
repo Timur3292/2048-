@@ -3,23 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Wall Kickers</title>
+  <title>Прыгун по стенам</title>
   <style>
     html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; font-family: 'Segoe UI', Arial, sans-serif; user-select: none; }
     body { background: linear-gradient(135deg, #faf8ef 0%, #f3e9d2 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; animation: pageIn 0.35s ease forwards; }
     body.page-out { opacity: 0 !important; transform: scale(0.95); transition: 0.22s; pointer-events: none; }
     @keyframes pageIn { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: scale(1); } }
     .header, .controls { display: flex; justify-content: space-between; align-items: center; width: 344px; margin-bottom: 10px; position: relative; z-index: 50; }
-    h1 { font-size: 28px; color: #776e65; margin: 0; }
+    h1 { font-size: 21px; color: #776e65; margin: 0; }
     .scores, .btns { display: flex; gap: 6px; }
     .score-box { background: #bbada0; color: #fff; padding: 6px 10px; border-radius: 10px; text-align: center; font-weight: bold; min-width: 56px; }
     .score-title { font-size: 10px; color: #eee4da; }
     .score-val { font-size: 17px; }
     button { background: #8f7a66; color: #f9f6f2; border: none; padding: 8px 11px; font-size: 14px; font-weight: bold; border-radius: 10px; cursor: pointer; }
-
     .board-wrap { background: #2f3542; padding: 8px; border-radius: 18px; position: relative; z-index: 10; box-shadow: 0 14px 32px rgba(0,0,0,0.35); border: 2px solid #57606f; }
     canvas { display: block; border-radius: 12px; cursor: pointer; }
-
     .bg-floats, .scene { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
     .bg-float { position: absolute; bottom: -60px; opacity: 0.16; animation: floatUp 20s linear infinite; }
     @keyframes floatUp { to { transform: translateY(-115vh) rotate(360deg); } }
@@ -38,7 +36,7 @@
 <div class="bg-floats" id="floats"></div>
 <div class="scene" id="scene"></div>
 <div class="header">
-  <h1>Wall Kickers</h1>
+  <h1>Прыгун по стенам</h1>
   <div class="scores">
     <div class="score-box"><div class="score-title">СЧЁТ</div><div class="score-val" id="sc">0</div></div>
     <div class="score-box"><div class="score-title">РЕКОРД</div><div class="score-val" id="best">0</div></div>
@@ -120,14 +118,14 @@
       feats.push({ side, y, len: diff === 'hard' ? 48 : 36, type: 'spike', broken: false });
       if (Math.random() < 0.55) {
         const bType = ['up', 'bounce'][Math.floor(Math.random() * 2)];
-        feats.push({ side: opp, y: y - 16, len: 66, type: bType, spring: 0, broken: false });
+        feats.push({ side: opp, y: y - 16, len: 62, type: bType, spring: 0, broken: false });
       }
     } else if (r < 0.65) {
-      feats.push({ side, y, len: 86, type: 'up', broken: false });
+      feats.push({ side, y, len: 74, type: 'up', broken: false });
     } else if (r < 0.85) {
-      feats.push({ side, y, len: 86, type: 'down', broken: false });
+      feats.push({ side, y, len: 74, type: 'down', broken: false });
     } else {
-      feats.push({ side, y, len: 58, type: 'bounce', spring: 0, broken: false });
+      feats.push({ side, y, len: 56, type: 'bounce', spring: 0, broken: false });
     }
 
     if (Math.random() < 0.72) {
@@ -135,7 +133,7 @@
       const kind = (!p.shield && Math.random() < 0.14) ? 'shield' : 'star';
       items.push({ x: ix, y: y - gap * 0.45, kind, taken: false, phase: Math.random() * 6 });
     }
-    nextSpawnY = y - gap;
+    nextSpawnY = y - gap - 22;
   }
 
   function triggerBounce(side, feat) {
@@ -223,6 +221,16 @@
           if (activeFeat.type === 'up') {
             slideSpd = -3.4;
             if (Math.random() < 0.45) parts.push({ x: p.onWall === 'L' ? WALL + 3 : W - WALL - 3, y: p.y, vx: 0, vy: 1.5, life: 0.6, col: '#2ed573', sz: 2.5 });
+            if (p.y - PR <= activeFeat.y + 4) {
+              const side = p.onWall;
+              p.onWall = null;
+              p.vx = side === 'L' ? 1.5 : -1.5;
+              p.vy = -5.6;
+              p.canFlip = true;
+              p.flipDone = false;
+              p.spin = side === 'L' ? 0.1 : -0.1;
+              beep(480, 0.08);
+            }
           } else if (activeFeat.type === 'down') {
             slideSpd = 3.6;
             if (Math.random() < 0.45) parts.push({ x: p.onWall === 'L' ? WALL + 3 : W - WALL - 3, y: p.y, vx: 0, vy: -1.8, life: 0.6, col: '#ff9f1c', sz: 2.5 });
