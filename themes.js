@@ -16,11 +16,23 @@
     'theme-matrix': { name: 'Матрица 💻', bg: '#000a00', panel: '#001a00', btn: '#003300', txt: '#00ff41', brd: '#00ff41', icons: ['💻','0','1','📟'], fall: '1', food: '💊', s1: '#00ff41', s2: '#008f11', head: '#ccffda', p1Col: '#00ff41', p2Col: '#005f15', tileBg: 'linear-gradient(135deg,#008f11,#003b00)', tileTxt: '#00ff41', deck: ['💻','📟','🔋','💾','🔌','📡','🧬','🤖','🔐','🕶️'], d1: '1', d2: '0' },
     'theme-aurora': { name: 'Северное сияние 🌌', bg: 'linear-gradient(180deg,#091526,#0f3847 50%,#165b4a)', panel: '#0b2936', btn: '#145a53', txt: '#64dfdf', brd: '#64dfdf', icons: ['🌌','❄️','✨','🏔️'], fall: '✨', food: '✨', s1: '#64dfdf', s2: '#80ffdb', head: '#ffffff', p1Col: '#64dfdf', p2Col: '#a29bfe', tileBg: 'linear-gradient(135deg,#00b4d8,#2ec4b6)', tileTxt: '#091526', deck: ['🌌','❄️','✨','🏔️','🦌','🐺','🦉','🌲','🌙','☄️'], d1: '🌌', d2: '✨' },
     'theme-amethyst': { name: 'Королевский аметист 💎', bg: 'radial-gradient(circle at top,#3c1361,#160426)', panel: '#260a40', btn: '#4c197a', txt: '#d8b4fe', brd: '#d8b4fe', icons: ['💎','🔮','✨','👑'], food: '💎', s1: '#c084fc', s2: '#9333ea', head: '#ffffff', p1Col: '#d8b4fe', p2Col: '#f472b6', tileBg: 'linear-gradient(135deg,#9333ea,#581c87)', tileTxt: '#fff', deck: ['💎','🔮','✨','👑','🦄','🍇','🪻','🪄','🌙','💜'], d1: '💎', d2: '🔮' },
-    'theme-mell': { name: 'Меллстрой 👑 (VIP)', bg: 'linear-gradient(rgba(5,20,12,0.82),rgba(5,20,12,0.9)),url(mell_bg.jpg) center/cover', panel: '#072414', btn: '#0f4729', txt: '#ffd700', brd: '#ffd700', icons: ['💸','👑','💎','🪙'], food: '🐣', s1: '#ffd700', s2: '#2ed573', head: '#ffffff', p1Col: '#ffd700', p2Col: '#2ed573', tileBg: 'linear-gradient(135deg,#ffd700,#10ac84)', tileTxt: '#05140c', deck: ['💸','👑','💎','🪙','🥂','🏎️','🎰','💵','🔥','🏆'], d1: '👑', d2: '💸' }
+    'theme-mell': { name: 'Меллстрой 👑 (VIP)', bg: 'linear-gradient(rgba(5,20,12,0.82),rgba(5,20,12,0.9)),url(mell_bg.jpg) center/cover', panel: '#072414', btn: '#0f4729', txt: '#ffd700', brd: '#ffd700', icons: ['💸','👑','💎','🪙'], food: '🐣', s1: '#ffd700', s2: '#2ed573', head: '#ffffff', p1Col: '#ffd700', p2Col: '#2ed573', tileBg: 'linear-gradient(135deg,#ffd700,#10ac84)', tileTxt: '#05140c', deck: ['💸','👑','💎','🪙','🥂','🏎️','🎰','💵','🔥','🏆'], d1: '👑', d2: '💸' },
+    'theme-m0': { name: 'Январский Ледник 🧊', bg: 'radial-gradient(circle at top,#0c4a6e,#020617)', panel: '#082f49', btn: '#0369a1', txt: '#38bdf8', brd: '#7dd3fc', icons: ['🧊','❄️','🐧','🏔️'], fall: '❄️', food: '🧊', s1: '#38bdf8', s2: '#0284c7', head: '#fff', p1Col: '#38bdf8', p2Col: '#f43f5e', tileBg: 'linear-gradient(135deg,#0284c7,#0369a1)', tileTxt: '#fff', deck: ['🧊','❄️','🐧','🏔️','🎿','🧣','💎','🌨️','🐻‍❄️','✨'], d1: '🧊', d2: '🐧' },
+    'theme-m1': { name: 'Февральский Шторм ⚡', bg: 'radial-gradient(circle at top,#311042,#090314)', panel: '#1e092b', btn: '#581c87', txt: '#e879f9', brd: '#d946ef', icons: ['⚡','🌩️','🔮','🛸'], fall: '⚡', food: '⚡', s1: '#e879f9', s2: '#8b5cf6', head: '#fff', p1Col: '#e879f9', p2Col: '#22d3ee', tileBg: 'linear-gradient(135deg,#c026d3,#7e22ce)', tileTxt: '#fff', deck: ['⚡','🌩️','🔮','🛸','🤖','👾','💎','🚀','🔋','💿'], d1: '⚡', d2: '🔮' },
+    'theme-m2': { name: 'Мартовский Первоцвет 🌷', bg: 'radial-gradient(circle at top,#14532d,#052e16)', panel: '#0f3d22', btn: '#15803d', txt: '#86efac', brd: '#4ade80', icons: ['🌷','🌱','🦋','☀️'], fall: '🌷', food: '🍓', s1: '#4ade80', s2: '#16a34a', head: '#fef08a', p1Col: '#fb7185', p2Col: '#4ade80', tileBg: 'linear-gradient(135deg,#16a34a,#15803d)', tileTxt: '#fff', deck: ['🌷','🌱','🦋','☀️','🍓','🐝','🌸','🍀','🌈','🐦'], d1: '🌷', d2: '🦋' },
+    'theme-m3': { name: 'Апрельская Орбита 🪐', bg: 'radial-gradient(circle at top,#1e1b4b,#09071a)', panel: '#17143b', btn: '#3730a3', txt: '#a5b4fc', brd: '#818cf8', icons: ['🪐','🚀','☄️','🌌'], fall: '✨', food: '⭐', s1: '#818cf8', s2: '#4f46e5', head: '#fff', p1Col: '#818cf8', p2Col: '#fbbf24', tileBg: 'linear-gradient(135deg,#4f46e5,#312e81)', tileTxt: '#fff', deck: ['🪐','🚀','☄️','🌌','🛸','🌙','👽','🌞','🔭','🛰️'], d1: '🚀', d2: '🪐' },
+    'theme-m4': { name: 'Майский Изумруд 🌿', bg: 'radial-gradient(circle at top,#064e3b,#022c22)', panel: '#043b2d', btn: '#047857', txt: '#6ee7b7', brd: '#34d399', icons: ['🌿','🍀','🦚','💎'], fall: '🍀', food: '🍏', s1: '#34d399', s2: '#059669', head: '#fff', p1Col: '#34d399', p2Col: '#f59e0b', tileBg: 'linear-gradient(135deg,#059669,#065f46)', tileTxt: '#fff', deck: ['🌿','🍀','🦚','💎','🍏','🐢','🌳','🦎','🥝','✨'], d1: '🍀', d2: '💎' },
+    'theme-m5': { name: 'Июньский Рассвет 🌅', bg: 'linear-gradient(135deg,#be185d,#ea580c)', panel: '#500724', btn: '#9d174d', txt: '#fbcfe8', brd: '#f472b6', icons: ['🌅','🦩','🍑','🌺'], fall: '🌺', food: '🍑', s1: '#f472b6', s2: '#fb923c', head: '#fff', p1Col: '#f472b6', p2Col: '#fde047', tileBg: 'linear-gradient(135deg,#db2777,#ea580c)', tileTxt: '#fff', deck: ['🌅','🦩','🍑','🌺','🍹','🌴','🍍','☀️','🦋','🍓'], d1: '🦩', d2: '🌺' },
+    'theme-season-summer': { name: 'Солнечный Сезон ☀️', bg: 'linear-gradient(135deg,#f59e0b,#ea580c)', panel: '#7c2d12', btn: '#c2410c', txt: '#fef08a', brd: '#fde047', icons: ['☀️','🏖️','🍉','🌴'], fall: '☀️', food: '🍉', s1: '#fde047', s2: '#fb923c', head: '#fff', p1Col: '#fde047', p2Col: '#38bdf8', tileBg: 'linear-gradient(135deg,#f59e0b,#d97706)', tileTxt: '#fff', deck: ['☀️','🏖️','🍉','🌴','🍹','🦀','🏄','🐚','🍍','🕶️'], d1: '☀️', d2: '🍉' }
   };
+  let vp = document.querySelector('meta[name="viewport"]');
+  if (vp && !vp.content.includes('viewport-fit=cover')) vp.content += ', viewport-fit=cover';
+
   const styleTag = document.createElement('style');
   styleTag.innerHTML = [
-    '#floats, #scene, .bg-floats, .scene { pointer-events: none !important; z-index: 1 !important; }',
+    'html { min-height: 100dvh; height: -webkit-fill-available; }',
+    'body { min-height: 100dvh !important; background-attachment: fixed !important; background-size: cover !important; padding-top: max(12px, env(safe-area-inset-top)) !important; padding-bottom: max(12px, env(safe-area-inset-bottom)) !important; padding-left: max(8px, env(safe-area-inset-left)) !important; padding-right: max(8px, env(safe-area-inset-right)) !important; }',
+    '#floats, #scene, .bg-floats, .scene { pointer-events: none !important; z-index: 1 !important; position: fixed !important; top: calc(-1 * env(safe-area-inset-top, 0px)) !important; bottom: calc(-1 * env(safe-area-inset-bottom, 0px)) !important; left: 0 !important; right: 0 !important; }',
     '.header, .controls, .turn-banner, .status, .next-bar, .turn-pill, .combo-bar, .prep-bar { position: relative !important; z-index: 50 !important; pointer-events: auto !important; }',
     'button, .opt-btn { border-radius: 10px !important; box-shadow: 0 4px 0 rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.28) !important; transition: transform 0.08s ease, box-shadow 0.08s ease !important; pointer-events: auto !important; cursor: pointer !important; }',
     'button:active, .opt-btn:active { transform: translateY(3px) !important; box-shadow: 0 1px 0 rgba(0,0,0,0.28) !important; }',
@@ -30,7 +42,7 @@
     '.disc, .piece { box-shadow: inset 0 3px 5px rgba(255,255,255,0.45), inset 0 -3px 5px rgba(0,0,0,0.35), 0 3px 6px rgba(0,0,0,0.3) !important; }',
     '.tube { border-radius: 0 0 18px 18px !important; box-shadow: inset 4px 0 8px rgba(255,255,255,0.22), inset -3px 0 6px rgba(0,0,0,0.25), 0 6px 14px rgba(0,0,0,0.25) !important; }',
     '.pad { border-radius: 16px !important; box-shadow: inset 0 3px 0 rgba(255,255,255,0.35), inset 0 -5px 0 rgba(0,0,0,0.3), 0 6px 12px rgba(0,0,0,0.25) !important; }',
-    '.modal-bg, .end-bg { z-index: 9999 !important; }',
+    '.modal-bg, .end-bg, .c-pop-bg, .pass-screen { z-index: 9999 !important; padding-top: max(14px, env(safe-area-inset-top)) !important; padding-bottom: max(14px, env(safe-area-inset-bottom)) !important; }',
     '.modal, .end-card { border-radius: 18px !important; box-shadow: 0 20px 50px rgba(0,0,0,0.55) !important; pointer-events: auto !important; }',
     'body.custom-theme h1, body.custom-theme .turn-banner, body.custom-theme .status, body.custom-theme .next-bar, body.custom-theme .combo-bar, body.custom-theme .hint { color: var(--t-txt) !important; }',
     'body.custom-theme .score-box, body.custom-theme button, body.custom-theme .modal select { background: var(--t-btn) !important; border: 1px solid var(--t-brd) !important; color: #fff !important; }',
@@ -40,10 +52,19 @@
     'body.custom-theme .disc.p2, body.custom-theme .piece.white { background: var(--t-p2) !important; border: 2px solid #fff !important; }',
     'body.custom-theme .cell.filled, body.custom-theme .tile-2, body.custom-theme .tile-4, body.custom-theme .tile-8 { background: var(--t-tile) !important; color: var(--t-tile-txt) !important; border: 1px solid var(--t-brd) !important; }',
     'body.custom-theme .sub-cell { color: var(--t-txt) !important; }',
-    'body.theme-mell .card:not(.open):not(.matched) { background: linear-gradient(135deg,#0f4729,#061f11) !important; border: 2px solid #ffd700 !important; color: #ffd700 !important; }'
+    'body.theme-mell .card:not(.open):not(.matched) { background: linear-gradient(135deg,#0f4729,#061f11) !important; border: 2px solid #ffd700 !important; color: #ffd700 !important; }',
+    '.c-sel-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 126px; max-width: 175px; background: var(--t-btn, #8f7a66) !important; color: #fff !important; border: 1.5px solid var(--t-brd, rgba(255,255,255,0.3)) !important; border-radius: 10px !important; padding: 7px 10px !important; font-size: 13px !important; font-weight: 800 !important; cursor: pointer !important; }',
+    '.c-sel-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+    '.c-pop-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.68); display: none; align-items: center; justify-content: center; z-index: 25000 !important; padding: 16px; }',
+    '.c-pop-bg.open { display: flex; }',
+    '.c-pop-box { background: var(--t-panel, #faf8ef); color: var(--t-txt, #776e65); border: 2px solid var(--t-brd, #bbada0); border-radius: 18px; width: 100%; max-width: 310px; max-height: 75vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.6); }',
+    '.c-pop-head { padding: 12px 15px; font-size: 16px; font-weight: 900; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(128,128,128,0.25); }',
+    '.c-pop-list { padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }',
+    '.c-opt { width: 100%; text-align: left; padding: 10px 12px !important; border-radius: 11px !important; background: rgba(128,128,128,0.14) !important; color: inherit !important; border: 1px solid rgba(128,128,128,0.25) !important; font-size: 14px !important; font-weight: 700 !important; display: flex; justify-content: space-between; align-items: center; box-shadow: none !important; }',
+    '.c-opt.active { background: #10ac84 !important; color: #fff !important; border-color: #10ac84 !important; }',
+    'body.custom-theme .c-pop-box { background: var(--t-panel) !important; color: #fff !important; border-color: var(--t-brd) !important; }'
   ].join('\n');
   document.head.appendChild(styleTag);
-
   const imgHead = new Image(); imgHead.src = 'mell_head.png';
   const imgFood = new Image(); imgFood.src = 'mell_food.png';
 
@@ -114,6 +135,7 @@
     }
     patchMellOnly();
   }
+
   let busy = false;
   function patchMellOnly() {
     if (busy || (localStorage.getItem('globalSkin') || '') !== 'theme-mell') return;
@@ -132,7 +154,6 @@
     }
     setTimeout(() => { busy = false; }, 80);
   }
-
   const sel = document.getElementById('skin-sel');
   if (sel) {
     const owned = JSON.parse(localStorage.getItem('ownedSkins') || '["","theme-sakura"]');
@@ -168,36 +189,6 @@
     };
   }
 
-  function fitMobileScreen() {
-    const w = window.innerWidth;
-    document.body.style.zoom = (w < 365) ? (w / 368).toFixed(3) : '';
-  }
-  window.addEventListener('resize', fitMobileScreen);
-  fitMobileScreen();
-
-  window.addEventListener('pageshow', () => {
-    const sBtn = document.getElementById('sound-btn');
-    const on = localStorage.getItem('globalSound') !== '0';
-    if (sBtn) sBtn.innerText = on ? '🔊' : '🔇';
-    if (typeof soundOn !== 'undefined') window.soundOn = on;
-  });
-
-  const boardEl = document.querySelector('.grid, .big-grid, .board, .pad-grid, .maze-wrap');
-  if (boardEl) new MutationObserver(patchMellOnly).observe(boardEl, { childList: true, subtree: true });
-  syncGameTheme(localStorage.getItem('globalSkin') || '');
-})();
-  // Очищаем лишние смайлики и символы внутри кубиков в Тетра-блоках и на плитках
-  if (location.pathname.includes('blockgrid') || location.pathname.includes('2048') || location.pathname.includes('dropmerge')) {
-    const cleanMarks = () => {
-      document.querySelectorAll('.cell.filled, .piece-cell, .tile, .block').forEach(el => {
-        if (location.pathname.includes('blockgrid')) el.innerText = '';
-        el.querySelectorAll('.t-mark').forEach(m => m.remove());
-      });
-    };
-    new MutationObserver(cleanMarks).observe(document.body, { childList: true, subtree: true });
-    cleanMarks();
-  }
-  // 1. Автоматический учёт запусков/партий по каждой из 16 игр для статистики Профиля
   const pageFile = location.pathname.split('/').pop();
   if (pageFile && pageFile.endsWith('.html') && pageFile !== 'index.html') {
     const stats = JSON.parse(localStorage.getItem('portalPlayCounts') || '{}');
@@ -205,272 +196,7 @@
     localStorage.setItem('portalPlayCounts', JSON.stringify(stats));
   }
 
-  // 2. Эксклюзивные сезонные стили (40-й уровень Боевого пропуска)
-  ALL_THEMES['theme-season-winter'] = { name: 'Ледяной Сезон ❄️', bg: 'radial-gradient(circle at top,#0a2e4d,#041322)', panel: '#082238', btn: '#124e78', txt: '#70e1f5', brd: '#70e1f5', icons: ['❄️','🧊','⛄','🌨️'], fall: '❄️', food: '🧊', s1: '#70e1f5', s2: '#00a8ff', head: '#fff', p1Col: '#70e1f5', p2Col: '#ff6b81', tileBg: 'linear-gradient(135deg,#00a8ff,#0097e6)', tileTxt: '#fff', deck: ['❄️','🧊','⛄','🌨️','🐧','🏔️','🎿','🧣','💎','✨'], d1: '❄️', d2: '⛄' };
-  ALL_THEMES['theme-season-spring'] = { name: 'Весенний Сезон 🌷', bg: 'radial-gradient(circle at top,#1d4d2b,#0b2412)', panel: '#14381f', btn: '#236b38', txt: '#a3e635', brd: '#a3e635', icons: ['🌷','🌿','🦋','☀️'], fall: '🌷', food: '🍓', s1: '#a3e635', s2: '#22c55e', head: '#fef08a', p1Col: '#f43f5e', p2Col: '#a3e635', tileBg: 'linear-gradient(135deg,#22c55e,#15803d)', tileTxt: '#fff', deck: ['🌷','🌿','🦋','☀️','🍓','🐝','🌸','🍀','🌈','🐦'], d1: '🌷', d2: '🦋' };
-  ALL_THEMES['theme-season-summer'] = { name: 'Солнечный Сезон ☀️', bg: 'linear-gradient(135deg,#f59e0b,#ea580c)', panel: '#7c2d12', btn: '#c2410c', txt: '#fef08a', brd: '#fde047', icons: ['☀️','🏖️','🍉','🌴'], fall: '☀️', food: '🍉', s1: '#fde047', s2: '#fb923c', head: '#fff', p1Col: '#fde047', p2Col: '#38bdf8', tileBg: 'linear-gradient(135deg,#f59e0b,#d97706)', tileTxt: '#fff', deck: ['☀️','🏖️','🍉','🌴','🍹','🦀','🏄','🐚','🍍','🕶️'], d1: '☀️', d2: '🍉' };
-  ALL_THEMES['theme-season-autumn'] = { name: 'Золотая Осень 🍁', bg: 'radial-gradient(circle at top,#451a03,#1c0a00)', panel: '#2e1102', btn: '#78350f', txt: '#fbbf24', brd: '#f59e0b', icons: ['🍁','🍂','🍄','🎃'], fall: '🍁', food: '🍄', s1: '#f59e0b', s2: '#dc2626', head: '#fef3c7', p1Col: '#f59e0b', p2Col: '#ef4444', tileBg: 'linear-gradient(135deg,#d97706,#92400e)', tileTxt: '#fff', deck: ['🍁','🍂','🍄','🎃','🌰','🦊','🦉','☕','🧣','🥧'], d1: '🍁', d2: '🍄' };
-(function() {
-  const uiCss = document.createElement('style');
-  uiCss.innerHTML = [
-    '.c-sel-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 126px; max-width: 175px; background: var(--t-btn, #8f7a66) !important; color: #fff !important; border: 1.5px solid var(--t-brd, rgba(255,255,255,0.3)) !important; border-radius: 10px !important; padding: 7px 10px !important; font-size: 13px !important; font-weight: 800 !important; cursor: pointer !important; box-shadow: 0 3px 0 rgba(0,0,0,0.28) !important; }',
-    '.c-sel-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
-    '.c-sel-arr { font-size: 10px; opacity: 0.85; flex-shrink: 0; }',
-    '.c-pop-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.68); display: none; align-items: center; justify-content: center; z-index: 25000; padding: 16px; animation: cFade 0.18s ease; }',
-    '.c-pop-bg.open { display: flex; }',
-    '@keyframes cFade { from { opacity: 0; } to { opacity: 1; } }',
-    '.c-pop-box { background: var(--t-panel, #faf8ef); color: var(--t-txt, #776e65); border: 2px solid var(--t-brd, #bbada0); border-radius: 18px; width: 100%; max-width: 310px; max-height: 75vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.6); animation: cPop 0.2s cubic-bezier(0.22,1,0.36,1); }',
-    '@keyframes cPop { from { transform: scale(0.88); opacity: 0; } to { transform: scale(1); opacity: 1; } }',
-    '.c-pop-head { padding: 12px 15px; font-size: 16px; font-weight: 900; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(128,128,128,0.25); }',
-    '.c-pop-list { padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }',
-    '.c-opt { width: 100%; text-align: left; padding: 10px 12px !important; border-radius: 11px !important; background: rgba(128,128,128,0.14) !important; color: inherit !important; border: 1px solid rgba(128,128,128,0.25) !important; font-size: 14px !important; font-weight: 700 !important; display: flex; justify-content: space-between; align-items: center; box-shadow: none !important; }',
-    '.c-opt.active { background: #10ac84 !important; color: #fff !important; border-color: #10ac84 !important; }',
-    'body.custom-theme .c-pop-box { background: var(--t-panel) !important; color: #fff !important; border-color: var(--t-brd) !important; }'
-  ].join('\n');
-  document.head.appendChild(uiCss);
-  const popBg = document.createElement('div');
-  popBg.className = 'c-pop-bg';
-  popBg.innerHTML = '<div class="c-pop-box"><div class="c-pop-head"><span id="c-pop-title">Выбор</span><button class="c-opt" style="width:auto;padding:4px 9px !important;" id="c-pop-x">✕</button></div><div class="c-pop-list" id="c-pop-list"></div></div>';
-  popBg.onclick = e => { if (e.target === popBg) popBg.classList.remove('open'); };
-  popBg.querySelector('#c-pop-x').onclick = () => popBg.classList.remove('open');
-  document.body.appendChild(popBg);
-
-  function openCustomSelect(sel, titleText) {
-    document.getElementById('c-pop-title').innerText = titleText || 'Выбери вариант';
-    const list = document.getElementById('c-pop-list');
-    list.innerHTML = '';
-
-    Array.from(sel.options).forEach(opt => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'c-opt' + (opt.value === sel.value ? ' active' : '');
-      btn.innerHTML = '<span>' + opt.text + '</span><span>' + (opt.value === sel.value ? '✓' : '') + '</span>';
-      btn.onclick = () => {
-        sel.value = opt.value;
-        popBg.classList.remove('open');
-        sel.dispatchEvent(new Event('change', { bubbles: true }));
-        syncSelectButton(sel);
-      };
-      list.appendChild(btn);
-    });
-    popBg.classList.add('open');
-  }
-
-  function syncSelectButton(sel) {
-    const btn = sel.nextElementSibling;
-    if (!btn || !btn.classList.contains('c-sel-btn')) return;
-    const activeOpt = sel.options[sel.selectedIndex];
-    btn.querySelector('.c-sel-lbl').innerText = activeOpt ? activeOpt.text : '';
-  }
-
-  function upgradeAllSelects() {
-    document.querySelectorAll('select').forEach(sel => {
-      if (sel.dataset.upgraded) {
-        syncSelectButton(sel);
-        return;
-      }
-      sel.dataset.upgraded = '1';
-      sel.style.display = 'none';
-
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'c-sel-btn';
-      btn.innerHTML = '<span class="c-sel-lbl"></span><span class="c-sel-arr">▼</span>';
-
-      const row = sel.closest('.opt-row');
-      const label = row ? row.querySelector('span')?.innerText : 'Выбери вариант';
-      btn.onclick = e => {
-        e.preventDefault();
-        e.stopPropagation();
-        openCustomSelect(sel, label);
-      };
-
-      sel.after(btn);
-      syncSelectButton(sel);
-
-      // Следим за программным изменением списка (например, при подгрузке купленных тем)
-      new MutationObserver(() => syncSelectButton(sel)).observe(sel, { childList: true, attributes: true });
-    });
-  }
-
-  // Кастомный игровой alert вместо системного окна браузера
-  window.alert = function(msg) {
-    document.getElementById('c-pop-title').innerText = 'Сообщение';
-    const list = document.getElementById('c-pop-list');
-    list.innerHTML = '<div style="padding:6px 2px 12px;font-size:14px;line-height:1.4;">' + String(msg) + '</div>';
-    const ok = document.createElement('button');
-    ok.type = 'button';
-    ok.className = 'c-opt active';
-    ok.style.justifyContent = 'center';
-    ok.innerText = 'Понятно 👍';
-    ok.onclick = () => popBg.classList.remove('open');
-    list.appendChild(ok);
-    popBg.classList.add('open');
-  };
-
-  // Перехватываем кнопки сброса (.danger), чтобы заменить системный confirm() на кастомный диалог
-  document.addEventListener('click', function(e) {
-    const dangerBtn = e.target.closest('button.danger');
-    if (!dangerBtn || dangerBtn.dataset.confirmed === '1') {
-      if (dangerBtn) delete dangerBtn.dataset.confirmed;
-      return;
-    }
-    e.preventDefault();
-    e.stopImmediatePropagation();
-
-    document.getElementById('c-pop-title').innerText = 'Подтверждение';
-    const list = document.getElementById('c-pop-list');
-    list.innerHTML = '<div style="padding:4px 2px 10px;font-size:14px;">Точно сбросить этот прогресс? Действие нельзя отменить.</div>';
-
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex;gap:8px;';
-
-    const cancel = document.createElement('button');
-    cancel.type = 'button';
-    cancel.className = 'c-opt';
-    cancel.style.justifyContent = 'center';
-    cancel.innerText = 'Отмена';
-    cancel.onclick = () => popBg.classList.remove('open');
-
-    const yes = document.createElement('button');
-    yes.type = 'button';
-    yes.className = 'c-opt';
-    yes.style.cssText += 'justify-content:center;background:#d9534f !important;color:#fff !important;border-color:#d9534f !important;';
-    yes.innerText = 'Да, сбросить';
-    yes.onclick = () => {
-      popBg.classList.remove('open');
-      const origConfirm = window.confirm;
-      window.confirm = () => true;
-      dangerBtn.dataset.confirmed = '1';
-      dangerBtn.click();
-      window.confirm = origConfirm;
-    };
-
-    row.appendChild(cancel);
-    row.appendChild(yes);
-    list.appendChild(row);
-    popBg.classList.add('open');
-  }, true);
-
-  upgradeAllSelects();
-  setInterval(upgradeAllSelects, 500);
-})();
-(function() {
-  // 1. Включаем viewport-fit=cover на странице игры
-  let vp = document.querySelector('meta[name="viewport"]');
-  if (vp && !vp.content.includes('viewport-fit=cover')) {
-    vp.content += ', viewport-fit=cover';
-  }
-
-  // 2. Полноэкранный бесшовный фон (100dvh) и учет безопасных зон вырезов экрана
-  const safeCss = document.createElement('style');
-  safeCss.innerHTML = [
-    'html { min-height: 100dvh; height: -webkit-fill-available; }',
-    'body {',
-    '  min-height: 100dvh !important;',
-    '  background-attachment: fixed !important;',
-    '  background-size: cover !important;',
-    '  padding-top: max(12px, env(safe-area-inset-top)) !important;',
-    '  padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;',
-    '  padding-left: max(8px, env(safe-area-inset-left)) !important;',
-    '  padding-right: max(8px, env(safe-area-inset-right)) !important;',
-    '}',
-    '#floats, #scene, .bg-floats, .scene {',
-    '  position: fixed !important;',
-    '  top: calc(-1 * env(safe-area-inset-top, 0px)) !important;',
-    '  bottom: calc(-1 * env(safe-area-inset-bottom, 0px)) !important;',
-    '  left: 0 !important; right: 0 !important;',
-    '}',
-    '.modal-bg, .end-bg, .c-pop-bg, .pass-screen {',
-    '  padding-top: max(14px, env(safe-area-inset-top)) !important;',
-    '  padding-bottom: max(14px, env(safe-area-inset-bottom)) !important;',
-    '}'
-  ].join('\n');
-  document.head.appendChild(safeCss);
-})();
-(function() {
-  // Безотказный обработчик системных кнопок для всех 16 игр
-  document.addEventListener('pointerdown', function(e) {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-
-    if (btn.id === 'home-btn' || btn.id === 'end-home') {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      document.body.classList.add('page-out');
-      setTimeout(() => { location.href = 'index.html'; }, 150);
-    } else if (btn.id === 'menu-btn') {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      document.getElementById('menu-modal')?.classList.add('open');
-    } else if (btn.id === 'close-menu') {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      document.getElementById('menu-modal')?.classList.remove('open');
-    } else if (btn.id === 'sound-btn') {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const wasOn = localStorage.getItem('globalSound') !== '0';
-      const nowOn = !wasOn;
-      localStorage.setItem('globalSound', nowOn ? '1' : '0');
-      btn.innerText = nowOn ? '🔊' : '🔇';
-      if (typeof soundOn !== 'undefined') window.soundOn = nowOn;
-    } else if (btn.id === 'restart-btn' || btn.id === 'end-again') {
-      document.getElementById('end-modal')?.classList.remove('open');
-      // Вызываем init() только в тех играх, где у кнопки нет своего родного onclick
-      if (!btn.onclick && typeof init === 'function') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        init();
-      }
-    }
-  }, true);
-})();
-(function() {
-  function handleSysClick(e) {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const id = btn.id;
-
-    if (id === 'home-btn' || id === 'end-home') {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      location.href = 'index.html';
-    } else if (id === 'menu-btn') {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      document.getElementById('menu-modal')?.classList.add('open');
-    } else if (id === 'close-menu') {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      document.getElementById('menu-modal')?.classList.remove('open');
-    } else if (id === 'sound-btn') {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const nowOn = localStorage.getItem('globalSound') === '0';
-      localStorage.setItem('globalSound', nowOn ? '1' : '0');
-      btn.innerText = nowOn ? '🔊' : '🔇';
-      if (typeof soundOn !== 'undefined') window.soundOn = nowOn;
-    } else if (id === 'restart-btn' || id === 'end-again') {
-      document.getElementById('end-modal')?.classList.remove('open');
-      if (!btn.onclick && typeof init === 'function') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        init();
-      }
-    }
-  }
-
-  // Вешаем сразу на click и touchend в фазе перехвата, чтобы кнопки срабатывали мгновенно везде
-  document.addEventListener('click', handleSysClick, true);
-  document.addEventListener('touchend', handleSysClick, true);
-})();
-(function() {
-  const RENAME = {
-    'Wall Kickers': 'Прыгун по стенам',
-    'Flappy Bird': 'Птичий полёт'
-  };
-
+  const RENAME = { 'Wall Kickers': 'Прыгун по стенам', 'Flappy Bird': 'Птичий полёт' };
   function applyRussianNames() {
     Object.keys(RENAME).forEach(eng => {
       const rus = RENAME[eng];
@@ -482,48 +208,127 @@
         }
       });
     });
+  }
+  applyRussianNames(); setTimeout(applyRussianNames, 250);
 
-    if (typeof GAMES !== 'undefined') {
-      GAMES.forEach(g => { if (RENAME[g.n]) g.n = RENAME[g.n]; });
-    }
-    if (typeof ACHS !== 'undefined') {
-      ACHS.forEach(a => {
-        Object.keys(RENAME).forEach(eng => {
-          if (a.t.includes(eng)) a.t = a.t.replace(eng, RENAME[eng]);
-        });
-      });
-    }
+  const popBg = document.createElement('div');
+  popBg.className = 'c-pop-bg';
+  popBg.innerHTML = '<div class="c-pop-box"><div class="c-pop-head"><span id="c-pop-title">Выбор</span><button class="c-opt" style="width:auto;padding:4px 9px !important;" id="c-pop-x">✕</button></div><div class="c-pop-list" id="c-pop-list"></div></div>';
+  popBg.onclick = e => { if (e.target === popBg) popBg.classList.remove('open'); };
+  popBg.querySelector('#c-pop-x').onclick = () => popBg.classList.remove('open');
+  document.body.appendChild(popBg);
+
+  function openCustomSelect(selEl, titleText) {
+    document.getElementById('c-pop-title').innerText = titleText || 'Выбери вариант';
+    const list = document.getElementById('c-pop-list'); list.innerHTML = '';
+    Array.from(selEl.options).forEach(opt => {
+      const btn = document.createElement('button'); btn.type = 'button';
+      btn.className = 'c-opt' + (opt.value === selEl.value ? ' active' : '');
+      btn.innerHTML = '<span>' + opt.text + '</span><span>' + (opt.value === selEl.value ? '✓' : '') + '</span>';
+      btn.onclick = () => { selEl.value = opt.value; popBg.classList.remove('open'); selEl.dispatchEvent(new Event('change', { bubbles: true })); syncSelectButton(selEl); };
+      list.appendChild(btn);
+    });
+    popBg.classList.add('open');
   }
 
-  applyRussianNames();
-  setTimeout(applyRussianNames, 300);
-  new MutationObserver(applyRussianNames).observe(document.body, { childList: true, subtree: true });
-})();
-(function() {
+  function syncSelectButton(selEl) {
+    const btn = selEl.nextElementSibling;
+    if (!btn || !btn.classList.contains('c-sel-btn')) return;
+    const activeOpt = selEl.options[selEl.selectedIndex];
+    btn.querySelector('.c-sel-lbl').innerText = activeOpt ? activeOpt.text : '';
+  }
+
+  function upgradeAllSelects() {
+    document.querySelectorAll('select').forEach(selEl => {
+      if (selEl.dataset.upgraded) { syncSelectButton(selEl); return; }
+      selEl.dataset.upgraded = '1'; selEl.style.display = 'none';
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'c-sel-btn';
+      btn.innerHTML = '<span class="c-sel-lbl"></span><span style="font-size:10px;opacity:0.85;">▼</span>';
+      const row = selEl.closest('.opt-row');
+      btn.onclick = e => { e.preventDefault(); e.stopPropagation(); openCustomSelect(selEl, row ? row.querySelector('span')?.innerText : 'Выбери вариант'); };
+      selEl.after(btn); syncSelectButton(selEl);
+      new MutationObserver(() => syncSelectButton(selEl)).observe(selEl, { childList: true, attributes: true });
+    });
+  }
+
+  window.alert = function(msg) {
+    document.getElementById('c-pop-title').innerText = 'Сообщение';
+    const list = document.getElementById('c-pop-list');
+    list.innerHTML = '<div style="padding:6px 2px 12px;font-size:14px;line-height:1.4;">' + String(msg) + '</div>';
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'c-opt active'; ok.style.justifyContent = 'center'; ok.innerText = 'Понятно 👍';
+    ok.onclick = () => popBg.classList.remove('open');
+    list.appendChild(ok); popBg.classList.add('open');
+  };
+
+  document.addEventListener('click', function(e) {
+    const dangerBtn = e.target.closest('button.danger');
+    if (!dangerBtn || dangerBtn.dataset.confirmed === '1') { if (dangerBtn) delete dangerBtn.dataset.confirmed; return; }
+    e.preventDefault(); e.stopImmediatePropagation();
+    document.getElementById('c-pop-title').innerText = 'Подтверждение';
+    const list = document.getElementById('c-pop-list');
+    list.innerHTML = '<div style="padding:4px 2px 10px;font-size:14px;">Точно сбросить этот прогресс?</div>';
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;';
+    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'c-opt'; cancel.style.justifyContent = 'center'; cancel.innerText = 'Отмена';
+    cancel.onclick = () => popBg.classList.remove('open');
+    const yes = document.createElement('button'); yes.type = 'button'; yes.className = 'c-opt';
+    yes.style.cssText += 'justify-content:center;background:#d9534f !important;color:#fff !important;border-color:#d9534f !important;';
+    yes.innerText = 'Да, сбросить';
+    yes.onclick = () => { popBg.classList.remove('open'); const origC = window.confirm; window.confirm = () => true; dangerBtn.dataset.confirmed = '1'; dangerBtn.click(); window.confirm = origC; };
+    row.appendChild(cancel); row.appendChild(yes); list.appendChild(row); popBg.classList.add('open');
+  }, true);
+
   function forceModalButtons() {
     const endHome = document.getElementById('end-home');
-    if (endHome) {
-      endHome.onclick = e => {
-        e.preventDefault();
-        location.href = 'index.html';
-      };
-    }
-
+    if (endHome) endHome.onclick = e => { e.preventDefault(); location.href = 'index.html'; };
+    const homeBtn = document.getElementById('home-btn');
+    if (homeBtn && !homeBtn.onclick) homeBtn.onclick = e => { e.preventDefault(); location.href = 'index.html'; };
     const endAgain = document.getElementById('end-again');
     if (endAgain && !endAgain.dataset.fixed) {
       endAgain.dataset.fixed = '1';
       const origOnclick = endAgain.onclick;
-      endAgain.onclick = e => {
-        e.preventDefault();
-        document.getElementById('end-modal')?.classList.remove('open');
-        if (typeof origOnclick === 'function') origOnclick.call(endAgain, e);
-        else if (typeof init === 'function') init();
-      };
+      endAgain.onclick = e => { e.preventDefault(); document.getElementById('end-modal')?.classList.remove('open'); if (typeof origOnclick === 'function') origOnclick.call(endAgain, e); else if (typeof init === 'function') init(); };
     }
   }
 
-  forceModalButtons();
-  setTimeout(forceModalButtons, 400);
+  function fitMobileScreen() {
+    const w = window.innerWidth;
+    document.body.style.zoom = (w < 365) ? (w / 368).toFixed(3) : '';
+  }
+  window.addEventListener('resize', fitMobileScreen); fitMobileScreen();
+  window.addEventListener('pageshow', () => {
+    const sBtn = document.getElementById('sound-btn'), on = localStorage.getItem('globalSound') !== '0';
+    if (sBtn) sBtn.innerText = on ? '🔊' : '🔇';
+    if (typeof soundOn !== 'undefined') window.soundOn = on;
+  });
+
+  const boardEl = document.querySelector('.grid, .big-grid, .board, .pad-grid, .maze-wrap');
+  if (boardEl) new MutationObserver(patchMellOnly).observe(boardEl, { childList: true, subtree: true });
+  syncGameTheme(localStorage.getItem('globalSkin') || '');
+  upgradeAllSelects(); forceModalButtons();
+  setInterval(upgradeAllSelects, 500); setTimeout(forceModalButtons, 400);
+})();
+(function() {
+  const pf = location.pathname.split('/').pop();
+  if (!pf || !pf.endsWith('.html') || pf === 'index.html') return;
+
+  function recordGameSession() {
+    const d = new Date();
+    const today = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    const daily = JSON.parse(localStorage.getItem('portalDaily_' + today) || '{"total":0,"games":{}}');
+    daily.total = (daily.total || 0) + 1;
+    daily.games[pf] = (daily.games[pf] || 0) + 1;
+    localStorage.setItem('portalDaily_' + today, JSON.stringify(daily));
+
+    const seasonPlays = (parseInt(localStorage.getItem('seasonPlaysCount')) || 0) + 1;
+    localStorage.setItem('seasonPlaysCount', String(seasonPlays));
+  }
+
+  // Считаем и вход в игру, и каждый рестарт партии внутри игры
+  recordGameSession();
+  document.addEventListener('click', function(e) {
+    const b = e.target.closest('button');
+    if (b && (b.id === 'restart-btn' || b.id === 'end-again')) recordGameSession();
+  }, true);
 })();
 
 

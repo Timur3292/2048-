@@ -1,4 +1,4 @@
-const CACHE_NAME = 'games-portal-v61';
+const CACHE_NAME = 'games-portal-v62';
 const ASSETS = [
   './',
   './index.html',
