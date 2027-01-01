@@ -343,6 +343,84 @@
   tapFix.innerHTML = '* { -webkit-tap-highlight-color: transparent !important; touch-action: manipulation; } canvas, .grid, .board { touch-action: none !important; }';
   document.head.appendChild(tapFix);
 })();
+(function() {
+  const btnsBar = document.querySelector('.controls .btns');
+  if (!btnsBar) return;
+
+  let paused = false;
+  const origRAF = window.requestAnimationFrame;
+  const origSetInt = window.setInterval;
+  const pausedCallbacks = [];
+
+  window.requestAnimationFrame = function(cb) {
+    if (paused) {
+      pausedCallbacks.push(cb);
+      return 0;
+    }
+    return origRAF.call(window, cb);
+  };
+
+  window.setInterval = function(fn, ms) {
+    return origSetInt.call(window, function() {
+      if (!paused) fn.apply(this, arguments);
+    }, ms);
+  };
+
+  const pauseBtn = document.createElement('button');
+  pauseBtn.type = 'button';
+  pauseBtn.id = 'pause-btn';
+  pauseBtn.innerText = '⏸️';
+  btnsBar.appendChild(pauseBtn);
+
+  const pModal = document.createElement('div');
+  pModal.className = 'modal-bg';
+  pModal.id = 'pause-modal';
+  pModal.style.zIndex = '15000';
+  pModal.innerHTML = [
+    '<div class="modal" style="text-align:center;width:260px;">',
+    '  <div style="font-size:40px;margin-bottom:6px;">⏸️</div>',
+    '  <h2 style="justify-content:center;margin:0 0 14px;">Пауза</h2>',
+    '  <div style="display:flex;flex-direction:column;gap:8px;">',
+    '    <button type="button" id="p-resume" style="padding:10px;font-size:15px;">▶️ Продолжить</button>',
+    '    <button type="button" id="p-restart" style="padding:10px;font-size:14px;">🔄 Заново</button>',
+    '    <button type="button" id="p-home" style="padding:10px;font-size:14px;opacity:0.85;">🏠 В главное меню</button>',
+    '  </div>',
+    '</div>'
+  ].join('');
+  document.body.appendChild(pModal);
+
+  function setPause(state) {
+    const endOpen = document.getElementById('end-modal')?.classList.contains('open');
+    if (state && endOpen) return;
+    paused = state;
+    pModal.classList.toggle('open', paused);
+    pauseBtn.innerText = paused ? '▶️' : '⏸️';
+    if (!paused) {
+      if (typeof lastTime !== 'undefined') window.lastTime = 0;
+      while (pausedCallbacks.length) {
+        const cb = pausedCallbacks.shift();
+        origRAF.call(window, cb);
+      }
+    }
+  }
+
+  pauseBtn.onclick = e => { e.stopPropagation(); setPause(!paused); };
+  document.getElementById('p-resume').onclick = () => setPause(false);
+  document.getElementById('p-restart').onclick = () => {
+    setPause(false);
+    const rb = document.getElementById('restart-btn');
+    if (rb) rb.click(); else if (typeof init === 'function') init();
+  };
+  document.getElementById('p-home').onclick = () => { location.href = 'index.html'; };
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'Escape' || e.code === 'KeyP') setPause(!paused);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !paused) setPause(true);
+  });
+})();
 
 
 
